@@ -3,6 +3,14 @@
   "version": "0.1.0",
   "description": "Agentic QA Skills Suite: repository-level QA skills, a zero-dependency QA data model, deterministic dynamic test-set resolution, validation/snapshots, and a local dashboard.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Euraxluo/agentic-qa-skills.git"
+  },
+  "homepage": "https://github.com/Euraxluo/agentic-qa-skills#readme",
+  "bugs": {
+    "url": "https://github.com/Euraxluo/agentic-qa-skills/issues"
+  },
   "type": "module",
   "engines": {
     "node": ">=20"
