@@ -1,0 +1,79 @@
+{
+  "skill_id": "qa-failure-intelligence/root-cause-analysis",
+  "skill_version": "1.0.0",
+  "generated_at": "2026-12-20T08:00:00.000Z",
+  "assets": [
+    {
+      "asset_id": "evd-rca-mfa-ttl-comparison",
+      "asset_type": "evidence",
+      "schema_version": "1.0.0",
+      "version": 1,
+      "lifecycle": "draft",
+      "maturity": "developing",
+      "title": "Root cause: TTL comparison uses > instead of >=",
+      "summary": "Draft evidence produced by qa-failure-intelligence/root-cause-analysis.",
+      "scope": {
+        "components": [
+          "auth-service"
+        ],
+        "environment": "staging"
+      },
+      "tags": [
+        "auth",
+        "mfa",
+        "root-cause"
+      ],
+      "provenance": [
+        {
+          "source": "skill",
+          "reference": "skills/qa-failure-intelligence/subskills/root-cause-analysis/SKILL.md",
+          "captured_at": "2026-12-20T08:00:00.000Z",
+          "captured_by": "qa-failure-intelligence:root-cause-analysis",
+          "skill_id": "qa-failure-intelligence/root-cause-analysis",
+          "skill_version": "1.0.0"
+        }
+      ],
+      "generation": {
+        "origin": "skill",
+        "skill_id": "qa-failure-intelligence/root-cause-analysis",
+        "skill_version": "1.0.0",
+        "generated_at": "2026-12-20T08:00:00.000Z"
+      },
+      "relationships": [],
+      "relationship_refs": [],
+      "validation_records": [],
+      "evidence_refs": [],
+      "version_history": [
+        {
+          "version": 1,
+          "changed_at": "2026-12-20T08:00:00.000Z",
+          "changed_by": "qa-failure-intelligence:root-cause-analysis",
+          "skill_id": "qa-failure-intelligence/root-cause-analysis",
+          "skill_version": "1.0.0",
+          "schema_version": "1.0.0",
+          "summary": "Initial draft produced by root-cause-analysis."
+        }
+      ],
+      "revalidation_required": false,
+      "revalidation_reasons": [],
+      "payload": {
+        "kind": "report",
+        "run_id": "rca-2026-12-20-01",
+        "build_id": "build-20261220-2",
+        "commit": "8f3c2ad",
+        "target": "staging/auth-service",
+        "uri": "qa-data/envelope/reports/rca-mfa-ttl.json",
+        "captured_at": "2026-12-20T10:40:00.000Z",
+        "summary": "Challenge age is compared with > so age == TTL is treated as valid.",
+        "status": "pass"
+      }
+    }
+  ],
+  "artifacts": [
+    "rca-report.md"
+  ],
+  "notes": [
+    "Static example: the asset is emitted as a draft for governance to validate and promote.",
+    "No runtime evidence is claimed here; runtime evidence stays NOT_RUN until a real run binds it."
+  ]
+}

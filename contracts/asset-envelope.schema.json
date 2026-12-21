@@ -1,0 +1,589 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-qa-skills.local/contracts/asset-envelope.schema.json",
+  "title": "QA Asset Envelope",
+  "description": "Version 1 envelope for every QA asset produced or governed by the skill ecosystem. The envelope carries identity, lifecycle, provenance, relationships, validation records and the version triplet (asset version, schema version, skill version). Domain content lives in `payload` and is validated against the payload schema registered in `x-payload-schemas`.",
+  "x-payload-schemas": {
+    "requirement": "payloads/requirement.schema.json",
+    "business_rule": "payloads/business_rule.schema.json",
+    "scenario": "payloads/scenario.schema.json",
+    "test_case": "payloads/test_case.schema.json",
+    "test_script": "payloads/test_script.schema.json",
+    "defect": "payloads/defect.schema.json",
+    "evidence": "payloads/evidence.schema.json",
+    "test_data": "payloads/test_data.schema.json"
+  },
+  "x-id-prefixes": {
+    "requirement": "req",
+    "business_rule": "rule",
+    "scenario": "scn",
+    "test_case": "tc",
+    "test_script": "script",
+    "defect": "def",
+    "evidence": "evd",
+    "test_data": "data"
+  },
+  "x-lifecycle-order": [
+    "draft",
+    "validated",
+    "reviewed",
+    "proven",
+    "trusted"
+  ],
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "asset_id",
+    "asset_type",
+    "schema_version",
+    "version",
+    "lifecycle",
+    "maturity",
+    "title",
+    "scope",
+    "tags",
+    "provenance",
+    "generation",
+    "relationships",
+    "relationship_refs",
+    "validation_records",
+    "evidence_refs",
+    "version_history",
+    "revalidation_required",
+    "payload"
+  ],
+  "properties": {
+    "asset_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$",
+      "description": "Stable id. The prefix must match `x-id-prefixes` for the asset type (req/rule/scn/tc/script/def/evd/data)."
+    },
+    "asset_type": {
+      "enum": [
+        "requirement",
+        "business_rule",
+        "scenario",
+        "test_case",
+        "test_script",
+        "defect",
+        "evidence",
+        "test_data"
+      ]
+    },
+    "schema_version": {
+      "type": "string",
+      "enum": [
+        "1.0.0"
+      ],
+      "description": "Version of the asset contract this record conforms to. Bumping the contract is a migration, never an implicit asset version bump."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Content version of this asset. Independent from schema_version and from the generating skill version."
+    },
+    "lifecycle": {
+      "enum": [
+        "draft",
+        "validated",
+        "reviewed",
+        "proven",
+        "trusted",
+        "deprecated",
+        "archived"
+      ],
+      "description": "Promotion state: draft -> validated -> reviewed -> proven -> trusted. Promotion is gated by validation_records."
+    },
+    "maturity": {
+      "enum": [
+        "experimental",
+        "developing",
+        "stable",
+        "hardened"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 160
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "components"
+      ],
+      "properties": {
+        "components": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "environment": {
+          "type": "string",
+          "minLength": 1
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "tags": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9-]*$"
+      }
+    },
+    "provenance": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Every source that contributed to this asset. Multiple entries are required before an asset may reach `trusted`.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "reference",
+          "captured_at",
+          "captured_by"
+        ],
+        "properties": {
+          "source": {
+            "enum": [
+              "requirement",
+              "skill",
+              "manual",
+              "import",
+              "migration",
+              "incident",
+              "telemetry",
+              "review"
+            ]
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 1
+          },
+          "captured_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "captured_by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "skill_id": {
+            "type": "string"
+          },
+          "skill_version": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300
+          }
+        }
+      }
+    },
+    "generation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "origin",
+        "skill_id",
+        "skill_version",
+        "generated_at"
+      ],
+      "properties": {
+        "origin": {
+          "enum": [
+            "skill",
+            "manual",
+            "migration",
+            "import"
+          ]
+        },
+        "skill_id": {
+          "type": "string"
+        },
+        "skill_version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "generated_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "run_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/relationship"
+      },
+      "description": "Relationships owned by this asset (declared once, referenced elsewhere)."
+    },
+    "relationship_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^rel-[a-z0-9][a-z0-9._-]*$"
+      },
+      "description": "Ids of relationships declared on other assets, so an asset can point at edges it does not own."
+    },
+    "validation_records": {
+      "type": "array",
+      "description": "Append-only validation history. Records are never rewritten in place.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "record_id",
+          "kind",
+          "result",
+          "validator",
+          "validated_at"
+        ],
+        "properties": {
+          "record_id": {
+            "type": "string",
+            "pattern": "^rec-[a-z0-9][a-z0-9._-]*$"
+          },
+          "kind": {
+            "enum": [
+              "static",
+              "review",
+              "runtime",
+              "contract"
+            ]
+          },
+          "result": {
+            "enum": [
+              "pass",
+              "fail",
+              "not_run",
+              "blocked",
+              "insufficient_evidence"
+            ],
+            "description": "Only `pass` counts as evidence. not_run / blocked / insufficient_evidence never promote an asset."
+          },
+          "validator": {
+            "type": "string",
+            "minLength": 1
+          },
+          "validator_version": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$"
+          },
+          "validated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "skill_id": {
+            "type": "string"
+          },
+          "skill_version": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$"
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "status"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "status": {
+                  "enum": [
+                    "pass",
+                    "fail",
+                    "not_run",
+                    "blocked",
+                    "insufficient_evidence"
+                  ]
+                },
+                "detail": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "review": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "reviewer",
+              "decision"
+            ],
+            "properties": {
+              "reviewer": {
+                "type": "string",
+                "minLength": 1
+              },
+              "decision": {
+                "enum": [
+                  "approved",
+                  "changes_requested",
+                  "rejected"
+                ]
+              },
+              "notes": {
+                "type": "string"
+              }
+            }
+          },
+          "runtime": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "run_id",
+              "build_id",
+              "commit",
+              "target"
+            ],
+            "description": "Runtime binding required for `proven`; evidence without a binding proves nothing.",
+            "properties": {
+              "run_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "build_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "commit": {
+                "type": "string",
+                "minLength": 1
+              },
+              "target": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^evd-[a-z0-9][a-z0-9._-]*$"
+            }
+          }
+        }
+      }
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^evd-[a-z0-9][a-z0-9._-]*$"
+      }
+    },
+    "version_history": {
+      "type": "array",
+      "minItems": 1,
+      "description": "One entry per content version. The newest entry must match the asset version, which keeps asset version, schema version and skill version visibly independent.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "changed_at",
+          "changed_by",
+          "skill_id",
+          "skill_version",
+          "schema_version"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "changed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "changed_by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "skill_id": {
+            "type": "string"
+          },
+          "skill_version": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$"
+          },
+          "schema_version": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$"
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "revalidation_required": {
+      "type": "boolean"
+    },
+    "revalidation_reasons": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "supersedes": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "payload": {
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "relationship": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "relationship_id",
+        "type",
+        "from",
+        "to",
+        "schema_version",
+        "created_at",
+        "provenance"
+      ],
+      "properties": {
+        "relationship_id": {
+          "type": "string",
+          "pattern": "^rel-[a-z0-9][a-z0-9._-]*$",
+          "description": "Stable relationship id, unique across the asset store."
+        },
+        "type": {
+          "enum": [
+            "derived_from",
+            "covers",
+            "verifies",
+            "reproduces",
+            "blocks",
+            "depends_on",
+            "produces",
+            "supersedes",
+            "validated_by",
+            "evidenced_by"
+          ],
+          "description": "Edge semantics. `derived_from` points upstream, `covers`/`verifies` point at what the asset proves."
+        },
+        "from": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$",
+          "description": "Source asset id."
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*$",
+          "description": "Target asset id."
+        },
+        "target_type": {
+          "enum": [
+            "requirement",
+            "business_rule",
+            "scenario",
+            "test_case",
+            "test_script",
+            "defect",
+            "evidence",
+            "test_data"
+          ]
+        },
+        "schema_version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "confidence": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "rationale": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source",
+            "reference"
+          ],
+          "properties": {
+            "source": {
+              "enum": [
+                "manual",
+                "skill",
+                "import",
+                "migration",
+                "incident",
+                "telemetry"
+              ]
+            },
+            "reference": {
+              "type": "string",
+              "minLength": 1
+            },
+            "skill_id": {
+              "type": "string"
+            },
+            "skill_version": {
+              "type": "string",
+              "pattern": "^\\d+\\.\\d+\\.\\d+$"
+            },
+            "captured_at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      }
+    }
+  }
+}

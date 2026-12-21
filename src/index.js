@@ -19,6 +19,36 @@ export {
 export { buildStarterData, STARTER_SNAPSHOT_CREATED_AT } from './lib/starter-data.js';
 export { materializeStarterData } from './lib/fixtures.js';
 export { validateSkillsDirectory, parseFrontmatter } from './lib/skills.js';
+export { parseYaml, stringifyYaml, YamlParseError } from './lib/yaml.js';
+export { validateJsonSchema, validateJsonSchemaMessages } from './lib/json-schema.js';
+export {
+  ASSET_TYPES,
+  ASSET_ID_PREFIXES,
+  ecosystemPaths,
+  loadContracts,
+  checkSchema,
+  checkAssetContract,
+  resolveEcosystemRoot,
+} from './lib/ecosystem.js';
+export {
+  loadSkillTree,
+  validateSkillTree,
+  buildRegistry,
+  loadRegistry,
+  compareRegistry,
+  listEvalCases,
+} from './lib/skill-bundles.js';
+export { loadWorkflows } from './lib/workflows.js';
+export {
+  loadEnvelopeCorpus,
+  validateEnvelopeCorpus,
+  evaluateLifecycle,
+  evaluateTraceability,
+  TRACEABILITY_POLICY,
+  LIFECYCLE_ORDER,
+} from './lib/asset-contracts.js';
+export { runEvals, runEvalCase, runCheck, summariseCase, CHECK_STATUS } from './lib/evals.js';
+export { buildEcosystemReport, summariseSkillTree } from './lib/ecosystem-report.js';
 export {
   createDashboardServer,
   startServer,

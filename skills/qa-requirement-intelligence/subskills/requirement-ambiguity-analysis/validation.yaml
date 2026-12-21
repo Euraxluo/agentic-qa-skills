@@ -1,0 +1,41 @@
+skill_id: qa-requirement-intelligence/requirement-ambiguity-analysis
+skill_version: 1.0.0
+contract_version: 1.0.0
+oracle_policy: static_only
+static_rules:
+  - id: REQUIREMENT_AMBIGUITY_ANALYSIS_V1
+    statement: every finding has a verbatim quote, a severity and a single-sentence decision question
+    severity: error
+    enforcement: static_check
+    enforceable_by:
+      - scripts/check.mjs
+      - harness/run-evals.mjs
+      - "evals/requirement-ambiguity-analysis-002-output.yaml#ambiguity-profile"
+  - id: REQUIREMENT_AMBIGUITY_ANALYSIS_V2
+    statement: at least one finding is recorded when a term used by an acceptance criterion is undefined
+    severity: error
+    enforcement: declaration_only
+    enforceable_by: []
+  - id: REQUIREMENT_AMBIGUITY_ANALYSIS_V3
+    statement: severity values are limited to low, medium, high
+    severity: error
+    enforcement: static_check
+    enforceable_by:
+      - scripts/check.mjs
+      - harness/run-evals.mjs
+      - "evals/requirement-ambiguity-analysis-002-output.yaml#ambiguity-profile"
+  - id: REQUIREMENT_AMBIGUITY_ANALYSIS_PACKAGE_INTEGRITY
+    statement: the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+    severity: error
+    enforcement: static_check
+    enforceable_by:
+      - scripts/check.mjs
+      - harness/run-evals.mjs
+      - "evals/requirement-ambiguity-analysis-001-contract.yaml#contract-valid"
+      - "evals/requirement-ambiguity-analysis-002-output.yaml#example-valid-envelope"
+      - "evals/requirement-ambiguity-analysis-001-contract.yaml#input-conforms-to-schema"
+runtime_requirements:
+  - No runtime execution applies; the output is a document-level finding set validated statically.
+evidence_requirements:
+  - Cite evidence assets by id; never cite external reports as if they were produced here.
+promotion_rule: Static checks may promote draft -> validated only. reviewed, proven and trusted require review, runtime and evidence records that a static harness cannot fabricate.

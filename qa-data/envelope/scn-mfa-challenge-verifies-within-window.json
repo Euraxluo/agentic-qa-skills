@@ -1,0 +1,116 @@
+{
+  "asset_id": "scn-mfa-challenge-verifies-within-window",
+  "asset_type": "scenario",
+  "schema_version": "1.0.0",
+  "version": 1,
+  "lifecycle": "validated",
+  "maturity": "developing",
+  "title": "A challenge inside its validity window can be verified",
+  "summary": "Happy path scenario for a challenge that is still inside the TTL window.",
+  "scope": {
+    "components": [
+      "auth-service"
+    ],
+    "requirements": [
+      "AUTH-221"
+    ],
+    "environment": "staging"
+  },
+  "tags": [
+    "auth",
+    "mfa",
+    "happy-path"
+  ],
+  "provenance": [
+    {
+      "source": "skill",
+      "reference": "skills/qa-scenario-engineering/subskills/scenario-generation/SKILL.md",
+      "captured_at": "2026-12-18T11:00:00.000Z",
+      "captured_by": "qa-scenario-engineering:scenario-generation",
+      "skill_id": "qa-scenario-engineering/scenario-generation",
+      "skill_version": "1.0.0"
+    }
+  ],
+  "generation": {
+    "origin": "skill",
+    "skill_id": "qa-scenario-engineering/scenario-generation",
+    "skill_version": "1.0.0",
+    "generated_at": "2026-12-18T11:00:00.000Z"
+  },
+  "relationships": [
+    {
+      "relationship_id": "rel-scn-verify-derived",
+      "type": "derived_from",
+      "from": "scn-mfa-challenge-verifies-within-window",
+      "to": "req-mfa-challenge-timeout",
+      "target_type": "requirement",
+      "schema_version": "1.0.0",
+      "created_at": "2026-12-18T11:00:00.000Z",
+      "confidence": "high",
+      "rationale": "Verifies the in-window branch of the timeout requirement.",
+      "provenance": {
+        "source": "skill",
+        "reference": "qa-scenario-engineering/scenario-generation"
+      }
+    }
+  ],
+  "relationship_refs": [],
+  "validation_records": [
+    {
+      "record_id": "rec-scn-verify-static-1",
+      "kind": "static",
+      "result": "pass",
+      "validator": "harness/run-evals.mjs",
+      "validator_version": "1.0.0",
+      "validated_at": "2026-12-18T11:05:00.000Z",
+      "skill_id": "qa-asset-governance/asset-validation",
+      "skill_version": "1.0.0",
+      "checks": [
+        {
+          "id": "envelope-structure",
+          "status": "pass"
+        },
+        {
+          "id": "payload-structure",
+          "status": "pass"
+        },
+        {
+          "id": "relationship-contract",
+          "status": "pass"
+        }
+      ]
+    }
+  ],
+  "evidence_refs": [],
+  "version_history": [
+    {
+      "version": 1,
+      "changed_at": "2026-12-18T11:00:00.000Z",
+      "changed_by": "qa-scenario-engineering:scenario-generation",
+      "skill_id": "qa-scenario-engineering/scenario-generation",
+      "skill_version": "1.0.0",
+      "schema_version": "1.0.0",
+      "summary": "Initial happy path scenario for the timeout requirement."
+    }
+  ],
+  "revalidation_required": false,
+  "revalidation_reasons": [],
+  "payload": {
+    "actor": "registered user completing a second factor",
+    "given": [
+      "the user has a pending MFA challenge created 60 seconds ago"
+    ],
+    "when": [
+      "the user submits the correct one-time code"
+    ],
+    "then": [
+      "the login completes and the challenge is marked consumed"
+    ],
+    "type": "happy_path",
+    "risk_level": "critical",
+    "data_needs": [
+      "a user with MFA enabled",
+      "a valid one-time code"
+    ]
+  }
+}

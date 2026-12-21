@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-qa-skills.local/skills/qa-asset-governance/subskills/relationship-discovery/input.schema.json",
+  "title": "Relationship Discovery input",
+  "description": "Invocation envelope for qa-asset-governance/relationship-discovery. The caller supplies the goal, the asset ids in scope, the context keys this sub-skill needs and the declared parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "goal",
+    "asset_refs",
+    "context",
+    "parameters"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "pattern": "^req-[a-z0-9][a-z0-9._-]*$"
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 500
+    },
+    "asset_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._-]*$"
+      },
+      "description": "Asset ids in scope; empty only when the sub-skill creates the first asset of a chain."
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset_store_with_existing_relationships",
+        "traceability_policy_per_asset_type"
+      ],
+      "properties": {
+        "asset_store_with_existing_relationships": {
+          "type": "string",
+          "minLength": 1,
+          "description": "asset store with existing relationships"
+        },
+        "traceability_policy_per_asset_type": {
+          "type": "string",
+          "minLength": 1,
+          "description": "traceability policy per asset type"
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_hops": {
+          "description": "How far to search for a candidate target.",
+          "type": "string",
+          "default": "2"
+        }
+      }
+    }
+  },
+  "x-skill-id": "qa-asset-governance/relationship-discovery",
+  "x-skill-version": "1.0.0",
+  "x-input-asset-types": [
+    "requirement",
+    "business_rule",
+    "scenario",
+    "test_case",
+    "test_script",
+    "defect",
+    "evidence",
+    "test_data"
+  ]
+}

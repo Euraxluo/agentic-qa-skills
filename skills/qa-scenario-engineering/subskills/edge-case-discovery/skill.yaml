@@ -1,0 +1,132 @@
+identity:
+  skill_id: qa-scenario-engineering/edge-case-discovery
+  name: Edge Case Discovery
+  version: 1.0.0
+  kind: subskill
+  category: scenario
+  description: Derives boundary, negative, concurrency and data-volume scenarios from business rules instead of guesswork.
+  bundle: qa-scenario-engineering
+  status: active
+  license: MIT
+  source: original
+  owner: scenario-squad
+objective: Cover the boundaries and failure modes of each business rule with explicitly derived edge scenarios and a stated derivation technique.
+non_goals:
+  - Do not enumerate every possible input combination; derive from rule boundaries only.
+  - Do not duplicate scenario-generation happy paths under a new name.
+triggers:
+  - A business rule has numeric limits, enumerations or ordering constraints
+  - A defect escaped that the existing scenarios did not cover
+inputs:
+  asset_types:
+    - business_rule
+    - requirement
+  context:
+    - business rule with conditions and exceptions
+    - known production incidents for the component
+  parameters:
+    - name: techniques
+      description: Derivation techniques to apply.
+      default: boundary,equivalence,negative
+      enum:
+        - boundary
+        - equivalence
+        - negative
+        - concurrency
+        - volume
+outputs:
+  asset_types:
+    - scenario
+  artifacts:
+    - edge-case-matrix.md
+procedure:
+  steps:
+    - id: read-rule
+      description: Read each condition and record its boundary values.
+    - id: apply-techniques
+      description: Apply boundary, equivalence, negative and concurrency techniques in that order.
+    - id: dedupe
+      description: Drop edge cases already covered by an existing scenario.
+    - id: justify
+      description: State which technique and boundary produced each scenario.
+    - id: link-rule
+      description: Link each edge scenario derived_from the business rule it exercises.
+      gate: every edge scenario names its derivation technique and upstream rule
+  decision_points:
+    - id: boundary-inclusive
+      question: Are boundaries inclusive or exclusive?
+      rule: If the rule expression uses < or >, the boundary value itself is the negative case; use <= and >= to derive both sides.
+    - id: worth-testing
+      question: Is this edge case worth a scenario?
+      rule: Keep it when the outcome differs from the adjacent value or when it has production blast radius; otherwise drop it.
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - rewriting validation history
+constraints:
+  - Every edge scenario states the technique that produced it.
+  - Boundary values are concrete numbers, not placeholders.
+validation:
+  static_rules:
+    - each scenario records a derivation technique in payload.type or its rationale
+    - boundary scenarios use concrete values that appear in the source rule
+    - no edge scenario duplicates an existing scenario asset_id or behaviour
+    - the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+  runtime_requirements:
+    - Static checks only; any runtime claim must come from an evidence asset bound to run_id, build_id, commit and target.
+  evidence_requirements:
+    - Cite evidence assets by id; never cite external reports as if they were produced here.
+evaluation:
+  datasets:
+    - evals/edge-case-discovery-001-contract.yaml
+    - evals/edge-case-discovery-002-output.yaml
+  metrics:
+    - static_check_pass_rate
+    - schema_conformance
+    - resource_link_coverage
+  minimums:
+    static_check_pass_rate: 1
+    schema_conformance: 1
+    resource_link_coverage: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose:
+    - scenario
+  write: []
+  promote: []
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - fabricated evidence or validation records
+    - silent promotion of assets
+dependencies:
+  skills:
+    - qa-requirement-intelligence/business-rule-extraction
+  assets:
+    - business_rule
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    scenario: scn
+  require_provenance: true
+  required_relationships:
+    - asset_type: scenario
+      type: derived_from
+      target_type: business_rule
+  evidence_required: false

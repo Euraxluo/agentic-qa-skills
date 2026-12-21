@@ -1,0 +1,123 @@
+identity:
+  skill_id: qa-scenario-engineering
+  name: Scenario Engineering
+  version: 1.0.0
+  kind: bundle
+  category: scenario
+  description: "Turns requirement anchors into behavioural scenarios: happy paths, edge cases and state transitions, each traceable back to a requirement."
+  status: active
+  license: MIT
+  source: original
+  owner: scenario-squad
+objective: Produce a scenario set that covers each requirement obligation from normal, boundary and transition perspectives without guessing at undefined behaviour.
+non_goals:
+  - Do not write executable steps or selectors; scenario design stops at observable behaviour.
+  - Do not add requirements that the requirement bundle never produced.
+triggers:
+  - Requirement assets are validated and someone asks "what should we actually test?"
+  - A coverage gap is reported for a requirement that has no scenario
+inputs:
+  asset_types:
+    - requirement
+    - business_rule
+  context:
+    - the request that triggered the bundle with its source reference
+    - the asset store slice relevant to that request
+  parameters:
+    - name: emit_artifacts
+      description: Emit the bundle level markdown artifacts alongside the assets.
+      default: "true"
+      enum:
+        - "true"
+        - "false"
+outputs:
+  asset_types:
+    - scenario
+  artifacts:
+    - qa-scenario-engineering-bundle-report.md
+procedure:
+  steps:
+    - id: enumerate-behaviour
+      description: Enumerate observable behaviours per requirement obligation.
+    - id: design-happy-paths
+      description: Write one happy path scenario per obligation with explicit preconditions.
+    - id: hunt-edges
+      description: Add boundary, negative and concurrency scenarios around each rule.
+    - id: model-transitions
+      description: Model state machines and cover every allowed and forbidden transition.
+    - id: gate-upstream-link
+      description: Confirm each scenario declares derived_from to the requirement that motivated it.
+      gate: every scenario resolves to a requirement asset
+  decision_points:
+    - id: scenario-or-test-case
+      question: Is this detail a scenario step or a test case step?
+      rule: If it names concrete data, endpoints or selectors, it belongs in a test case; scenarios stay behaviour-level.
+    - id: split-negative
+      question: Should a negative case reuse the happy path scenario?
+      rule: Give every negative outcome its own scenario so failures point at one behaviour.
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - skipping a sub-skill gate
+constraints:
+  - A bundle orchestrates its sub-skills; it never reimplements their logic inline.
+  - A bundle hands off only when the sub-skill invoked last passed its static gate.
+validation:
+  static_rules:
+    - every sub-skill directory resolves and is registered in registry/skills.json
+    - every sub-skill contract validates against contracts/skill-contract.schema.json
+    - the bundle declares at least one deterministic gate on the handoff path
+  runtime_requirements:
+    - Runtime behaviour is out of scope for the bundle gate; runtime claims require bound evidence assets.
+  evidence_requirements:
+    - Hand off evidence ids, never free-form claims, so the next bundle can resolve them.
+evaluation:
+  datasets:
+    - evals/qa-scenario-engineering-bundle.yaml
+  metrics:
+    - static_check_pass_rate
+    - subskill_gate_pass_rate
+  minimums:
+    static_check_pass_rate: 1
+    subskill_gate_pass_rate: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose:
+    - scenario
+  write: []
+  promote: []
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - bypassing sub-skill validation gates
+    - fabricated validation or review records
+dependencies:
+  skills:
+    - qa-requirement-intelligence/requirement-decomposition
+    - qa-requirement-intelligence/business-rule-extraction
+  assets:
+    - requirement
+    - business_rule
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    scenario: scn
+  require_provenance: true
+  required_relationships: []
+  evidence_required: false

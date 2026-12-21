@@ -1,0 +1,125 @@
+identity:
+  skill_id: qa-failure-intelligence/failure-triage
+  name: Failure Triage
+  version: 1.0.0
+  kind: subskill
+  category: failure
+  description: Classifies each non-passing result as product defect, test defect, environment issue or flaky using evidence and the requirement expectation.
+  bundle: qa-failure-intelligence
+  status: active
+  license: MIT
+  source: original
+  owner: failure-squad
+objective: Assign every failed, blocked or flaky result to a category with the evidence that supports the call and the next action.
+non_goals:
+  - Do not fix the product or rewrite the test inside triage.
+  - Do not guess a root cause from the error message alone.
+triggers:
+  - A run ends with failed, flaky or blocked results
+  - A result has been retried and needs a category before anyone acts on it
+inputs:
+  asset_types:
+    - evidence
+    - test_case
+  context:
+    - run results with statuses and evidence references
+    - the requirement expectation for the failing case
+  parameters:
+    - name: category_floor
+      description: Report categories at or above this confidence only.
+      default: medium
+      enum:
+        - low
+        - medium
+        - high
+outputs:
+  asset_types:
+    - defect
+  artifacts:
+    - triage-report.md
+procedure:
+  steps:
+    - id: read-results
+      description: Read each non-passing result and its evidence refs.
+    - id: check-evidence
+      description: Confirm the evidence is bound to run, build, commit and target.
+    - id: compare-expectation
+      description: Compare actual to the expected result of the test case.
+    - id: classify
+      description: Classify as product, test, environment or flaky and state the next action.
+  decision_points:
+    - id: evidence-sufficient
+      question: Is the evidence sufficient to classify?
+      rule: If the evidence has no runtime binding or shows no failing assertion, report insufficient_evidence instead of a category.
+    - id: product-vs-test
+      question: Product defect or test defect?
+      rule: Product when the requirement expectation holds and the system breaks it; test when the expectation or the assertion is wrong.
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - rewriting validation history
+constraints:
+  - Every classification cites at least one evidence asset id.
+  - insufficient_evidence is a legitimate outcome and is never recorded as a pass.
+validation:
+  static_rules:
+    - each triage entry names a category from product, test, environment, flaky, insufficient_evidence
+    - each entry cites at least one evidence id that exists in the store
+    - insufficient_evidence entries state what evidence is missing
+    - the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+  runtime_requirements:
+    - Static checks only; any runtime claim must come from an evidence asset bound to run_id, build_id, commit and target.
+  evidence_requirements:
+    - Cite only evidence assets that carry run_id, build_id, commit and target.
+evaluation:
+  datasets:
+    - evals/failure-triage-001-contract.yaml
+    - evals/failure-triage-002-output.yaml
+  metrics:
+    - static_check_pass_rate
+    - schema_conformance
+    - resource_link_coverage
+  minimums:
+    static_check_pass_rate: 1
+    schema_conformance: 1
+    resource_link_coverage: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose:
+    - defect
+  write: []
+  promote: []
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - fabricated evidence or validation records
+    - silent promotion of assets
+dependencies:
+  skills:
+    - qa-test-intelligence/test-execution-planning
+  assets:
+    - evidence
+    - test_case
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    defect: def
+  require_provenance: true
+  required_relationships: []
+  evidence_required: false

@@ -11,6 +11,7 @@ import { computeLatestResults, computeSummary } from './summary.js';
 import { verifySnapshot } from './snapshot.js';
 import { describeSelector } from './selector.js';
 import { validateStore } from './validate.js';
+import { buildEcosystemReport } from './ecosystem-report.js';
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -164,6 +165,81 @@ function payloadAsset(asset, latestMap) {
           run_started_at: latest.run_started_at,
         }
       : null,
+  };
+}
+
+/**
+ * Projection of the skill ecosystem for the dashboard: registry, contract
+ * health, eval distribution, workflow gates, traceability and the license
+ * boundary. Static results and missing runtime evidence stay separate fields so
+ * the UI can never paint a NOT_RUN state green.
+ */
+function ecosystemProjection(options) {
+  const report = buildEcosystemReport({ cwd: options.projectRoot, dataDir: options.dataDir });
+  return {
+    root: report.root,
+    ok: report.ok,
+    status: report.status,
+    errors: report.errors,
+    warnings: report.warnings,
+    generated_at: new Date().toISOString(),
+    counts: {
+      ...report.skills.counts,
+      asset_envelopes: report.envelopes.counts.total,
+      workflows: report.workflows.items.length,
+    },
+    skills: {
+      counts: report.skills.counts,
+      bundles: report.skills.summary.bundles,
+    },
+    registry: report.registry.data
+      ? {
+          registry_version: report.registry.data.registry_version,
+          counts: report.registry.data.counts,
+          license_boundary: report.registry.data.license_boundary,
+          in_sync: report.registry.ok,
+        }
+      : { in_sync: false, license_boundary: null, counts: null, errors: report.registry.errors },
+    contracts: {
+      ok: report.contracts.ok,
+      contract_version: report.contracts.contract_version,
+      envelope_schema_versions: report.contracts.envelope_schema_versions,
+      payload_schemas: report.contracts.payload_schemas,
+      payload_versions: report.contracts.payload_versions,
+      errors: [...report.contracts.errors, ...report.envelopes.errors],
+      asset_counts: report.envelopes.counts,
+      assets: report.envelopes.assets,
+    },
+    evals: {
+      ok: report.evals.ok,
+      summary: report.evals.summary,
+      checks: report.evals.checks,
+      unsupported_check_types: report.evals.unsupported_check_types,
+      cases: report.evals.cases.map((item) => ({
+        id: item.id,
+        skill_id: item.skill_id,
+        title: item.title,
+        verdict: item.verdict,
+        oracle: item.oracle,
+        status: item.status,
+        checks: item.checks,
+      })),
+    },
+    workflows: {
+      ok: report.workflows.ok,
+      errors: report.workflows.errors,
+      items: report.workflows.items,
+    },
+    traceability: {
+      requirements: report.envelopes.traceability.requirements,
+      totals: report.envelopes.traceability.totals,
+      orphans: report.envelopes.traceability.orphans,
+    },
+    health: {
+      static_validation: report.sections.static_validation,
+      eval_static_checks: report.sections.eval_static_checks,
+      runtime_evidence: report.sections.runtime_evidence,
+    },
   };
 }
 
@@ -385,7 +461,112 @@ function handleApi(res, url, options, isHead) {
         includeSkills: fs.existsSync(skillsDir),
         skillsDir,
       });
-      return sendJson(res, 200, report, isHead);
+      const ecosystem = buildEcosystemReport({ cwd: projectRoot, dataDir });
+      const includesEcosystem = ecosystem.skills.exists;
+      const findings = [...report.errors, ...(includesEcosystem ? ecosystem.errors : [])];
+      const warnings = [...report.warnings, ...(includesEcosystem ? ecosystem.warnings : [])];
+      const strictEcosystemOk =
+        !includesEcosystem ||
+        (ecosystem.ok &&
+          ecosystem.evals.ok &&
+          ecosystem.harness.ok &&
+          ecosystem.sections.eval_static_checks.status === 'pass');
+      const ok = findings.length === 0 && strictEcosystemOk;
+      const status = ok ? 'pass' : includesEcosystem ? ecosystem.status : 'fail';
+      return sendJson(
+        res,
+        200,
+        {
+          ...report,
+          ok,
+          status,
+          errors: findings,
+          warnings,
+          sections: {
+            qa_data: {
+              status: report.errors.length === 0 ? 'pass' : 'fail',
+              errors: report.errors.length,
+              warnings: report.warnings.length,
+            },
+            ...(includesEcosystem
+              ? {
+                  static_validation: ecosystem.sections.static_validation,
+                  eval_static_checks: ecosystem.sections.eval_static_checks,
+                  runtime_evidence: ecosystem.sections.runtime_evidence,
+                }
+              : {}),
+          },
+        },
+        isHead,
+      );
+    }
+
+    case 'ecosystem': {
+      return sendJson(res, 200, ecosystemProjection({ ...options, dataDir }), isHead);
+    }
+
+    case 'skills': {
+      const projection = ecosystemProjection({ ...options, dataDir });
+      return sendJson(
+        res,
+        200,
+        {
+          root: projection.root,
+          counts: projection.skills.counts,
+          license_boundary: projection.registry.license_boundary,
+          registry: projection.registry,
+          bundles: projection.skills.bundles,
+        },
+        isHead,
+      );
+    }
+
+    case 'contracts': {
+      const projection = ecosystemProjection({ ...options, dataDir });
+      return sendJson(
+        res,
+        200,
+        { root: projection.root, ...projection.contracts, traceability: projection.traceability },
+        isHead,
+      );
+    }
+
+    case 'evals': {
+      const projection = ecosystemProjection({ ...options, dataDir });
+      return sendJson(
+        res,
+        200,
+        {
+          root: projection.root,
+          ok: projection.evals.ok,
+          summary: projection.evals.summary,
+          checks: projection.evals.checks,
+          unsupported_check_types: projection.evals.unsupported_check_types,
+          runtime_evidence: projection.health.runtime_evidence,
+          cases: projection.evals.cases,
+        },
+        isHead,
+      );
+    }
+
+    case 'workflows': {
+      const projection = ecosystemProjection({ ...options, dataDir });
+      return sendJson(
+        res,
+        200,
+        {
+          root: projection.root,
+          ok: projection.workflows.ok,
+          errors: projection.workflows.errors,
+          items: projection.workflows.items,
+        },
+        isHead,
+      );
+    }
+
+    case 'traceability': {
+      const projection = ecosystemProjection({ ...options, dataDir });
+      return sendJson(res, 200, { root: projection.root, ...projection.traceability }, isHead);
     }
 
     default:

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-qa-skills.local/skills/qa-test-design/subskills/test-case-review/input.schema.json",
+  "title": "Test Case Review input",
+  "description": "Invocation envelope for qa-test-design/test-case-review. The caller supplies the goal, the asset ids in scope, the context keys this sub-skill needs and the declared parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "goal",
+    "asset_refs",
+    "context",
+    "parameters"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "pattern": "^req-[a-z0-9][a-z0-9._-]*$"
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 500
+    },
+    "asset_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._-]*$"
+      },
+      "description": "Asset ids in scope; empty only when the sub-skill creates the first asset of a chain."
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "drafted_test_case_with_steps_and_expected_result",
+        "the_review_rubric_version"
+      ],
+      "properties": {
+        "drafted_test_case_with_steps_and_expected_result": {
+          "type": "string",
+          "minLength": 1,
+          "description": "drafted test case with steps and expected result"
+        },
+        "the_review_rubric_version": {
+          "type": "string",
+          "minLength": 1,
+          "description": "the review rubric version"
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "rubric": {
+          "description": "Rubric identifier applied to the batch.",
+          "type": "string",
+          "default": "tc-rubric-v1"
+        }
+      }
+    }
+  },
+  "x-skill-id": "qa-test-design/test-case-review",
+  "x-skill-version": "1.0.0",
+  "x-input-asset-types": [
+    "test_case"
+  ]
+}

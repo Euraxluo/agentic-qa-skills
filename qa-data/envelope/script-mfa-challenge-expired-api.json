@@ -1,0 +1,126 @@
+{
+  "asset_id": "script-mfa-challenge-expired-api",
+  "asset_type": "test_script",
+  "schema_version": "1.0.0",
+  "version": 1,
+  "lifecycle": "validated",
+  "maturity": "developing",
+  "title": "Script: expired MFA challenge rejected by the verify endpoint",
+  "summary": "API adapter script that implements the expired challenge test case.",
+  "scope": {
+    "components": [
+      "auth-service"
+    ],
+    "requirements": [
+      "AUTH-221"
+    ],
+    "environment": "staging"
+  },
+  "tags": [
+    "auth",
+    "mfa",
+    "api-automation"
+  ],
+  "provenance": [
+    {
+      "source": "skill",
+      "reference": "skills/qa-test-automation/subskills/test-automation-generation/SKILL.md",
+      "captured_at": "2026-12-18T13:00:00.000Z",
+      "captured_by": "qa-test-automation:test-automation-generation",
+      "skill_id": "qa-test-automation/test-automation-generation",
+      "skill_version": "1.0.0"
+    }
+  ],
+  "generation": {
+    "origin": "skill",
+    "skill_id": "qa-test-automation/test-automation-generation",
+    "skill_version": "1.0.0",
+    "generated_at": "2026-12-18T13:00:00.000Z"
+  },
+  "relationships": [
+    {
+      "relationship_id": "rel-script-verifies-tc",
+      "type": "verifies",
+      "from": "script-mfa-challenge-expired-api",
+      "to": "tc-mfa-challenge-expired-api",
+      "target_type": "test_case",
+      "schema_version": "1.0.0",
+      "created_at": "2026-12-18T13:00:00.000Z",
+      "confidence": "high",
+      "rationale": "Implements the API test case step by step.",
+      "provenance": {
+        "source": "skill",
+        "reference": "qa-test-automation/test-automation-generation"
+      }
+    }
+  ],
+  "relationship_refs": [],
+  "validation_records": [
+    {
+      "record_id": "rec-script-static-1",
+      "kind": "static",
+      "result": "pass",
+      "validator": "harness/run-evals.mjs",
+      "validator_version": "1.0.0",
+      "validated_at": "2026-12-18T13:05:00.000Z",
+      "skill_id": "qa-asset-governance/asset-validation",
+      "skill_version": "1.0.0",
+      "checks": [
+        {
+          "id": "envelope-structure",
+          "status": "pass"
+        },
+        {
+          "id": "payload-structure",
+          "status": "pass"
+        },
+        {
+          "id": "assertion-mapping",
+          "status": "pass"
+        }
+      ]
+    }
+  ],
+  "evidence_refs": [],
+  "version_history": [
+    {
+      "version": 1,
+      "changed_at": "2026-12-18T13:00:00.000Z",
+      "changed_by": "qa-test-automation:test-automation-generation",
+      "skill_id": "qa-test-automation/test-automation-generation",
+      "skill_version": "1.0.0",
+      "schema_version": "1.0.0",
+      "summary": "Initial API adapter script for the expired challenge case."
+    }
+  ],
+  "revalidation_required": false,
+  "revalidation_reasons": [],
+  "payload": {
+    "adapter": "api",
+    "framework": "node:test",
+    "entry_point": "tests/api/mfa-challenge-expired.test.mjs",
+    "file_paths": [
+      "tests/api/mfa-challenge-expired.test.mjs"
+    ],
+    "test_case_ids": [
+      "tc-mfa-challenge-expired-api"
+    ],
+    "assertions": [
+      {
+        "id": "a-1",
+        "description": "verify endpoint answers 401 with challenge_expired",
+        "target": "step-1"
+      },
+      {
+        "id": "a-2",
+        "description": "challenge state remains pending after the rejected attempt",
+        "target": "step-2"
+      }
+    ],
+    "deterministic": true,
+    "flake_controls": [
+      "seeded challenge age from data-mfa-challenge-seeds",
+      "poll until the challenge state settles; no fixed sleeps"
+    ]
+  }
+}

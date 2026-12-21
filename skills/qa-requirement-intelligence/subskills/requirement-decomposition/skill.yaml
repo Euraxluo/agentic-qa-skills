@@ -1,0 +1,123 @@
+identity:
+  skill_id: qa-requirement-intelligence/requirement-decomposition
+  name: Requirement Decomposition
+  version: 1.0.0
+  kind: subskill
+  category: requirement
+  description: Splits a requirement source into atomic, independently verifiable requirement assets with acceptance criteria and source provenance.
+  bundle: qa-requirement-intelligence
+  status: active
+  license: MIT
+  source: original
+  owner: requirement-squad
+objective: Produce one requirement asset per verifiable obligation, each with acceptance criteria and a provenance entry pointing at the original source.
+non_goals:
+  - Do not write scenarios or test cases; that is scenario-generation territory.
+  - Do not resolve ambiguity silently - record it for requirement-ambiguity-analysis.
+triggers:
+  - A ticket or PR description arrives with acceptance criteria in prose
+  - A requirement asset is too coarse to attach a scenario to
+inputs:
+  asset_types:
+    - requirement
+  context:
+    - requirement source text with a ticket or document reference
+    - target component and owner
+  parameters:
+    - name: granularity
+      description: How aggressively obligations are split.
+      default: atomic
+      enum:
+        - atomic
+        - coarse
+outputs:
+  asset_types:
+    - requirement
+  artifacts:
+    - decomposition-matrix.md
+procedure:
+  steps:
+    - id: read-source
+      description: Read the source and quote the exact sentence behind each obligation.
+    - id: split-obligations
+      description: Split into statements that can fail independently of each other.
+    - id: write-criteria
+      description: Give each statement acceptance criteria with stable ac- ids.
+    - id: record-provenance
+      description: Record the source reference, capture time and author on every asset.
+    - id: self-check
+      description: Verify ids are unique and prefixed req-, criteria are testable, and provenance is present.
+      gate: contract + traceability checks pass before handoff
+  decision_points:
+    - id: split-rule
+      question: Does this sentence contain one obligation or several?
+      rule: If two obligations could be true/false independently, split them; otherwise keep one asset.
+    - id: criteria-shape
+      question: Is the acceptance criterion observable by a test?
+      rule: Rewrite until the criterion names an observable output, state or error; otherwise mark it as an ambiguity instead.
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - rewriting validation history
+constraints:
+  - Requirement statements keep the source wording where it is already precise; do not paraphrase away constraints.
+  - Every acceptance criterion needs a stable ac- id so scenarios and test cases can reference it.
+validation:
+  static_rules:
+    - asset_id matches ^req-[a-z0-9][a-z0-9._-]*$ and is unique in the store
+    - payload.acceptance_criteria is non-empty and every criterion has an ac- id and text of at least 5 characters
+    - provenance[] contains at least one entry with an external reference (ticket, PR or document)
+    - the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+  runtime_requirements:
+    - Static checks only; any runtime claim must come from an evidence asset bound to run_id, build_id, commit and target.
+  evidence_requirements:
+    - Cite the source document reference in provenance[].reference; no evidence asset is required at draft stage.
+evaluation:
+  datasets:
+    - evals/requirement-decomposition-001-contract.yaml
+    - evals/requirement-decomposition-002-output.yaml
+  metrics:
+    - static_check_pass_rate
+    - schema_conformance
+    - resource_link_coverage
+  minimums:
+    static_check_pass_rate: 1
+    schema_conformance: 1
+    resource_link_coverage: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose:
+    - requirement
+  write: []
+  promote: []
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - fabricated evidence or validation records
+    - silent promotion of assets
+dependencies:
+  skills: []
+  assets: []
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    requirement: req
+  require_provenance: true
+  required_relationships: []
+  evidence_required: false

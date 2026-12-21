@@ -1,0 +1,193 @@
+id: requirement-to-qa-assets
+name: Requirement to QA Assets
+version: 1.0.0
+description: "Turns a requirement source into validated, traced QA assets: requirement analysis, scenario design, test design, critique and governance."
+entry_criteria:
+  - a requirement source with an external reference exists (ticket, PR or document)
+  - the target component and owner are known
+exit_criteria:
+  - every requirement obligation has at least one scenario and one test case
+  - every produced asset passes the asset envelope and payload contracts
+  - every promotion decision cites the records that justify it
+artifact_contracts:
+  - contracts/skill-contract.schema.json
+  - contracts/asset-envelope.schema.json
+  - contracts/asset-relationship.schema.json
+stages:
+  - id: requirement-analysis
+    name: Requirement Analysis
+    actor: Requirement Analyst
+    skills:
+      - qa-requirement-intelligence/requirement-decomposition
+      - qa-requirement-intelligence/business-rule-extraction
+      - qa-requirement-intelligence/requirement-ambiguity-analysis
+    inputs:
+      asset_types:
+        - requirement
+      artifacts:
+        - requirement-source.md
+    outputs:
+      asset_types:
+        - requirement
+        - business_rule
+      artifacts:
+        - ambiguity-report.md
+    gate:
+      id: gate-requirement-analysis
+      type: deterministic
+      enforced_by: harness/check-traceability.mjs
+      checks:
+        - every produced asset validates against the envelope and payload schemas
+        - every requirement asset carries provenance with an external reference
+        - every business rule links derived_from to a requirement
+      on_violation: hold the stage output and do not hand off
+    on_fail:
+      return_to: null
+      conditions:
+        - the requirement source has no external reference
+        - two requirements contradict each other with no deciding source
+      rework_actions:
+        - request the missing source reference or the deciding decision record
+        - record the contradiction as an ambiguity asset instead of guessing
+  - id: scenario-design
+    name: Scenario Design
+    actor: Scenario Designer
+    skills:
+      - qa-scenario-engineering/scenario-generation
+      - qa-scenario-engineering/edge-case-discovery
+      - qa-scenario-engineering/state-transition-analysis
+    inputs:
+      asset_types:
+        - requirement
+        - business_rule
+      artifacts:
+        - ambiguity-report.md
+    outputs:
+      asset_types:
+        - scenario
+      artifacts:
+        - scenario-map.md
+    gate:
+      id: gate-scenario-design
+      type: deterministic
+      enforced_by: harness/check-traceability.mjs
+      checks:
+        - every scenario declares derived_from to a requirement or business rule
+        - every scenario then-clause is observable from outside the system
+        - no scenario is written against an unresolved blocking ambiguity
+      on_violation: hold the scenario and return it to scenario design
+    on_fail:
+      return_to: requirement-analysis
+      conditions:
+        - a scenario cannot be written because a boundary or term is undefined
+        - a rule has no condition that a scenario can exercise
+      rework_actions:
+        - raise an ambiguity asset naming the exact undefined term
+        - re-run requirement analysis after the decision is recorded
+  - id: test-design
+    name: Test Design
+    actor: Test Designer
+    skills:
+      - qa-test-design/test-case-generation
+    inputs:
+      asset_types:
+        - scenario
+      artifacts:
+        - scenario-map.md
+    outputs:
+      asset_types:
+        - test_case
+      artifacts:
+        - test-case-batch.md
+    gate:
+      id: gate-test-design
+      type: deterministic
+      enforced_by: harness/check-traceability.mjs
+      checks:
+        - every test case links covers to a scenario
+        - every test case step carries one observable expectation
+        - test data dependencies are named, not implicit
+      on_violation: hold the test case and return it to test design
+    on_fail:
+      return_to: scenario-design
+      conditions:
+        - a scenario has no observable then-clause a test case can assert
+        - an expected result depends on an unstated product decision
+      rework_actions:
+        - return the scenario with the unassertable clause cited
+        - re-derive the scenario or raise an ambiguity asset
+  - id: qa-critic
+    name: QA Critic Review
+    actor: QA Critic
+    skills:
+      - qa-test-design/test-case-review
+      - qa-test-design/coverage-validation
+      - qa-asset-governance/asset-validation
+    inputs:
+      asset_types:
+        - requirement
+        - scenario
+        - test_case
+      artifacts:
+        - test-case-batch.md
+    outputs:
+      asset_types:
+        - evidence
+      artifacts:
+        - review-decision.json
+    gate:
+      id: gate-qa-critic
+      type: deterministic
+      enforced_by: harness/run-evals.mjs
+      checks:
+        - zero blocker findings remain open on any test case
+        - every requirement obligation is reachable through covers/verifies edges
+        - new assets pass the asset envelope and payload contracts
+      on_violation: block the handoff and return rework to the owning stage
+    on_fail:
+      return_to: test-design
+      conditions:
+        - a test case has a blocker finding
+        - a critical requirement has no covering test case
+      rework_actions:
+        - return the failing asset ids with the rubric rule ids they violate
+        - re-run test design, or scenario design when the scenario itself is at fault
+  - id: governance
+    name: Asset Governance
+    actor: Asset Governor
+    skills:
+      - qa-asset-governance/asset-deduplication
+      - qa-asset-governance/relationship-discovery
+      - qa-asset-governance/provenance-management
+      - qa-asset-governance/asset-promotion
+      - qa-asset-governance/asset-versioning
+    inputs:
+      asset_types:
+        - requirement
+        - scenario
+        - test_case
+      artifacts:
+        - review-decision.json
+    outputs:
+      asset_types:
+        - scenario
+        - test_case
+      artifacts:
+        - promotion-decision.json
+    gate:
+      id: gate-governance
+      type: deterministic
+      enforced_by: harness/check-evidence.mjs
+      checks:
+        - no duplicate asset survives a merge without a supersedes relationship
+        - every promoted asset cites passing validation, review and runtime records as required by its level
+        - no asset claims proven or trusted while revalidation_required is true
+      on_violation: hold the asset at its current lifecycle level
+    on_fail:
+      return_to: qa-critic
+      conditions:
+        - a promotion is requested without the records its level requires
+        - an orphan asset has no relationship path to a requirement
+      rework_actions:
+        - hold the asset and list the missing record kinds
+        - return the asset to the stage that must produce the missing evidence

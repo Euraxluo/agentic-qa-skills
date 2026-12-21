@@ -16,6 +16,13 @@ const elements = {
   failuresContent: document.getElementById('failures-content'),
   validationContent: document.getElementById('validation-content'),
   snapshotsContent: document.getElementById('snapshots-content'),
+  registryContent: document.getElementById('registry-content'),
+  registryCount: document.getElementById('registry-count'),
+  contractsContent: document.getElementById('contracts-content'),
+  evalsContent: document.getElementById('evals-content'),
+  workflowsContent: document.getElementById('workflows-content'),
+  traceabilityContent: document.getElementById('traceability-content'),
+  licenseContent: document.getElementById('license-content'),
   assetsCount: document.getElementById('assets-count'),
   assetSearch: document.getElementById('asset-search'),
   assetType: document.getElementById('asset-type'),
@@ -29,6 +36,7 @@ const elements = {
 const state = {
   summary: null,
   validation: null,
+  ecosystem: null,
   assets: [],
   snapshots: [],
   loading: false,
@@ -753,6 +761,373 @@ function renderFailures(summary) {
   );
 }
 
+/* ---------- Skill ecosystem panels ---------- */
+
+function ecosystemTone(status) {
+  return (
+    {
+      pass: 'success',
+      fail: 'danger',
+      PASS: 'success',
+      FAIL: 'danger',
+      NOT_RUN: 'neutral',
+      BLOCKED: 'warning',
+      active: 'success',
+      incubating: 'info',
+      deprecated: 'warning',
+    }[status] ?? 'neutral'
+  );
+}
+
+function permissionSummaryText(permissions) {
+  if (!permissions) return '—';
+  const parts = [];
+  if (permissions.propose?.length) parts.push(`propose: ${permissions.propose.join(', ')}`);
+  if (permissions.write?.length) parts.push(`write: ${permissions.write.join(', ')}`);
+  if (permissions.promote?.length) parts.push(`promote: ${permissions.promote.join(', ')}`);
+  return parts.length ? parts.join(' · ') : 'read only';
+}
+
+function dependencySummaryText(dependencies) {
+  if (!dependencies) return '—';
+  const skills = dependencies.skills ?? [];
+  if (skills.length === 0) return 'none';
+  return skills.map((skill) => skill.split('/').at(-1)).join(', ');
+}
+
+function renderRegistry(ecosystem) {
+  if (!elements.registryContent) return;
+  if (!ecosystem) {
+    elements.registryContent.replaceChildren(
+      el('p', { class: 'empty', text: 'Skill registry unavailable.' }),
+    );
+    return;
+  }
+  const counts = ecosystem.skills?.counts ?? {};
+  const bundles = ecosystem.skills?.bundles ?? [];
+  if (elements.registryCount) {
+    elements.registryCount.textContent = `${counts.bundles ?? 0} bundles · ${counts.subskills ?? 0} sub-skills · ${counts.eval_cases ?? 0} eval cases`;
+  }
+  const subskills = bundles.flatMap((bundle) =>
+    (bundle.subskills ?? []).map((sub) => ({ bundle: bundle.bundle_id, ...sub })),
+  );
+  const rows = subskills.map((sub) => ({
+    skill_id: sub.skill_id,
+    version: sub.version ?? '—',
+    status: sub.status ?? 'unknown',
+    category: sub.category ?? '—',
+    outputs: sub.outputs ?? [],
+    permissions: sub.permissions ?? null,
+    dependencies: sub.dependencies ?? null,
+    evals: sub.eval_cases ?? [],
+  }));
+  const stats = el(
+    'div',
+    { class: 'mini-stats' },
+    miniStat('Bundles', counts.bundles ?? 0),
+    miniStat('Sub-skills', counts.subskills ?? 0),
+    miniStat('Eval cases', counts.eval_cases ?? 0),
+    miniStat('Registry in sync', ecosystem.registry?.in_sync ? 'yes' : 'no', ecosystem.registry?.in_sync ? 'success' : 'danger'),
+  );
+  const table = buildTable(
+    [
+      { header: 'Sub-skill', cell: (row) => el('span', { class: 'cell-primary', text: row.skill_id }) },
+      { header: 'Version', cell: (row) => row.version },
+      { header: 'Status', cell: (row) => pill(row.status, ecosystemTone(row.status)) },
+      { header: 'Category', cell: (row) => row.category },
+      { header: 'Outputs', cell: (row) => row.outputs.join(', ') || '—' },
+      { header: 'Permissions', cell: (row) => permissionSummaryText(row.permissions) },
+      { header: 'Depends on', cell: (row) => dependencySummaryText(row.dependencies) },
+      { header: 'Evals', cell: (row) => row.evals.length },
+    ],
+    rows,
+    'Skill registry',
+  );
+  elements.registryContent.replaceChildren(stats, el('div', { class: 'table-wrap' }, table));
+}
+
+function renderContracts(ecosystem) {
+  if (!elements.contractsContent) return;
+  if (!ecosystem?.contracts) {
+    elements.contractsContent.replaceChildren(
+      el('p', { class: 'empty', text: 'Contracts unavailable.' }),
+    );
+    return;
+  }
+  const contracts = ecosystem.contracts;
+  const assetCounts = contracts.asset_counts ?? {};
+  const lifecycle = assetCounts.by_lifecycle ?? {};
+  const results = assetCounts.validation_results ?? {};
+  const nodes = [
+    el(
+      'div',
+      { class: 'mini-stats' },
+      miniStat('Health', contracts.ok ? 'pass' : 'fail', contracts.ok ? 'success' : 'danger'),
+      miniStat('Contract version', contracts.contract_version ?? '—'),
+      miniStat('Payload schemas', (contracts.payload_schemas ?? []).length),
+      miniStat('Envelopes', assetCounts.total ?? 0),
+    ),
+    barList(Object.entries(lifecycle), {
+      toneFor: (name) =>
+        ({ trusted: 'success', proven: 'success', reviewed: 'info', validated: 'info', draft: 'neutral' })[name] ??
+        'neutral',
+    }),
+    el('p', { class: 'card-foot', text: `Validation record results: ${Object.entries(results).map(([name, value]) => `${name}=${value}`).join(' · ')}` }),
+  ];
+  if ((contracts.errors ?? []).length) {
+    nodes.push(
+      el(
+        'ul',
+        { class: 'finding-list' },
+        contracts.errors.slice(0, 20).map((error) =>
+          el(
+            'li',
+            { class: 'finding finding-error' },
+            el('span', { class: 'finding-badge finding-badge-error', text: 'ERROR' }),
+            el('span', { class: 'finding-code', text: error.code }),
+            el('span', { class: 'finding-message', text: `${error.path ? `${error.path}: ` : ''}${error.message}` }),
+          ),
+        ),
+      ),
+    );
+  } else {
+    nodes.push(
+      el('p', {
+        class: 'empty',
+        text: `${assetCounts.total ?? 0} asset envelopes validate against the envelope, payload and relationship contracts.`,
+      }),
+    );
+  }
+  elements.contractsContent.replaceChildren(...nodes);
+}
+
+function renderEvals(ecosystem) {
+  if (!elements.evalsContent) return;
+  if (!ecosystem?.evals) {
+    elements.evalsContent.replaceChildren(el('p', { class: 'empty', text: 'Eval report unavailable.' }));
+    return;
+  }
+  const evals = ecosystem.evals;
+  const summary = evals.summary ?? {};
+  const distribution = [
+    ['pass', summary.pass ?? 0],
+    ['fail', summary.fail ?? 0],
+    ['not_run', summary.not_run ?? 0],
+    ['blocked', summary.blocked ?? 0],
+  ];
+  const nodes = [
+    el(
+      'div',
+      { class: 'mini-stats' },
+      miniStat('Cases', summary.total ?? 0),
+      miniStat('PASS', summary.pass ?? 0, summary.fail ? 'warning' : 'success'),
+      miniStat('FAIL', summary.fail ?? 0, summary.fail ? 'danger' : 'neutral'),
+      miniStat('NOT_RUN + BLOCKED', (summary.not_run ?? 0) + (summary.blocked ?? 0), (summary.not_run ?? 0) + (summary.blocked ?? 0) ? 'warning' : 'neutral'),
+    ),
+    barList(distribution, {
+      toneFor: (name) => ({ pass: 'success', fail: 'danger', not_run: 'neutral', blocked: 'warning' })[name] ?? 'neutral',
+    }),
+  ];
+  const nonPass = (evals.cases ?? []).filter((item) => item.verdict !== 'PASS');
+  if (nonPass.length) {
+    nodes.push(
+      el(
+        'ul',
+        { class: 'finding-list' },
+        nonPass.slice(0, 15).map((item) =>
+          el(
+            'li',
+            { class: 'finding finding-error' },
+            el('span', { class: 'finding-badge finding-badge-error', text: item.verdict }),
+            el('span', { class: 'finding-code', text: item.id }),
+            el('span', {
+              class: 'finding-message',
+              text: (item.checks ?? []).filter((check) => check.status !== 'PASS').map((check) => `${check.id}: ${check.detail}`).join(' | '),
+            }),
+          ),
+        ),
+      ),
+    );
+  } else {
+    nodes.push(
+      el('p', {
+        class: 'empty',
+        text: `All ${summary.total ?? 0} eval cases passed their deterministic static checks (oracle: static_only).`,
+      }),
+    );
+  }
+  const runtime = ecosystem.health?.runtime_evidence;
+  if (runtime) {
+    nodes.push(
+      el('p', {
+        class: 'card-foot',
+        text: `Runtime evidence: ${runtime.status} — ${runtime.reason}`,
+      }),
+    );
+  }
+  if ((evals.unsupported_check_types ?? []).length) {
+    nodes.push(
+      el('p', {
+        class: 'card-foot',
+        text: `Check types the static harness cannot run (reported BLOCKED, never PASS): ${evals.unsupported_check_types.join(', ')}`,
+      }),
+    );
+  }
+  elements.evalsContent.replaceChildren(...nodes);
+}
+
+function renderWorkflows(ecosystem) {
+  if (!elements.workflowsContent) return;
+  const items = ecosystem?.workflows?.items ?? [];
+  if (items.length === 0) {
+    elements.workflowsContent.replaceChildren(
+      el('p', { class: 'empty', text: 'No workflow definitions found under workflows/.' }),
+    );
+    return;
+  }
+  const nodes = items.map((workflow) => {
+    const stageList = el(
+      'div',
+      { class: 'gate-list' },
+      workflow.stages.map((stage, index) =>
+        el(
+          'div',
+          { class: 'gate' },
+          el('span', { class: 'gate-mark', text: String(index + 1) }),
+          el(
+            'span',
+            { class: 'cell-stack' },
+            el('span', { class: 'cell-primary', text: `${stage.name} · ${stage.actor}` }),
+            el('span', {
+              class: 'cell-secondary',
+              text: `${(stage.skills ?? []).map((skill) => skill.split('/').at(-1)).join(', ')} → ${(stage.outputs?.asset_types ?? []).join(', ') || '—'}`,
+            }),
+          ),
+          pill(
+            `${stage.gate?.type ?? 'gate'} · ${stage.on_fail?.return_to ? `→ ${stage.on_fail.return_to}` : 'stop'}`,
+            stage.gate?.type === 'deterministic' ? 'success' : 'warning',
+          ),
+        ),
+      ),
+    );
+    return el(
+      'div',
+      { class: 'card' },
+      el(
+        'div',
+        { class: 'card-head' },
+        el(
+          'div',
+          { class: 'card-heading' },
+          el('span', { class: 'cell-primary', text: `${workflow.name} (${workflow.id})` }),
+          el('span', { class: 'cell-secondary', text: `${workflow.stages.length} stages · v${workflow.version}` }),
+        ),
+        pill(ecosystem?.workflows?.ok ? 'valid' : 'invalid', ecosystem?.workflows?.ok ? 'success' : 'danger'),
+      ),
+      stageList,
+    );
+  });
+  elements.workflowsContent.replaceChildren(...nodes);
+}
+
+function renderTraceability(ecosystem) {
+  if (!elements.traceabilityContent) return;
+  const traceability = ecosystem?.traceability;
+  if (!traceability) {
+    elements.traceabilityContent.replaceChildren(
+      el('p', { class: 'empty', text: 'Traceability unavailable.' }),
+    );
+    return;
+  }
+  const totals = traceability.totals ?? {};
+  const nodes = [
+    el(
+      'div',
+      { class: 'mini-stats' },
+      miniStat('Coverage', `${totals.coverage_percent ?? 0}%`, (totals.coverage_percent ?? 0) === 100 ? 'success' : 'warning'),
+      miniStat('Requirements', `${totals.covered ?? 0}/${totals.requirements ?? 0}`),
+      miniStat('Scenarios', totals.scenarios ?? 0),
+      miniStat('Test cases', totals.test_cases ?? 0),
+      miniStat('Scripts', totals.test_scripts ?? 0),
+      miniStat('Evidence', totals.evidence ?? 0),
+    ),
+  ];
+  const requirementRows = (traceability.requirements ?? []).map((item) => ({
+    requirement_id: item.requirement_id,
+    title: item.title,
+    scenarios: item.scenarios ?? [],
+    test_cases: item.test_cases ?? [],
+    covered: item.covered,
+    gap: item.gap,
+  }));
+  if (requirementRows.length) {
+    const table = buildTable(
+      [
+        { header: 'Requirement', cell: (row) => el('span', { class: 'cell-primary', text: row.requirement_id }) },
+        { header: 'Title', cell: (row) => row.title ?? '—' },
+        { header: 'Scenarios', cell: (row) => row.scenarios.length },
+        { header: 'Test cases', cell: (row) => row.test_cases.length },
+        {
+          header: 'Coverage',
+          cell: (row) => pill(row.covered ? 'covered' : row.gap ?? 'gap', row.covered ? 'success' : 'warning'),
+        },
+      ],
+      requirementRows,
+      'Requirement coverage',
+    );
+    nodes.push(el('div', { class: 'table-wrap' }, table));
+  } else {
+    nodes.push(
+      el('p', { class: 'empty', text: 'No requirement assets in the envelope corpus yet.' }),
+    );
+  }
+  const orphans = traceability.orphans ?? {};
+  const orphanCount =
+    (orphans.scenarios?.length ?? 0) +
+    (orphans.test_cases?.length ?? 0) +
+    (orphans.test_scripts?.length ?? 0);
+  if (orphanCount) {
+    nodes.push(
+      el('p', {
+        class: 'card-foot',
+        text: `Orphan assets without the required upstream edge: ${[
+          ...(orphans.scenarios ?? []),
+          ...(orphans.test_cases ?? []),
+          ...(orphans.test_scripts ?? []),
+        ].join(', ')}`,
+      }),
+    );
+  }
+  elements.traceabilityContent.replaceChildren(...nodes);
+}
+
+function renderLicense(ecosystem) {
+  if (!elements.licenseContent) return;
+  const boundary = ecosystem?.registry?.license_boundary;
+  if (!boundary) {
+    elements.licenseContent.replaceChildren(
+      el('p', { class: 'empty', text: 'Registry license boundary unavailable.' }),
+    );
+    return;
+  }
+  const counts = ecosystem?.skills?.counts ?? {};
+  elements.licenseContent.replaceChildren(
+    el(
+      'div',
+      { class: 'mini-stats' },
+      miniStat('Project license', boundary.project_license ?? '—'),
+      miniStat('Skill source', boundary.skill_source ?? '—'),
+      miniStat('Upstream copies', boundary.upstream_copies ?? 0),
+      miniStat('Skills shipped', `${counts.bundles ?? 0} bundles / ${counts.subskills ?? 0} sub-skills`),
+    ),
+    el('p', { class: 'card-text', text: boundary.note ?? '' }),
+    el('p', {
+      class: 'card-foot',
+      text: 'Research snapshots under research/ are read-only references. Nothing from a PolyForm Noncommercial repository was copied, and no external test results are presented as this project’s own.',
+    }),
+  );
+}
+
 function renderValidation(validation) {
   if (!validation) {
     elements.validationContent.replaceChildren(
@@ -992,6 +1367,12 @@ function renderAll() {
   renderRisk(summary);
   renderCoverage(summary);
   renderRuns(summary);
+  renderRegistry(state.ecosystem);
+  renderContracts(state.ecosystem);
+  renderEvals(state.ecosystem);
+  renderWorkflows(state.ecosystem);
+  renderTraceability(state.ecosystem);
+  renderLicense(state.ecosystem);
   renderTestSets(summary);
   renderPlans(summary);
   renderFailures(summary);
@@ -1051,14 +1432,16 @@ async function loadAll({ silent = false } = {}) {
   state.loading = true;
   setRefreshing(true);
   try {
-    const [summary, validation, assetsResponse, snapshotsResponse] = await Promise.all([
+    const [summary, validation, assetsResponse, snapshotsResponse, ecosystem] = await Promise.all([
       fetchJson('/api/summary'),
       fetchJson('/api/validate'),
       fetchJson('/api/assets'),
       fetchJson('/api/snapshots'),
+      fetchJson('/api/ecosystem').catch(() => null),
     ]);
     state.summary = summary;
     state.validation = validation;
+    state.ecosystem = ecosystem;
     state.assets = assetsResponse.items ?? [];
     state.snapshots = snapshotsResponse.items ?? [];
     setError(null);

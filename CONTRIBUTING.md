@@ -9,10 +9,11 @@ Thanks for improving Agentic QA Skills Suite! This project is intentionally depe
 - Clone the repo and run:
 
 ```bash
-node bin/qa.js validate     # data + skills validation
-npm test                    # node --test (full suite)
-node bin/qa.js summary      # human-readable QA health
-node bin/qa.js serve        # dashboard on http://127.0.0.1:4317
+node bin/qa.js validate      # qa-data + contracts + skills + registry + workflows + evals
+npm test                     # node --test test/ (full suite)
+node harness/run-all.mjs     # every deterministic harness check
+node bin/qa.js summary       # human-readable QA health
+node bin/qa.js serve         # dashboard on http://127.0.0.1:4317
 ```
 
 Useful commands:
@@ -20,20 +21,28 @@ Useful commands:
 | Command | Purpose |
 | --- | --- |
 | `npm run validate` | `node bin/qa.js validate` |
+| `npm run skills:validate` | contracts, bundles, registry, workflows, evals |
+| `npm run skills:eval` | run every eval case's static checks |
+| `npm run workflow:validate` | workflow stages, gates and return paths |
+| `npm run contracts:validate` | asset envelope + payload contracts |
+| `npm run harness` | all harness checks |
+| `npm run registry:sync` | regenerate `registry/skills.json` from disk |
 | `npm run summary` | terminal summary |
 | `npm run snapshot` | rebuild snapshot after intentional data edits |
 | `npm run snapshot:verify` | verify snapshot reproducibility |
 | `npm run dashboard` | start dashboard |
-| `npm run check` | validate + tests (run before opening a PR) |
+| `npm run check` | validate + skills validate + workflow validate + tests (run before a PR) |
 
 ## Ground rules
 
-1. **Zero dependencies** — use Node built-ins only (`node:fs`, `node:path`, `node:crypto`, `node:http`, `node:test`, …). Do not add `dependencies`/`devDependencies`.
-2. **Determinism** — resolution, digesting and summary computation must not depend on object key order, filesystem order, current time or randomness. Add `generated_at` only at the API/CLI boundary when needed.
+1. **Zero dependencies** — use Node built-ins only (`node:fs`, `node:path`, `node:crypto`, `node:http`, `node:test`, …). Do not add `dependencies`/`devDependencies`. The YAML parser and the JSON Schema validator in `src/lib/` are hand-written for exactly this reason.
+2. **Determinism** — resolution, digesting, contract validation and summary computation must not depend on object key order, filesystem order, current time or randomness. Add `generated_at` only at the API/CLI boundary when needed.
 3. **No network / no telemetry** — the dashboard must stay fully offline (no CDN fonts, scripts or analytics).
 4. **Data stays reviewable** — one JSON record per file in `qa-data/`, pretty-printed with trailing newline. Update snapshots with `node bin/qa.js snapshot create`.
 5. **Errors are structured** — throw `QaError`/`SelectorError` with a stable `code`; validation accumulates `{ code, path, message }` items instead of throwing.
-6. **Small, focused PRs** — one concern per PR (e.g. selector feature, dashboard panel, a skill, docs).
+6. **Small, focused PRs** — one concern per PR (e.g. selector feature, dashboard panel, a sub-skill, docs).
+7. **Never overstate verification** — static checks are static checks. Do not report `NOT_RUN`, `BLOCKED` or `INSUFFICIENT_EVIDENCE` as a pass, do not imply a live/model evaluation happened, and do not present another project's historical results as this repo's evidence.
+8. **Respect the source boundary** — do not copy text, prompts, templates, scripts or eval cases from `research/sources/`. Those snapshots are read-only references; one of them is PolyForm Noncommercial and none of it may be reproduced here.
 
 ## Common contribution recipes
 
@@ -42,58 +51,92 @@ Useful commands:
 1. Edit or add JSON files under `qa-data/` (file name must be `<id>.json`).
 2. Run `node bin/qa.js validate` and fix errors/warnings.
 3. Rebuild the snapshot: `node bin/qa.js snapshot create`.
-4. If metrics shown in `README.md` or `skills/qa-dashboard/examples/dashboard-review.json` change, update those numbers and `test/summary.test.js` / `test/repo.test.js` expectations.
+4. If metrics shown in `README.md` change, update those numbers and `test/summary.test.js` / `test/repo.test.js` expectations.
 5. Run `npm test`.
 
 > Note: `qa-data/` is the public demo dataset. If you change `src/lib/starter-data.js`, regenerate the repo dataset so `qa init` and the repo stay in sync (`node bin/qa.js init --force` in the project root, then `node bin/qa.js snapshot create`). Keep timestamps fixed/deterministic.
 
-### Add or edit a skill
+### Add or edit a sub-skill (the normal case)
 
-1. Create `skills/<name>/SKILL.md` with the frontmatter contract:
+Skills are **bundles** with **sub-skills**, and a sub-skill is a full package. The
+complete walkthrough lives in [`skills/README.md`](skills/README.md); the short
+version:
 
-```yaml
----
-name: qa-my-skill            # must match the directory name
-version: 1.0.0               # semver
-license: MIT
-description: One or two sentences explaining what the skill does and when to use it.
-triggers:
-  - when to use this skill
-inputs:
-  - qa-data/assets/*.json
-outputs:
-  - what the skill produces
----
-```
+1. `skills/<bundle>/subskills/<new-id>/` with `SKILL.md`, `skill.yaml`,
+   `input.schema.json`, `output.schema.json`, `validation.yaml`, `evals/`,
+   `references/`, `examples/`, `scripts/check.mjs`.
+2. `skill.yaml` must satisfy [`contracts/skill-contract.schema.json`](contracts/skill-contract.schema.json).
+   Every top-level field is required; `identity.skill_id` must equal
+   `<bundle>/<new-id>` and `identity.source` must be `original` unless you record
+   attribution.
+3. Write at least two eval cases with the standard seven fields. Only
+   `oracle: static_only` is accepted.
+4. `node harness/sync-registry.mjs --write` to update `registry/skills.json`,
+   then `node harness/run-all.mjs`.
+5. If the sub-skill should appear in a workflow, add it to a stage in
+   `workflows/*.yaml`; the stage's declared outputs must be producible by its
+   skills.
 
-2. Recommended body sections (see existing skills): `触发条件`, `工作流`, `输入`, `输出`, `质量约束`, `参考与示例`, `命令速查`, `上下游衔接`.
-3. Put supporting docs in `references/*.md` and samples in `examples/*.json` (or `.md`). **One level deep only** — no nested directories.
-4. Link every resource from `SKILL.md` using its relative path (e.g. `[references/selector-dsl.md](references/selector-dsl.md)`); `qa validate` fails on unlinked or nested resources.
-5. Add the skill to `skills/README.md` and `README.md` skill table if it is a new top-level skill.
-6. Run `node bin/qa.js validate` and `npm test` (skills validator + repo tests cover the contract).
+Authoring rules that reviewers check:
+
+- One concern per sub-skill; if a rule needs its own eval case, it is probably its own sub-skill.
+- `propose` for producers; `write` only for types the skill reads or produces and only inside the bundle grant (evidence writes are allowed for skills that produce evidence); `promote` only in `qa-asset-governance`.
+- Every claim in `SKILL.md` must be enforceable by a check in `validation.yaml`, the harness, or an eval case. If it cannot be checked, mark the rule `enforcement: declaration_only` instead of implying verification.
+- Never write "verified" / "passed" for something a static harness cannot know.
+
+### Add or edit a bundle
+
+- `skills/<bundle>/{SKILL.md,bundle.yaml,references/,examples/,evals/,subskills/}`.
+- A bundle with no sub-skills fails (`bundle-without-subskills`); its `SKILL.md`
+  must link every `subskills/<id>/SKILL.md`.
+- Bundle permissions are the ceiling: every sub-skill permission (`read`,
+  `propose`, `write`, `promote`) must be a subset of its bundle grant, and only
+  `qa-asset-governance` may declare `promote`.
+
+### Add or change an asset contract
+
+1. Edit `contracts/asset-envelope.schema.json` (envelope) or the matching
+   `contracts/payloads/<type>.schema.json` (payload).
+2. If the envelope's accepted contract version changes, update
+   `schema_version.enum`, the `$defs.relationship` copy (it must stay identical
+   to `contracts/asset-relationship.schema.json`), and note the migration in
+   `contracts/README.md`.
+3. Assets that were generated by an older skill version must set
+   `revalidation_required: true` — the harness enforces it with
+   `skill-version-drift`.
+4. Run `node harness/validate-contracts.mjs` and `npm test`.
 
 ### Add a selector feature or gate
 
 1. Update `src/lib/selector.js` (fields/matching) or `src/lib/resolve.js` + `src/lib/schema.js` (gates/enums).
 2. Update validation (`src/lib/validate.js`) so bad data is rejected with a precise `path`/`code`.
-3. Update docs: `skills/qa-test-planning/references/selector-dsl.md`, `skills/qa-test-planning/references/planning-playbook.md`, `README.md`.
+3. Update docs: the selector section of `README.md`.
 4. Add tests in `test/selector.test.js` / `test/resolve.test.js` / `test/validate.test.js`.
 5. If the feature changes sample data resolution, rebuild the snapshot and update expected values.
 
 ### Add or change a CLI command
 
 - Commands live in `src/commands/<name>.js` and are wired in `src/cli.js` (`switch (command)` + help text).
+- Subcommand groups (`qa skills <sub>`, `qa workflow <sub>`, `qa assets <sub>`) dispatch on the first positional; unknown subcommands throw `QaError` with usage text and exit `1`.
 - Keep exit codes meaningful: `0` success, `1` validation/verification/resolution failure, `2` reserved if needed.
-- Support `--json` for any report output.
-- Test via `spawnSync(process.execPath, [BIN, ...])` in `test/cli.test.js` (spawning the real binary catches arg-parsing issues).
+- Support `--json` for any report output, and keep the JSON shape stable — the dashboard and tests read it.
+- Test via `spawnSync(process.execPath, [BIN, ...])` in `test/cli.test.js` (spawning the real binary catches arg-parsing issues); ecosystem commands are covered in `test/cli-ecosystem.test.js`.
 
 ### Change the dashboard or API
 
 - The server is `src/lib/dashboard-server.js`; the UI is `dashboard/{index.html,styles.css,app.js}`. No build step — edit files directly.
 - Use `textContent`/DOM APIs, never `innerHTML`, for data-driven content.
 - Keep CSP intact: no inline script, no external URLs. Inline style properties are allowed by `style-src 'self' 'unsafe-inline'`.
-- Add API fields thoughtfully: `README.md` and `skills/qa-dashboard/references/dashboard-api.md` are the contract. Extend `test/server.test.js` for new/changed endpoints and keep UI + API shapes aligned.
+- Add API fields thoughtfully: the API table in `README.md` is the contract. Extend `test/server.test.js` for new/changed endpoints and keep UI + API shapes aligned.
+- The ecosystem panels read `/api/ecosystem`. If you add a panel, add its container in `index.html`, a `render*` function in `app.js`, and an assertion in `test/dashboard-render.test.js` (which renders the real `app.js` against a live server using a small DOM shim).
+- Never render a `NOT_RUN` / `BLOCKED` state as a green count.
 - Accessibility: keep semantic headings, labels for inputs, `aria-live` on toast/banner, visible focus styles, and don't encode status by color alone.
+
+### Change the harness or the eval runner
+
+- Add the check to `src/lib/ecosystem-report.js` (or the relevant lib), then route its error codes to a named check in `harness/index.mjs` so `node harness/<name>.mjs` stays precise.
+- New eval check types go in `CHECK_HANDLERS` in `src/lib/evals.js` and in the `SUPPORTED_CHECKS` set; anything unknown must keep falling through to `BLOCKED`.
+- Every new rule needs a test that mutates the real corpus in a temp directory and asserts the error code.
 
 ## Testing requirements
 

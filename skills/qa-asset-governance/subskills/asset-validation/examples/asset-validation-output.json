@@ -1,0 +1,79 @@
+{
+  "skill_id": "qa-asset-governance/asset-validation",
+  "skill_version": "1.0.0",
+  "generated_at": "2026-12-20T08:00:00.000Z",
+  "assets": [
+    {
+      "asset_id": "evd-validation-mfa-scenario",
+      "asset_type": "evidence",
+      "schema_version": "1.0.0",
+      "version": 1,
+      "lifecycle": "draft",
+      "maturity": "developing",
+      "title": "Validation record: scn-mfa-challenge-expires-at-boundary",
+      "summary": "Draft evidence produced by qa-asset-governance/asset-validation.",
+      "scope": {
+        "components": [
+          "auth-service"
+        ],
+        "environment": "staging"
+      },
+      "tags": [
+        "auth",
+        "mfa",
+        "validation"
+      ],
+      "provenance": [
+        {
+          "source": "skill",
+          "reference": "skills/qa-asset-governance/subskills/asset-validation/SKILL.md",
+          "captured_at": "2026-12-20T08:00:00.000Z",
+          "captured_by": "qa-asset-governance:asset-validation",
+          "skill_id": "qa-asset-governance/asset-validation",
+          "skill_version": "1.0.0"
+        }
+      ],
+      "generation": {
+        "origin": "skill",
+        "skill_id": "qa-asset-governance/asset-validation",
+        "skill_version": "1.0.0",
+        "generated_at": "2026-12-20T08:00:00.000Z"
+      },
+      "relationships": [],
+      "relationship_refs": [],
+      "validation_records": [],
+      "evidence_refs": [],
+      "version_history": [
+        {
+          "version": 1,
+          "changed_at": "2026-12-20T08:00:00.000Z",
+          "changed_by": "qa-asset-governance:asset-validation",
+          "skill_id": "qa-asset-governance/asset-validation",
+          "skill_version": "1.0.0",
+          "schema_version": "1.0.0",
+          "summary": "Initial draft produced by asset-validation."
+        }
+      ],
+      "revalidation_required": false,
+      "revalidation_reasons": [],
+      "payload": {
+        "kind": "report",
+        "run_id": "validation-2026-12-20-01",
+        "build_id": "contracts-1.0.0",
+        "commit": "envelope-corpus-1",
+        "target": "qa-asset-governance/asset-validation",
+        "uri": "qa-data/envelope/reports/validation-mfa-scenario.json",
+        "captured_at": "2026-12-20T09:45:00.000Z",
+        "summary": "6 static checks passed against asset contract 1.0.0.",
+        "status": "pass"
+      }
+    }
+  ],
+  "artifacts": [
+    "validation-report.json"
+  ],
+  "notes": [
+    "Static example: the asset is emitted as a draft for governance to validate and promote.",
+    "No runtime evidence is claimed here; runtime evidence stays NOT_RUN until a real run binds it."
+  ]
+}

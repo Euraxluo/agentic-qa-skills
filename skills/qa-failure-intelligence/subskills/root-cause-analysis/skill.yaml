@@ -1,0 +1,130 @@
+identity:
+  skill_id: qa-failure-intelligence/root-cause-analysis
+  name: Root Cause Analysis
+  version: 1.0.0
+  kind: subskill
+  category: failure
+  description: Locates the root cause in code or configuration from evidence, and records it on the defect with the suspected files and the reasoning.
+  bundle: qa-failure-intelligence
+  status: active
+  license: MIT
+  source: original
+  owner: failure-squad
+objective: Answer "why" with a falsifiable claim backed by evidence and a pointer to the code or configuration responsible.
+non_goals:
+  - Do not ship the fix; this sub-skill records the cause and the change needed.
+  - Do not stop at the symptom (the failing assertion) as the cause.
+triggers:
+  - A defect has a deterministic reproduction and needs a cause
+  - A fix is proposed and someone asks whether it addresses the cause or the symptom
+inputs:
+  asset_types:
+    - defect
+    - evidence
+  context:
+    - reproduced defect with evidence
+    - candidate code or configuration paths
+  parameters:
+    - name: depth
+      description: How many causal levels to pursue.
+      default: proximate
+      enum:
+        - proximate
+        - systemic
+outputs:
+  asset_types:
+    - defect
+    - evidence
+  artifacts:
+    - rca-report.md
+procedure:
+  steps:
+    - id: restate-failure
+      description: Restate the observed deviation in one falsifiable sentence.
+    - id: rank-hypotheses
+      description: List candidate causes and rank them by evidence support.
+    - id: test-hypothesis
+      description: For each candidate, state the observation that would falsify it.
+    - id: record-cause
+      description: Record the surviving cause with suspected files and evidence refs.
+  decision_points:
+    - id: cause-vs-symptom
+      question: Is this the cause or the symptom?
+      rule: A cause explains why the symptom occurs at that boundary; if the claim only restates the failure, keep digging.
+    - id: insufficient
+      question: No hypothesis survives - what do we record?
+      rule: Record insufficient_evidence with the hypotheses eliminated and the evidence needed to continue.
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - rewriting validation history
+constraints:
+  - "The cause statement is falsifiable: it names the condition that would disprove it."
+  - Each suspected file is a real path, not a guess.
+validation:
+  static_rules:
+    - payload.root_cause is a single falsifiable sentence
+    - payload.suspected_files lists concrete paths or symbols
+    - the analysis cites at least one bound evidence asset
+    - the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+  runtime_requirements:
+    - Static checks only; any runtime claim must come from an evidence asset bound to run_id, build_id, commit and target.
+  evidence_requirements:
+    - The cited evidence must be bound to run_id, build_id, commit and target.
+evaluation:
+  datasets:
+    - evals/root-cause-analysis-001-contract.yaml
+    - evals/root-cause-analysis-002-output.yaml
+  metrics:
+    - static_check_pass_rate
+    - schema_conformance
+    - resource_link_coverage
+  minimums:
+    static_check_pass_rate: 1
+    schema_conformance: 1
+    resource_link_coverage: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose:
+    - defect
+  write:
+    - evidence
+  promote: []
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - fabricated evidence or validation records
+    - silent promotion of assets
+dependencies:
+  skills:
+    - qa-failure-intelligence/bug-reproduction
+  assets:
+    - defect
+    - evidence
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    defect: def
+    evidence: evd
+  require_provenance: true
+  required_relationships:
+    - asset_type: defect
+      type: evidenced_by
+      target_type: evidence
+  evidence_required: true

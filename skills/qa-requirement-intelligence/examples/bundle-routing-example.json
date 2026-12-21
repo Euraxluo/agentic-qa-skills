@@ -1,0 +1,27 @@
+{
+  "bundle": "qa-requirement-intelligence",
+  "skill_id": "qa-requirement-intelligence",
+  "skill_version": "1.0.0",
+  "request": "Decompose AUTH-221 (MFA challenge must time out after five minutes) into QA assets.",
+  "routed": [
+    {
+      "step": "requirement-decomposition",
+      "output": [
+        "req-mfa-challenge-timeout"
+      ]
+    },
+    {
+      "step": "business-rule-extraction",
+      "output": [
+        "rule-mfa-challenge-window"
+      ]
+    },
+    {
+      "step": "requirement-ambiguity-analysis",
+      "output": [
+        "ambiguity: clock source (client vs server)"
+      ]
+    }
+  ],
+  "handoff": "qa-scenario-engineering receives the requirements plus the open ambiguity list."
+}

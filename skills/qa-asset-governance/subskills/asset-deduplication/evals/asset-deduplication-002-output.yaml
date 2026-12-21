@@ -1,0 +1,46 @@
+id: qa-asset-governance__asset-deduplication__002
+skill_id: qa-asset-governance/asset-deduplication
+title: Output traceability for asset-deduplication
+status: static
+oracle: static_only
+input:
+  kind: example_output
+  target: skills/qa-asset-governance/subskills/asset-deduplication/examples/asset-deduplication-output.json
+  description: The shipped sample output of qa-asset-governance/asset-deduplication.
+expected:
+  - the sample asset validates against contracts/asset-envelope.schema.json
+  - the sample payload validates against contracts/payloads/<asset_type>.schema.json
+  - the asset id prefix matches the declared id prefix for its asset type
+  - provenance and generation bind the skill id and skill version
+  - version_history ends at the asset version and records schema and skill version separately
+  - the example demonstrates the asset-deduplication capability, not only package boilerplate
+anti_patterns:
+  - an asset id whose prefix does not match its asset type
+  - provenance without a skill version, or a version history that disagrees with the asset version
+  - a sample output whose payload violates its payload contract
+  - claiming a live evaluation result that was never executed
+checks:
+  - id: example-matches-output-schema
+    type: json_schema
+    target: examples/asset-deduplication-output.json
+    schema: output.schema.json
+  - id: example-valid-envelope
+    type: asset_envelope
+    target: examples/asset-deduplication-output.json
+  - id: asset-id-prefix
+    type: asset_id_prefix
+    target: examples/asset-deduplication-output.json
+  - id: provenance-binds-skill
+    type: provenance_binding
+    target: examples/asset-deduplication-output.json
+  - id: version-triplet-independent
+    type: version_independence
+    target: examples/asset-deduplication-output.json
+  - id: no-live-claims
+    type: forbidden_regex
+    target: SKILL.md
+    pattern: "[Ll]ive[ -]eval[^\\n]*(passed|score|green)"
+  - id: duplicate-resolution-profile
+    type: duplicate_resolution_profile
+    target: examples/asset-deduplication-output.json
+notes: Static checks only. Runtime evidence for this asset is NOT_RUN until a real run binds evidence to run/build/commit/target.

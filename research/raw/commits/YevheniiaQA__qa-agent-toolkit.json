@@ -1,0 +1,113 @@
+{
+  "sha": "929e79fb64e4ae6ede51f8f533f1ecdfe61a991f",
+  "node_id": "C_kwDOVtVJRdoAKDkyOWU3OWZiNjRlNGFlNmVkZTUxZjhmNTMzZjFlY2RmZTYxYTk5MWY",
+  "commit": {
+    "author": {
+      "name": "YevheniiaQA",
+      "email": "167308886+YevheniiaQA@users.noreply.github.com",
+      "date": "2026-11-13T16:31:10Z"
+    },
+    "committer": {
+      "name": "YevheniiaQA",
+      "email": "167308886+YevheniiaQA@users.noreply.github.com",
+      "date": "2026-11-13T16:31:10Z"
+    },
+    "message": "docs: document isolated per-project install and its checks",
+    "tree": {
+      "sha": "6ca80381aab6619f8b83b02f609d3fcaee60cec6",
+      "url": "https://api.github.com/repos/YevheniiaQA/qa-agent-toolkit/git/trees/6ca80381aab6619f8b83b02f609d3fcaee60cec6"
+    },
+    "url": "https://api.github.com/repos/YevheniiaQA/qa-agent-toolkit/git/commits/929e79fb64e4ae6ede51f8f533f1ecdfe61a991f",
+    "comment_count": 0,
+    "verification": {
+      "verified": false,
+      "reason": "unsigned",
+      "signature": null,
+      "payload": null,
+      "verified_at": null
+    }
+  },
+  "url": "https://api.github.com/repos/YevheniiaQA/qa-agent-toolkit/commits/929e79fb64e4ae6ede51f8f533f1ecdfe61a991f",
+  "html_url": "https://github.com/YevheniiaQA/qa-agent-toolkit/commit/929e79fb64e4ae6ede51f8f533f1ecdfe61a991f",
+  "comments_url": "https://api.github.com/repos/YevheniiaQA/qa-agent-toolkit/commits/929e79fb64e4ae6ede51f8f533f1ecdfe61a991f/comments",
+  "author": {
+    "login": "YevheniiaQA",
+    "id": 167308886,
+    "node_id": "U_kgDOCfjuVg",
+    "avatar_url": "https://avatars.githubusercontent.com/u/167308886?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/YevheniiaQA",
+    "html_url": "https://github.com/YevheniiaQA",
+    "followers_url": "https://api.github.com/users/YevheniiaQA/followers",
+    "following_url": "https://api.github.com/users/YevheniiaQA/following{/other_user}",
+    "gists_url": "https://api.github.com/users/YevheniiaQA/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/YevheniiaQA/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/YevheniiaQA/subscriptions",
+    "organizations_url": "https://api.github.com/users/YevheniiaQA/orgs",
+    "repos_url": "https://api.github.com/users/YevheniiaQA/repos",
+    "events_url": "https://api.github.com/users/YevheniiaQA/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/YevheniiaQA/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "committer": {
+    "login": "YevheniiaQA",
+    "id": 167308886,
+    "node_id": "U_kgDOCfjuVg",
+    "avatar_url": "https://avatars.githubusercontent.com/u/167308886?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/YevheniiaQA",
+    "html_url": "https://github.com/YevheniiaQA",
+    "followers_url": "https://api.github.com/users/YevheniiaQA/followers",
+    "following_url": "https://api.github.com/users/YevheniiaQA/following{/other_user}",
+    "gists_url": "https://api.github.com/users/YevheniiaQA/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/YevheniiaQA/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/YevheniiaQA/subscriptions",
+    "organizations_url": "https://api.github.com/users/YevheniiaQA/orgs",
+    "repos_url": "https://api.github.com/users/YevheniiaQA/repos",
+    "events_url": "https://api.github.com/users/YevheniiaQA/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/YevheniiaQA/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "parents": [
+    {
+      "sha": "3e70cbba90c813db87838c758d255c76327f7152",
+      "url": "https://api.github.com/repos/YevheniiaQA/qa-agent-toolkit/commits/3e70cbba90c813db87838c758d255c76327f7152",
+      "html_url": "https://github.com/YevheniiaQA/qa-agent-toolkit/commit/3e70cbba90c813db87838c758d255c76327f7152"
+    }
+  ],
+  "stats": {
+    "total": 113,
+    "additions": 110,
+    "deletions": 3
+  },
+  "files": [
+    {
+      "sha": "3cb51fdfe9bfeb6cff2b8c429e9bdd182fed81b2",
+      "filename": "CHANGELOG.md",
+      "status": "modified",
+      "additions": 16,
+      "deletions": 1,
+      "changes": 17,
+      "blob_url": "https://github.com/YevheniiaQA/qa-agent-toolkit/blob/929e79fb64e4ae6ede51f8f533f1ecdfe61a991f/CHANGELOG.md",
+      "raw_url": "https://github.com/YevheniiaQA/qa-agent-toolkit/raw/929e79fb64e4ae6ede51f8f533f1ecdfe61a991f/CHANGELOG.md",
+      "contents_url": "https://api.github.com/repos/YevheniiaQA/qa-agent-toolkit/contents/CHANGELOG.md?ref=929e79fb64e4ae6ede51f8f533f1ecdfe61a991f",
+      "patch": "@@ -7,6 +7,20 @@ follow [Semantic Versioning](https://semver.org/) as described in\n \n ## [Unreleased]\n \n+## [1.1.0] — 2026-11-13\n+\n+### Added\n+- `install.sh --project DIR`: installs skills, agents and hooks into `DIR/.claude` only,\n+  for one project, without touching `~/.claude`, `~/.cursor` or `~/.qa-agent/bin`;\n+  `--uninstall` removes exactly what it installed.\n+- `bin/qa-check-isolation`: a fingerprint of the user-level setup to compare before and\n+  after, and a report of name clashes (`SHADOWED`, `DOUBLE`, `STALE`) for a project.\n+- `hooks/qa-path`: SessionStart hook of a project install that puts the toolkit's `bin/`\n+  on `PATH` for that project's sessions; `hooks/register.py --project DIR`.\n+\n+### Changed\n+- `qa-env.sh` honours `QA_AGENT_HOME`, as the hooks already did.\n+\n ## [1.0.0] — 2026-11-13\n \n First public release.\n@@ -28,5 +42,6 @@ First public release.\n - Cursor rules, workspace templates (`AGENTS.md`, `CLAUDE.md`), `install.sh` and a\n   pre-commit hook (`skill-lint`, agent build check).\n \n-[Unreleased]: https://github.com/YevheniiaQA/qa-agent-toolkit/compare/v1.0.0...HEAD\n+[Unreleased]: https://github.com/YevheniiaQA/qa-agent-toolkit/compare/v1.1.0...HEAD\n+[1.1.0]: https://github.com/YevheniiaQA/qa-agent-toolkit/compare/v1.0.0...v1.1.0\n [1.0.0]: https://github.com/YevheniiaQA/qa-agent-toolkit/releases/tag/v1.0.0"
+    },
+    {
+      "sha": "034f68212f2d824893c7bf1540bd43c98c5e86b6",
+      "filename": "README.md",
+      "status": "modified",
+      "additions": 94,
+      "deletions": 2,
+      "changes": 96,
+      "blob_url": "https://github.com/YevheniiaQA/qa-agent-toolkit/blob/929e79fb64e4ae6ede51f8f533f1ecdfe61a991f/README.md",
+      "raw_url": "https://github.com/YevheniiaQA/qa-agent-toolkit/raw/929e79fb64e4ae6ede51f8f533f1ecdfe61a991f/README.md",
+      "contents_url": "https://api.github.com/repos/YevheniiaQA/qa-agent-toolkit/contents/README.md?ref=929e79fb64e4ae6ede51f8f533f1ecdfe61a991f",
+      "patch": "@@ -15,6 +15,98 @@ Nothing here belongs to one project: every project selects its own settings at r\n Requirements: macOS or Linux, `bash`, `git`, Python 3.9+ (standard library only), and\n Claude Code and/or Cursor.\n \n+There are two ways to install. Start with the first: it cannot touch anything you already\n+have.\n+\n+| | One project (isolated) | Every project (global) |\n+|---|---|---|\n+| Command | `install.sh --project <dir>` | `install.sh` |\n+| Skills and agents go to | `<dir>/.claude/skills`, `<dir>/.claude/agents` | `~/.claude/…` and `~/.cursor/…` |\n+| Hooks go to | `<dir>/.claude/settings.json` | `~/.claude/settings.json`, `~/.cursor/hooks.json` |\n+| Commands on `PATH` | only inside that project's Claude Code sessions | `~/.qa-agent/bin` |\n+| Your skills, plugins, connectors | not read, not written | kept; anything in the way is backed up |\n+| IDE | Claude Code | Claude Code and Cursor |\n+\n+### Try it in one project (isolated)\n+\n+Clone the toolkit anywhere outside the project (a path without spaces) and install it into\n+the project you want to try it on:\n+\n+```bash\n+git clone https://github.com/YevheniiaQA/qa-agent-toolkit.git ~/qa-agent-toolkit\n+```\n+\n+```bash\n+~/qa-agent-toolkit/bin/qa-check-isolation --fingerprint      # 1. note the line it prints\n+```\n+\n+```bash\n+~/qa-agent-toolkit/install.sh --project ~/work/my-project --dry-run   # 2. see what would change\n+```\n+\n+```bash\n+~/qa-agent-toolkit/install.sh --project ~/work/my-project    # 3. install\n+```\n+\n+```bash\n+~/qa-agent-toolkit/bin/qa-check-isolation --fingerprint      # 4. must print the same line as in step 1\n+```\n+\n+```bash\n+~/qa-agent-toolkit/bin/qa-check-isolation ~/work/my-project  # 5. must end with \"isolated: nothing clashes\"\n+```\n+\n+Then open the project in Claude Code (`cd ~/work/my-project && claude`) and check there:\n+\n+- `/skills` lists the 35 toolkit skills as project skills, next to your own;\n+- `/agents` lists the 14 `qa-*` agents as project agents;\n+- `/hooks` shows `qa-guard`, `qa-test-lint`, `qa-stage-gate` and `qa-path` under *Project*;\n+- in any other folder none of them appear.\n+\n+Start with *\"set up this project for QA\"* (`project-setup`), then\n+*\"run the QA pipeline for <ticket URL>\"* (`qa-orchestrator`).\n+\n+**What the project install writes** — only these, all inside the project:\n+\n+| Path | What |\n+|---|---|\n+| `<dir>/.claude/skills/<name>/` | a copy of each skill, marked with `.toolkit-managed` |\n+| `<dir>/.claude/agents/qa-*.md` | the Claude Code build of each stage agent |\n+| `<dir>/.claude/settings.json` | four hooks merged in; your other settings and hooks are kept, the previous file is saved as `settings.json.bak-<timestamp>` |\n+\n+It never writes to `~/.claude`, `~/.cursor`, `~/.claude.json` or `~/.qa-agent/bin`, so\n+personal skills, plugins, MCP servers and connectors stay exactly as they were. A skill or\n+agent of yours with the same name inside the project is skipped, never overwritten.\n+The hooks run only in that project's sessions; `qa-guard` additionally does nothing until\n+the project has a `.qa-project` file. The toolkit keeps its own state (project profiles,\n+logs) in `~/.qa-agent/`, a folder of its own that Claude Code does not read; set\n+`QA_AGENT_HOME` to move it.\n+\n+**What the checks mean**\n+\n+| `qa-check-isolation` says | Meaning | What to do |\n+|---|---|---|\n+| same fingerprint before and after | nothing user-level changed: skills, agents, plugins, hooks, MCP server names | nothing |\n+| `isolated: nothing clashes` | the project copies are what Claude Code will use | nothing |\n+| `SHADOWED` | a personal skill in `~/.claude/skills` has the same name; Claude Code prefers the personal one | you already have the toolkit installed globally: use that, or remove those personal skills first |\n+| `DOUBLE` | the same hook is also registered for every project | `hooks/register.py --remove` in the global copy, or skip the project install |\n+| `STALE` | a copied file still points at `~/.qa-agent` | re-run `install.sh --project <dir>` |\n+\n+After `git pull` in the clone, re-run `install.sh --project <dir>` to refresh the copies.\n+Commit `<dir>/.claude/` only if the whole team has the toolkit at the same path: the hook\n+commands and skill paths are absolute.\n+\n+**Remove it again**\n+\n+```bash\n+~/qa-agent-toolkit/install.sh --project ~/work/my-project --uninstall\n+```\n+\n+Removes the copied skills (those with `.toolkit-managed`), the built `qa-*` agents and the\n+four hooks; everything else in `<dir>/.claude` stays.\n+\n+### Install for every project (global)\n+\n ```bash\n git clone https://github.com/YevheniiaQA/qa-agent-toolkit.git ~/.qa-agent/toolkit\n ~/.qa-agent/toolkit/install.sh --dry-run    # see what would change\n@@ -94,8 +186,8 @@ a Cursor build of each to `build/`.\n | `skills/` | one folder per skill, `SKILL.md` + optional `references/` | `~/.cursor/skills/<name>`, `~/.claude/skills/<name>` (symlinks) |\n | `agents/` | stage agents (`qa-*`), one source each; `bin/qa-build-agents` writes a Claude and a Cursor build to `build/` | `~/.claude/agents`, `~/.cursor/agents` (symlinks to `build/<ide>/agents/`) |\n | `rules/` | IDE rules (`.mdc`) | `~/.cursor/rules` |\n-| `hooks/` | `qa-guard` (integration boundary) + `integrations.json`, `prices.json` (stage cost), `qa-stage-gate` (no stage done without its gate file), `qa-test-lint` (test files checked on write), `register.py` | `~/.claude/settings.json`, `~/.cursor/hooks.json` (registered by `install.sh`) |\n-| `bin/` | `qa-gate`, `qa-pipeline`, `qa-critic`, `qa-guard`, `qa-build-agents`, `skill-lint`, `qa-event`, `qa-metrics`, `qa-env.sh`, `qa-check-*`, `qa-prune` | `~/.qa-agent/bin` (symlink, on `PATH`) |\n+| `hooks/` | `qa-guard` (integration boundary) + `integrations.json`, `prices.json` (stage cost), `qa-stage-gate` (no stage done without its gate file), `qa-test-lint` (test files checked on write), `qa-path` (project installs: `bin/` on `PATH`), `register.py` | `~/.claude/settings.json`, `~/.cursor/hooks.json` (registered by `install.sh`) |\n+| `bin/` | `qa-gate`, `qa-pipeline`, `qa-critic`, `qa-guard`, `qa-build-agents`, `skill-lint`, `qa-event`, `qa-metrics`, `qa-env.sh`, `qa-check-*`, `qa-check-isolation`, `qa-prune` | `~/.qa-agent/bin` (symlink, on `PATH`) |\n | `templates/` | `AGENTS.md` and `CLAUDE.md` for a new workspace | copied by project-setup |\n | `schemas/` | JSON Schemas for gate files, pipeline state, artefacts, metric events | read by `qa-gate` |\n | `metrics/` | `catalog.json`: every metric's description, formula and cadence | read by `qa-metrics --html` |"
+    }
+  ]
+}

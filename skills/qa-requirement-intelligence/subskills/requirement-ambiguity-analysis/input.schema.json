@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-qa-skills.local/skills/qa-requirement-intelligence/subskills/requirement-ambiguity-analysis/input.schema.json",
+  "title": "Requirement Ambiguity Analysis input",
+  "description": "Invocation envelope for qa-requirement-intelligence/requirement-ambiguity-analysis. The caller supplies the goal, the asset ids in scope, the context keys this sub-skill needs and the declared parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "goal",
+    "asset_refs",
+    "context",
+    "parameters"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "pattern": "^req-[a-z0-9][a-z0-9._-]*$"
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 500
+    },
+    "asset_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._-]*$"
+      },
+      "description": "Asset ids in scope; empty only when the sub-skill creates the first asset of a chain."
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "the_requirement_set_under_review",
+        "glossary_or_prior_decisions_if_they_exist"
+      ],
+      "properties": {
+        "the_requirement_set_under_review": {
+          "type": "string",
+          "minLength": 1,
+          "description": "the requirement set under review"
+        },
+        "glossary_or_prior_decisions_if_they_exist": {
+          "type": "string",
+          "minLength": 1,
+          "description": "glossary or prior decisions if they exist"
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "severity_floor": {
+          "description": "Lowest ambiguity severity to report.",
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "default": "medium"
+        }
+      }
+    }
+  },
+  "x-skill-id": "qa-requirement-intelligence/requirement-ambiguity-analysis",
+  "x-skill-version": "1.0.0",
+  "x-input-asset-types": [
+    "requirement",
+    "business_rule"
+  ]
+}

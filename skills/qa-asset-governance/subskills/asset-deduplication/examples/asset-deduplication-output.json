@@ -1,0 +1,111 @@
+{
+  "skill_id": "qa-asset-governance/asset-deduplication",
+  "skill_version": "1.0.0",
+  "generated_at": "2026-12-20T08:00:00.000Z",
+  "assets": [
+    {
+      "asset_id": "scn-mfa-challenge-expiry-duplicate",
+      "asset_type": "scenario",
+      "schema_version": "1.0.0",
+      "version": 1,
+      "lifecycle": "draft",
+      "maturity": "developing",
+      "title": "Challenge expiry after five minutes (merged)",
+      "summary": "Draft scenario produced by qa-asset-governance/asset-deduplication.",
+      "scope": {
+        "components": [
+          "auth-service"
+        ],
+        "environment": "staging"
+      },
+      "tags": [
+        "auth",
+        "mfa",
+        "dedupe"
+      ],
+      "provenance": [
+        {
+          "source": "skill",
+          "reference": "skills/qa-asset-governance/subskills/asset-deduplication/SKILL.md",
+          "captured_at": "2026-12-20T08:00:00.000Z",
+          "captured_by": "qa-asset-governance:asset-deduplication",
+          "skill_id": "qa-asset-governance/asset-deduplication",
+          "skill_version": "1.0.0"
+        },
+        {
+          "source": "import",
+          "reference": "qa-data/envelope/scn-mfa-challenge-expiry-v1-copy.json",
+          "captured_at": "2026-12-20T08:00:00.000Z",
+          "captured_by": "qa-asset-governance:asset-deduplication",
+          "note": "Superseded duplicate's provenance retained through the merge."
+        }
+      ],
+      "generation": {
+        "origin": "skill",
+        "skill_id": "qa-asset-governance/asset-deduplication",
+        "skill_version": "1.0.0",
+        "generated_at": "2026-12-20T08:00:00.000Z"
+      },
+      "relationships": [
+        {
+          "relationship_id": "rel-scn-merge-supersedes",
+          "type": "supersedes",
+          "from": "scn-mfa-challenge-expiry-duplicate",
+          "to": "scn-mfa-challenge-expiry-v1-copy",
+          "target_type": "scenario",
+          "schema_version": "1.0.0",
+          "created_at": "2026-12-20T08:00:00.000Z",
+          "confidence": "high",
+          "rationale": "Near-duplicate merged into the older scenario id.",
+          "provenance": {
+            "source": "skill",
+            "reference": "qa-asset-governance/asset-deduplication",
+            "skill_id": "qa-asset-governance/asset-deduplication",
+            "skill_version": "1.0.0",
+            "captured_at": "2026-12-20T08:00:00.000Z"
+          }
+        }
+      ],
+      "relationship_refs": [],
+      "validation_records": [],
+      "evidence_refs": [],
+      "version_history": [
+        {
+          "version": 1,
+          "changed_at": "2026-12-20T08:00:00.000Z",
+          "changed_by": "qa-asset-governance:asset-deduplication",
+          "skill_id": "qa-asset-governance/asset-deduplication",
+          "skill_version": "1.0.0",
+          "schema_version": "1.0.0",
+          "summary": "Initial draft produced by asset-deduplication."
+        }
+      ],
+      "revalidation_required": false,
+      "revalidation_reasons": [],
+      "payload": {
+        "actor": "registered user completing a second factor",
+        "given": [
+          "a pending MFA challenge created more than 300 seconds ago"
+        ],
+        "when": [
+          "the user submits a one-time code"
+        ],
+        "then": [
+          "the API returns challenge_expired and the challenge stays pending"
+        ],
+        "type": "negative",
+        "risk_level": "high",
+        "data_needs": [
+          "a seeded challenge older than 300 seconds"
+        ]
+      }
+    }
+  ],
+  "artifacts": [
+    "dedupe-report.json"
+  ],
+  "notes": [
+    "Static example: the asset is emitted as a draft for governance to validate and promote.",
+    "No runtime evidence is claimed here; runtime evidence stays NOT_RUN until a real run binds it."
+  ]
+}

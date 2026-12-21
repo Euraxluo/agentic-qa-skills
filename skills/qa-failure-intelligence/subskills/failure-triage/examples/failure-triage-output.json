@@ -1,0 +1,88 @@
+{
+  "skill_id": "qa-failure-intelligence/failure-triage",
+  "skill_version": "1.0.0",
+  "generated_at": "2026-12-20T08:00:00.000Z",
+  "assets": [
+    {
+      "asset_id": "def-mfa-expired-boundary-off-by-one",
+      "asset_type": "defect",
+      "schema_version": "1.0.0",
+      "version": 1,
+      "lifecycle": "draft",
+      "maturity": "developing",
+      "title": "MFA challenge accepted at exactly 300 seconds",
+      "summary": "Draft defect produced by qa-failure-intelligence/failure-triage.",
+      "scope": {
+        "components": [
+          "auth-service"
+        ],
+        "environment": "staging"
+      },
+      "tags": [
+        "auth",
+        "mfa",
+        "defect"
+      ],
+      "provenance": [
+        {
+          "source": "skill",
+          "reference": "skills/qa-failure-intelligence/subskills/failure-triage/SKILL.md",
+          "captured_at": "2026-12-20T08:00:00.000Z",
+          "captured_by": "qa-failure-intelligence:failure-triage",
+          "skill_id": "qa-failure-intelligence/failure-triage",
+          "skill_version": "1.0.0"
+        }
+      ],
+      "generation": {
+        "origin": "skill",
+        "skill_id": "qa-failure-intelligence/failure-triage",
+        "skill_version": "1.0.0",
+        "generated_at": "2026-12-20T08:00:00.000Z"
+      },
+      "relationships": [],
+      "relationship_refs": [],
+      "validation_records": [],
+      "evidence_refs": [],
+      "version_history": [
+        {
+          "version": 1,
+          "changed_at": "2026-12-20T08:00:00.000Z",
+          "changed_by": "qa-failure-intelligence:failure-triage",
+          "skill_id": "qa-failure-intelligence/failure-triage",
+          "skill_version": "1.0.0",
+          "schema_version": "1.0.0",
+          "summary": "Initial draft produced by failure-triage."
+        }
+      ],
+      "revalidation_required": false,
+      "revalidation_reasons": [],
+      "payload": {
+        "severity": "critical",
+        "summary": "The verify endpoint accepts a challenge whose age is exactly 300 seconds instead of rejecting it.",
+        "reproduction_steps": [
+          "Seed a challenge with created_at exactly 300 seconds in the past",
+          "POST /auth/mfa/verify with the matching one-time code",
+          "Observe HTTP 200 instead of 401 challenge_expired"
+        ],
+        "expected": "HTTP 401 with error code challenge_expired.",
+        "actual": "HTTP 200 and the challenge is marked consumed.",
+        "component": "auth-service",
+        "environment": "staging",
+        "reproduction_rate": "always",
+        "suspected_files": [
+          "src/auth/mfa/challenge.ts"
+        ],
+        "impacted_assets": [
+          "tc-mfa-challenge-expired-api"
+        ]
+      }
+    }
+  ],
+  "artifacts": [
+    "triage-report.md"
+  ],
+  "notes": [
+    "Static example: the asset is emitted as a draft for governance to validate and promote.",
+    "No runtime evidence is claimed here; runtime evidence stays NOT_RUN until a real run binds it."
+  ]
+}

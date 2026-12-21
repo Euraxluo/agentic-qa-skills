@@ -1,0 +1,127 @@
+identity:
+  skill_id: qa-failure-intelligence/bug-reproduction
+  name: Bug Reproduction
+  version: 1.0.0
+  kind: subskill
+  category: failure
+  description: Produces a deterministic reproduction with the exact preconditions, steps and evidence needed to turn an intermittent report into a reliable red case.
+  bundle: qa-failure-intelligence
+  status: active
+  license: MIT
+  source: original
+  owner: failure-squad
+objective: "Make the defect reproducible: a seeded, minimal sequence that fails every time and records the evidence of the failure."
+non_goals:
+  - Do not propose a fix; reproduction stops at a reliable red.
+  - Do not claim a reproduction rate that the evidence does not show.
+triggers:
+  - A triaged failure needs a minimal deterministic reproduction
+  - A defect is reported as intermittent and nobody can reproduce it
+inputs:
+  asset_types:
+    - defect
+    - test_case
+  context:
+    - triaged category with evidence refs
+    - environment where the failure was observed
+  parameters:
+    - name: attempts
+      description: Maximum reproduction attempts before reporting not reproducible.
+      default: "5"
+outputs:
+  asset_types:
+    - defect
+    - evidence
+  artifacts:
+    - reproduction-steps.md
+procedure:
+  steps:
+    - id: minimise
+      description: Reduce the failing sequence to the smallest precondition set.
+    - id: seed
+      description: Replace random or clock-based values with fixed seeds.
+    - id: run-attempts
+      description: Run the sequence the allowed number of times and record each outcome.
+    - id: capture-evidence
+      description: Capture log, trace or screenshot evidence bound to run, build, commit and target.
+  decision_points:
+    - id: reproduced
+      question: What counts as reproduced?
+      rule: At least one observed failure with bound evidence and a minimal sequence that a second person can follow.
+    - id: not-reproducible
+      question: The sequence still does not fail - what now?
+      rule: Report not_reproducible with the attempts made and the evidence captured; never label it fixed.
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - rewriting validation history
+constraints:
+  - Reproduction steps contain concrete values, not placeholders.
+  - Evidence captured during reproduction carries a complete runtime binding.
+validation:
+  static_rules:
+    - payload.reproduction_steps has at least three concrete steps
+    - the defect cites at least one evidence asset produced by the reproduction
+    - payload.reproduction_rate matches the recorded attempt outcomes
+    - the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+  runtime_requirements:
+    - Static checks only; any runtime claim must come from an evidence asset bound to run_id, build_id, commit and target.
+  evidence_requirements:
+    - Every reproduction evidence asset must carry run_id, build_id, commit and target.
+evaluation:
+  datasets:
+    - evals/bug-reproduction-001-contract.yaml
+    - evals/bug-reproduction-002-output.yaml
+  metrics:
+    - static_check_pass_rate
+    - schema_conformance
+    - resource_link_coverage
+  minimums:
+    static_check_pass_rate: 1
+    schema_conformance: 1
+    resource_link_coverage: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose:
+    - defect
+  write:
+    - evidence
+  promote: []
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - fabricated evidence or validation records
+    - silent promotion of assets
+dependencies:
+  skills:
+    - qa-failure-intelligence/failure-triage
+  assets:
+    - defect
+    - evidence
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    defect: def
+    evidence: evd
+  require_provenance: true
+  required_relationships:
+    - asset_type: defect
+      type: evidenced_by
+      target_type: evidence
+  evidence_required: true

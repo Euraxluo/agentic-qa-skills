@@ -1,0 +1,49 @@
+id: qa-failure-intelligence__failure-triage__001
+skill_id: qa-failure-intelligence/failure-triage
+title: Contract and resource integrity for failure-triage
+status: static
+oracle: static_only
+input:
+  kind: skill_package
+  target: skills/qa-failure-intelligence/subskills/failure-triage
+  description: The shipped package of qa-failure-intelligence/failure-triage as committed in this repository.
+  sample:
+    request_id: req-sample-001
+    goal: concrete goal for the eval input sample
+    asset_refs: []
+    context:
+      run_results_with_statuses_and_evidence_references: concrete run results with statuses and evidence references for the eval input sample
+      the_requirement_expectation_for_the_failing_case: concrete the requirement expectation for the failing case for the eval input sample
+    parameters:
+      category_floor: low
+expected:
+  - skill.yaml validates against contracts/skill-contract.schema.json
+  - SKILL.md frontmatter declares name, version, triggers, inputs and outputs
+  - input.schema.json and output.schema.json are valid JSON Schema documents
+  - validation.yaml declares at least one static rule
+  - every file under references/ and examples/ is linked from SKILL.md
+anti_patterns:
+  - a contract field present in Markdown but missing from skill.yaml
+  - an example or reference file that no document links to
+  - a validation rule declared in prose without a machine-readable counterpart
+checks:
+  - id: contract-valid
+    type: contract
+  - id: frontmatter-complete
+    type: frontmatter
+  - id: input-schema-document
+    type: json_schema_document
+    target: input.schema.json
+  - id: output-schema-document
+    type: json_schema_document
+    target: output.schema.json
+  - id: validation-rules-declared
+    type: yaml_field_non_empty
+    target: validation.yaml
+    field: static_rules
+  - id: resources-linked
+    type: resource_links
+  - id: input-conforms-to-schema
+    type: eval_input_schema
+    schema: input.schema.json
+notes: Static checks only. No model was invoked, so this case never claims live or behavioural results.

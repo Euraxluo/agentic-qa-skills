@@ -1,0 +1,104 @@
+{
+  "skill_id": "qa-scenario-engineering/edge-case-discovery",
+  "skill_version": "1.0.0",
+  "generated_at": "2026-12-20T08:00:00.000Z",
+  "assets": [
+    {
+      "asset_id": "scn-mfa-challenge-expires-at-boundary",
+      "asset_type": "scenario",
+      "schema_version": "1.0.0",
+      "version": 1,
+      "lifecycle": "draft",
+      "maturity": "developing",
+      "title": "A challenge exactly at the 300 second boundary is rejected",
+      "summary": "Draft scenario produced by qa-scenario-engineering/edge-case-discovery.",
+      "scope": {
+        "components": [
+          "auth-service"
+        ],
+        "environment": "staging"
+      },
+      "tags": [
+        "auth",
+        "mfa",
+        "boundary"
+      ],
+      "provenance": [
+        {
+          "source": "skill",
+          "reference": "skills/qa-scenario-engineering/subskills/edge-case-discovery/SKILL.md",
+          "captured_at": "2026-12-20T08:00:00.000Z",
+          "captured_by": "qa-scenario-engineering:edge-case-discovery",
+          "skill_id": "qa-scenario-engineering/edge-case-discovery",
+          "skill_version": "1.0.0"
+        }
+      ],
+      "generation": {
+        "origin": "skill",
+        "skill_id": "qa-scenario-engineering/edge-case-discovery",
+        "skill_version": "1.0.0",
+        "generated_at": "2026-12-20T08:00:00.000Z"
+      },
+      "relationships": [
+        {
+          "relationship_id": "rel-scn-boundary-derived",
+          "type": "derived_from",
+          "from": "scn-mfa-challenge-expires-at-boundary",
+          "to": "rule-mfa-challenge-window",
+          "target_type": "business_rule",
+          "schema_version": "1.0.0",
+          "created_at": "2026-12-20T08:00:00.000Z",
+          "confidence": "high",
+          "rationale": "Boundary technique on the \"age < 300s\" condition.",
+          "provenance": {
+            "source": "skill",
+            "reference": "qa-scenario-engineering/edge-case-discovery",
+            "skill_id": "qa-scenario-engineering/edge-case-discovery",
+            "skill_version": "1.0.0",
+            "captured_at": "2026-12-20T08:00:00.000Z"
+          }
+        }
+      ],
+      "relationship_refs": [],
+      "validation_records": [],
+      "evidence_refs": [],
+      "version_history": [
+        {
+          "version": 1,
+          "changed_at": "2026-12-20T08:00:00.000Z",
+          "changed_by": "qa-scenario-engineering:edge-case-discovery",
+          "skill_id": "qa-scenario-engineering/edge-case-discovery",
+          "skill_version": "1.0.0",
+          "schema_version": "1.0.0",
+          "summary": "Initial draft produced by edge-case-discovery."
+        }
+      ],
+      "revalidation_required": false,
+      "revalidation_reasons": [],
+      "payload": {
+        "actor": "registered user completing a second factor",
+        "given": [
+          "a pending MFA challenge whose age is exactly 300 seconds"
+        ],
+        "when": [
+          "the user submits the correct one-time code"
+        ],
+        "then": [
+          "the API responds with challenge_expired and the challenge stays unconsumed"
+        ],
+        "type": "edge_case",
+        "risk_level": "high",
+        "data_needs": [
+          "clock control or a seeded challenge age of 300 seconds"
+        ]
+      }
+    }
+  ],
+  "artifacts": [
+    "edge-case-matrix.md"
+  ],
+  "notes": [
+    "Static example: the asset is emitted as a draft for governance to validate and promote.",
+    "No runtime evidence is claimed here; runtime evidence stays NOT_RUN until a real run binds it."
+  ]
+}

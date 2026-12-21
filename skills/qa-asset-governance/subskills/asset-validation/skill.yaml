@@ -1,0 +1,141 @@
+identity:
+  skill_id: qa-asset-governance/asset-validation
+  name: Asset Validation
+  version: 1.0.0
+  kind: subskill
+  category: governance
+  description: Validates assets against the envelope, payload, provenance and relationship contracts and records the outcome as validation records.
+  bundle: qa-asset-governance
+  status: active
+  license: MIT
+  source: original
+  owner: governance-squad
+objective: Produce a per-asset validation verdict with explicit check ids, so promotion can cite a record instead of an opinion.
+non_goals:
+  - Do not repair the asset inside validation; return findings and let the producing skill fix them.
+  - Do not treat not_run or blocked checks as passing checks.
+triggers:
+  - An asset is proposed and needs a contract verdict
+  - A contract version changed and assets need revalidation
+inputs:
+  asset_types:
+    - requirement
+    - business_rule
+    - scenario
+    - test_case
+    - test_script
+    - defect
+    - evidence
+    - test_data
+  context:
+    - asset records under validation
+    - contract schema versions in force
+  parameters:
+    - name: contract_version
+      description: Asset contract version to validate against.
+      default: 1.0.0
+outputs:
+  asset_types:
+    - scenario
+    - test_case
+    - evidence
+  artifacts:
+    - validation-report.json
+procedure:
+  steps:
+    - id: load-contracts
+      description: Load the envelope, payload and relationship schemas for the asset type.
+    - id: validate-structure
+      description: Validate envelope and payload structure against the schemas.
+    - id: validate-traceability
+      description: Check id prefix, provenance binding and required relationships.
+    - id: record
+      description: Append a validation record with per-check statuses and the contract version.
+  decision_points:
+    - id: verdict
+      question: What is the overall verdict?
+      rule: pass only when every required check passed; any failed check means fail; missing inputs mean not_run, never pass.
+    - id: revalidation
+      question: Does this asset need revalidation?
+      rule: Set revalidation_required when the contract version or the generating skill version differs from the recorded one.
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - rewriting validation history
+constraints:
+  - Validation records are append-only and never rewritten.
+  - Each record names the contract version it validated against.
+validation:
+  static_rules:
+    - every validation record lists per-check statuses with pass, fail, not_run, blocked or insufficient_evidence
+    - the record names the contract schema version
+    - an asset with revalidation_required=true may not claim proven or trusted
+    - the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+  runtime_requirements:
+    - Static checks only; any runtime claim must come from an evidence asset bound to run_id, build_id, commit and target.
+  evidence_requirements:
+    - Cite evidence assets by id; never cite external reports as if they were produced here.
+evaluation:
+  datasets:
+    - evals/asset-validation-001-contract.yaml
+    - evals/asset-validation-002-output.yaml
+  metrics:
+    - static_check_pass_rate
+    - schema_conformance
+    - resource_link_coverage
+  minimums:
+    static_check_pass_rate: 1
+    schema_conformance: 1
+    resource_link_coverage: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose: []
+  write:
+    - scenario
+    - test_case
+    - evidence
+  promote:
+    - scenario
+    - test_case
+    - evidence
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - fabricated evidence or validation records
+    - silent promotion of assets
+dependencies:
+  skills: []
+  assets:
+    - requirement
+    - business_rule
+    - scenario
+    - test_case
+    - test_script
+    - defect
+    - evidence
+    - test_data
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    scenario: scn
+    test_case: tc
+    evidence: evd
+  require_provenance: true
+  required_relationships: []
+  evidence_required: true

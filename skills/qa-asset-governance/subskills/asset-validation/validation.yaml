@@ -1,0 +1,35 @@
+skill_id: qa-asset-governance/asset-validation
+skill_version: 1.0.0
+contract_version: 1.0.0
+oracle_policy: static_only
+static_rules:
+  - id: ASSET_VALIDATION_V1
+    statement: every validation record lists per-check statuses with pass, fail, not_run, blocked or insufficient_evidence
+    severity: error
+    enforcement: declaration_only
+    enforceable_by: []
+  - id: ASSET_VALIDATION_V2
+    statement: the record names the contract schema version
+    severity: error
+    enforcement: declaration_only
+    enforceable_by: []
+  - id: ASSET_VALIDATION_V3
+    statement: an asset with revalidation_required=true may not claim proven or trusted
+    severity: error
+    enforcement: declaration_only
+    enforceable_by: []
+  - id: ASSET_VALIDATION_PACKAGE_INTEGRITY
+    statement: the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+    severity: error
+    enforcement: static_check
+    enforceable_by:
+      - scripts/check.mjs
+      - harness/run-evals.mjs
+      - "evals/asset-validation-001-contract.yaml#contract-valid"
+      - "evals/asset-validation-002-output.yaml#example-valid-envelope"
+      - "evals/asset-validation-001-contract.yaml#input-conforms-to-schema"
+runtime_requirements:
+  - Static checks only; any runtime claim must come from an evidence asset bound to run_id, build_id, commit and target.
+evidence_requirements:
+  - Cite evidence assets by id; never cite external reports as if they were produced here.
+promotion_rule: Static checks may promote draft -> validated only. reviewed, proven and trusted require review, runtime and evidence records that a static harness cannot fabricate.

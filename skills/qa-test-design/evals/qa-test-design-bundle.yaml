@@ -1,0 +1,30 @@
+id: qa-test-design__bundle__001
+skill_id: qa-test-design
+title: Bundle contract and sub-skill wiring for qa-test-design
+status: static
+oracle: static_only
+input:
+  kind: skill_package
+  target: skills/qa-test-design
+  description: The bundle package of qa-test-design.
+expected:
+  - bundle.yaml validates against contracts/skill-contract.schema.json
+  - every sub-skill directory has a contract and is registered
+  - sub-skill dependencies resolve inside the registry
+  - the bundle declares a deterministic handoff gate
+anti_patterns:
+  - a sub-skill directory that is not registered or not listed in the bundle SKILL.md
+  - a dependency on a skill id that does not exist
+  - bundle level permissions that grant promotion to a read-only bundle
+checks:
+  - id: contract-valid
+    type: bundle_contract
+  - id: frontmatter-complete
+    type: frontmatter
+  - id: subskills-registered
+    type: bundle_subskills
+  - id: dependencies-resolvable
+    type: dependencies
+  - id: resources-linked
+    type: resource_links
+notes: Static checks only. Bundles orchestrate sub-skills; behaviour of the orchestration is not evaluated here.

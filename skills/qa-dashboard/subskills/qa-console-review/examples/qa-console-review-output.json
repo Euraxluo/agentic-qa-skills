@@ -1,0 +1,79 @@
+{
+  "skill_id": "qa-dashboard/qa-console-review",
+  "skill_version": "1.0.0",
+  "generated_at": "2026-12-20T08:00:00.000Z",
+  "assets": [
+    {
+      "asset_id": "evd-console-review-mfa-release",
+      "asset_type": "evidence",
+      "schema_version": "1.0.0",
+      "version": 1,
+      "lifecycle": "draft",
+      "maturity": "developing",
+      "title": "Console review: MFA release readiness",
+      "summary": "Draft evidence produced by qa-dashboard/qa-console-review.",
+      "scope": {
+        "components": [
+          "auth-service"
+        ],
+        "environment": "staging"
+      },
+      "tags": [
+        "auth",
+        "mfa",
+        "console-review"
+      ],
+      "provenance": [
+        {
+          "source": "skill",
+          "reference": "skills/qa-dashboard/subskills/qa-console-review/SKILL.md",
+          "captured_at": "2026-12-20T08:00:00.000Z",
+          "captured_by": "qa-dashboard:qa-console-review",
+          "skill_id": "qa-dashboard/qa-console-review",
+          "skill_version": "1.0.0"
+        }
+      ],
+      "generation": {
+        "origin": "skill",
+        "skill_id": "qa-dashboard/qa-console-review",
+        "skill_version": "1.0.0",
+        "generated_at": "2026-12-20T08:00:00.000Z"
+      },
+      "relationships": [],
+      "relationship_refs": [],
+      "validation_records": [],
+      "evidence_refs": [],
+      "version_history": [
+        {
+          "version": 1,
+          "changed_at": "2026-12-20T08:00:00.000Z",
+          "changed_by": "qa-dashboard:qa-console-review",
+          "skill_id": "qa-dashboard/qa-console-review",
+          "skill_version": "1.0.0",
+          "schema_version": "1.0.0",
+          "summary": "Initial draft produced by qa-console-review."
+        }
+      ],
+      "revalidation_required": false,
+      "revalidation_reasons": [],
+      "payload": {
+        "kind": "report",
+        "run_id": "review-2026-12-20-02",
+        "build_id": "console-1.0.0",
+        "commit": "envelope-corpus-1",
+        "target": "qa-dashboard/qa-console-review",
+        "uri": "qa-data/envelope/reports/console-review-mfa.json",
+        "captured_at": "2026-12-20T14:00:00.000Z",
+        "summary": "Static validation pass, eval static checks pass, runtime evidence NOT_RUN for 2 critical cases.",
+        "status": "pass"
+      }
+    }
+  ],
+  "artifacts": [
+    "console-review.md"
+  ],
+  "notes": [
+    "Static example: the asset is emitted as a draft for governance to validate and promote.",
+    "No runtime evidence is claimed here; runtime evidence stays NOT_RUN until a real run binds it."
+  ]
+}

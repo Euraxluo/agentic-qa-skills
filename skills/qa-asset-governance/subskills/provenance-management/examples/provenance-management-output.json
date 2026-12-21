@@ -1,0 +1,79 @@
+{
+  "skill_id": "qa-asset-governance/provenance-management",
+  "skill_version": "1.0.0",
+  "generated_at": "2026-12-20T08:00:00.000Z",
+  "assets": [
+    {
+      "asset_id": "evd-provenance-audit-mfa",
+      "asset_type": "evidence",
+      "schema_version": "1.0.0",
+      "version": 1,
+      "lifecycle": "draft",
+      "maturity": "developing",
+      "title": "Provenance audit: MFA asset cluster",
+      "summary": "Draft evidence produced by qa-asset-governance/provenance-management.",
+      "scope": {
+        "components": [
+          "auth-service"
+        ],
+        "environment": "staging"
+      },
+      "tags": [
+        "auth",
+        "mfa",
+        "provenance"
+      ],
+      "provenance": [
+        {
+          "source": "skill",
+          "reference": "skills/qa-asset-governance/subskills/provenance-management/SKILL.md",
+          "captured_at": "2026-12-20T08:00:00.000Z",
+          "captured_by": "qa-asset-governance:provenance-management",
+          "skill_id": "qa-asset-governance/provenance-management",
+          "skill_version": "1.0.0"
+        }
+      ],
+      "generation": {
+        "origin": "skill",
+        "skill_id": "qa-asset-governance/provenance-management",
+        "skill_version": "1.0.0",
+        "generated_at": "2026-12-20T08:00:00.000Z"
+      },
+      "relationships": [],
+      "relationship_refs": [],
+      "validation_records": [],
+      "evidence_refs": [],
+      "version_history": [
+        {
+          "version": 1,
+          "changed_at": "2026-12-20T08:00:00.000Z",
+          "changed_by": "qa-asset-governance:provenance-management",
+          "skill_id": "qa-asset-governance/provenance-management",
+          "skill_version": "1.0.0",
+          "schema_version": "1.0.0",
+          "summary": "Initial draft produced by provenance-management."
+        }
+      ],
+      "revalidation_required": false,
+      "revalidation_reasons": [],
+      "payload": {
+        "kind": "report",
+        "run_id": "provenance-2026-12-20-01",
+        "build_id": "governance-1.0.0",
+        "commit": "envelope-corpus-1",
+        "target": "qa-asset-governance/provenance-management",
+        "uri": "qa-data/envelope/reports/provenance-audit-mfa.json",
+        "captured_at": "2026-12-20T12:35:00.000Z",
+        "summary": "All audited assets carry at least one external reference and a skill version.",
+        "status": "pass"
+      }
+    }
+  ],
+  "artifacts": [
+    "provenance-audit.json"
+  ],
+  "notes": [
+    "Static example: the asset is emitted as a draft for governance to validate and promote.",
+    "No runtime evidence is claimed here; runtime evidence stays NOT_RUN until a real run binds it."
+  ]
+}

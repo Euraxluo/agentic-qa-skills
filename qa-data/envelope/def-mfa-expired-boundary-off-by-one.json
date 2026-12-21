@@ -1,0 +1,150 @@
+{
+  "asset_id": "def-mfa-expired-boundary-off-by-one",
+  "asset_type": "defect",
+  "schema_version": "1.0.0",
+  "version": 1,
+  "lifecycle": "reviewed",
+  "maturity": "developing",
+  "title": "MFA challenge accepted at exactly 300 seconds",
+  "summary": "Off-by-one in the TTL comparison lets a challenge at the boundary be verified.",
+  "scope": {
+    "components": [
+      "auth-service"
+    ],
+    "requirements": [
+      "AUTH-221"
+    ],
+    "environment": "staging"
+  },
+  "tags": [
+    "auth",
+    "mfa",
+    "defect",
+    "regression"
+  ],
+  "provenance": [
+    {
+      "source": "telemetry",
+      "reference": "run-2026-12-19-01",
+      "captured_at": "2026-12-19T19:00:00.000Z",
+      "captured_by": "failure-analyst",
+      "skill_id": "qa-failure-intelligence/failure-triage",
+      "skill_version": "1.0.0"
+    },
+    {
+      "source": "review",
+      "reference": "review-board/2026-12-20",
+      "captured_at": "2026-12-20T10:00:00.000Z",
+      "captured_by": "identity-team"
+    }
+  ],
+  "generation": {
+    "origin": "skill",
+    "skill_id": "qa-failure-intelligence/failure-triage",
+    "skill_version": "1.0.0",
+    "generated_at": "2026-12-19T19:00:00.000Z"
+  },
+  "relationships": [
+    {
+      "relationship_id": "rel-def-evidenced-by-log",
+      "type": "evidenced_by",
+      "from": "def-mfa-expired-boundary-off-by-one",
+      "to": "evd-2026-12-19-mfa-boundary-log",
+      "target_type": "evidence",
+      "schema_version": "1.0.0",
+      "created_at": "2026-12-19T19:00:00.000Z",
+      "confidence": "high",
+      "rationale": "Run log showing HTTP 200 at the boundary.",
+      "provenance": {
+        "source": "skill",
+        "reference": "qa-failure-intelligence/failure-triage"
+      }
+    }
+  ],
+  "relationship_refs": [],
+  "validation_records": [
+    {
+      "record_id": "rec-def-static-1",
+      "kind": "static",
+      "result": "pass",
+      "validator": "harness/run-evals.mjs",
+      "validator_version": "1.0.0",
+      "validated_at": "2026-12-19T19:05:00.000Z",
+      "skill_id": "qa-asset-governance/asset-validation",
+      "skill_version": "1.0.0",
+      "checks": [
+        {
+          "id": "envelope-structure",
+          "status": "pass"
+        },
+        {
+          "id": "payload-structure",
+          "status": "pass"
+        },
+        {
+          "id": "evidence-binding",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "record_id": "rec-def-review-1",
+      "kind": "review",
+      "result": "pass",
+      "validator": "qa-test-design/test-case-review",
+      "validator_version": "1.0.0",
+      "validated_at": "2026-12-20T10:05:00.000Z",
+      "skill_id": "qa-test-design/test-case-review",
+      "skill_version": "1.0.0",
+      "review": {
+        "reviewer": "identity-team-lead",
+        "decision": "approved",
+        "notes": "Rubric tc-rubric-v1 applied."
+      },
+      "checks": [
+        {
+          "id": "rubric-tc-rubric-v1",
+          "status": "pass"
+        }
+      ]
+    }
+  ],
+  "evidence_refs": [
+    "evd-2026-12-19-mfa-boundary-log",
+    "evd-2026-12-20-mfa-boundary-trace"
+  ],
+  "version_history": [
+    {
+      "version": 1,
+      "changed_at": "2026-12-19T19:00:00.000Z",
+      "changed_by": "qa-failure-intelligence:failure-triage",
+      "skill_id": "qa-failure-intelligence/failure-triage",
+      "skill_version": "1.0.0",
+      "schema_version": "1.0.0",
+      "summary": "Triaged the boundary failure into a product defect."
+    }
+  ],
+  "revalidation_required": false,
+  "revalidation_reasons": [],
+  "payload": {
+    "severity": "critical",
+    "summary": "The verify endpoint accepts a challenge whose age is exactly 300 seconds instead of rejecting it.",
+    "reproduction_steps": [
+      "Seed a challenge with created_at exactly 300 seconds in the past",
+      "POST /auth/mfa/verify with the matching one-time code",
+      "Observe HTTP 200 instead of 401 challenge_expired"
+    ],
+    "expected": "HTTP 401 with error code challenge_expired.",
+    "actual": "HTTP 200 and the challenge is marked consumed.",
+    "component": "auth-service",
+    "environment": "staging",
+    "reproduction_rate": "always",
+    "root_cause": "The TTL comparison uses > instead of >= so age == 300 seconds is treated as valid.",
+    "suspected_files": [
+      "src/auth/mfa/challenge.ts"
+    ],
+    "impacted_assets": [
+      "tc-mfa-challenge-expired-api"
+    ]
+  }
+}

@@ -1,0 +1,125 @@
+identity:
+  skill_id: qa-scenario-engineering/state-transition-analysis
+  name: State Transition Analysis
+  version: 1.0.0
+  kind: subskill
+  category: scenario
+  description: Models the states an entity moves through, then derives scenarios for allowed transitions and explicit negatives for forbidden ones.
+  bundle: qa-scenario-engineering
+  status: active
+  license: MIT
+  source: original
+  owner: scenario-squad
+objective: Produce a state model with transition scenarios that cover every allowed transition and every forbidden one that could cause damage.
+non_goals:
+  - Do not model implementation internals such as database columns or queue names.
+  - Do not enumerate transitions the source material never implies.
+triggers:
+  - An entity has lifecycle states (draft, pending, consumed, expired, refunded)
+  - A defect involved an operation being accepted in the wrong state
+inputs:
+  asset_types:
+    - business_rule
+    - requirement
+  context:
+    - entity name and its states
+    - operations that change state
+  parameters:
+    - name: include_forbidden
+      description: Also emit negative scenarios for forbidden transitions.
+      default: "true"
+outputs:
+  asset_types:
+    - scenario
+  artifacts:
+    - state-model.md
+procedure:
+  steps:
+    - id: enumerate-states
+      description: List states from the requirement and rule sources with their entry conditions.
+    - id: enumerate-events
+      description: List operations and events that can change state.
+    - id: build-matrix
+      description: Build the state x event matrix and mark allowed, forbidden and undefined cells.
+    - id: emit-transitions
+      description: Emit one scenario per allowed transition and one per damaging forbidden transition.
+    - id: mark-undefined
+      description: Report undefined cells as ambiguities instead of inventing behaviour.
+  decision_points:
+    - id: forbidden-worth-covering
+      question: Which forbidden transitions get a negative scenario?
+      rule: Cover every forbidden transition that could double-charge, leak data or bypass approval; skip the rest.
+    - id: undefined-cell
+      question: What do we do with a cell the sources never define?
+      rule: Report it as an ambiguity to requirement-ambiguity-analysis instead of choosing behaviour.
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - rewriting validation history
+constraints:
+  - "The state model is explicit: states, events and the matrix are all listed."
+  - Undefined transitions are surfaced, never assumed.
+validation:
+  static_rules:
+    - every emitted scenario has payload.type=state_transition
+    - the state model lists at least two states and the events that move between them
+    - forbidden transitions either have a scenario or a documented reason they are not covered
+    - the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+  runtime_requirements:
+    - Static checks only; any runtime claim must come from an evidence asset bound to run_id, build_id, commit and target.
+  evidence_requirements:
+    - Cite evidence assets by id; never cite external reports as if they were produced here.
+evaluation:
+  datasets:
+    - evals/state-transition-analysis-001-contract.yaml
+    - evals/state-transition-analysis-002-output.yaml
+  metrics:
+    - static_check_pass_rate
+    - schema_conformance
+    - resource_link_coverage
+  minimums:
+    static_check_pass_rate: 1
+    schema_conformance: 1
+    resource_link_coverage: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose:
+    - scenario
+  write: []
+  promote: []
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - fabricated evidence or validation records
+    - silent promotion of assets
+dependencies:
+  skills:
+    - qa-requirement-intelligence/business-rule-extraction
+  assets:
+    - business_rule
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    scenario: scn
+  require_provenance: true
+  required_relationships:
+    - asset_type: scenario
+      type: derived_from
+      target_type: business_rule
+  evidence_required: false

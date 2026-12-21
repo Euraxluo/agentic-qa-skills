@@ -1,0 +1,33 @@
+{
+  "bundle": "qa-asset-governance",
+  "skill_id": "qa-asset-governance",
+  "skill_version": "1.0.0",
+  "request": "A batch of skill-produced scenarios and test cases wants to be promoted.",
+  "routed": [
+    {
+      "step": "asset-deduplication",
+      "output": [
+        "merged 2 near-duplicate scenarios"
+      ]
+    },
+    {
+      "step": "asset-validation",
+      "output": [
+        "3 pass, 1 insufficient_evidence"
+      ]
+    },
+    {
+      "step": "relationship-discovery",
+      "output": [
+        "linked 1 orphan test case to its scenario"
+      ]
+    },
+    {
+      "step": "asset-promotion",
+      "output": [
+        "2 promoted to validated, 1 held"
+      ]
+    }
+  ],
+  "handoff": "asset-versioning records the version history entries for every promoted asset."
+}

@@ -1,0 +1,33 @@
+{
+  "bundle": "qa-failure-intelligence",
+  "skill_id": "qa-failure-intelligence",
+  "skill_version": "1.0.0",
+  "request": "run-2026-12-19-01 failed on tc-mfa-challenge-expired-api.",
+  "routed": [
+    {
+      "step": "failure-triage",
+      "output": [
+        "def-mfa-expired-boundary-off-by-one"
+      ]
+    },
+    {
+      "step": "bug-reproduction",
+      "output": [
+        "deterministic reproduction at exactly 300 seconds"
+      ]
+    },
+    {
+      "step": "root-cause-analysis",
+      "output": [
+        "TTL comparison uses > instead of >="
+      ]
+    },
+    {
+      "step": "regression-analysis",
+      "output": [
+        "add boundary case at 299/300/301 seconds"
+      ]
+    }
+  ],
+  "handoff": "qa-asset-governance promotes the updated test case after evidence is bound."
+}

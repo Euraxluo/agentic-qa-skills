@@ -1,0 +1,117 @@
+{
+  "skill_id": "qa-requirement-intelligence/business-rule-extraction",
+  "skill_version": "1.0.0",
+  "generated_at": "2026-12-20T08:00:00.000Z",
+  "assets": [
+    {
+      "asset_id": "rule-mfa-challenge-window",
+      "asset_type": "business_rule",
+      "schema_version": "1.0.0",
+      "version": 1,
+      "lifecycle": "draft",
+      "maturity": "developing",
+      "title": "MFA challenge validity window",
+      "summary": "Draft business_rule produced by qa-requirement-intelligence/business-rule-extraction.",
+      "scope": {
+        "components": [
+          "auth-service"
+        ],
+        "environment": "staging"
+      },
+      "tags": [
+        "auth",
+        "mfa",
+        "policy"
+      ],
+      "provenance": [
+        {
+          "source": "skill",
+          "reference": "skills/qa-requirement-intelligence/subskills/business-rule-extraction/SKILL.md",
+          "captured_at": "2026-12-20T08:00:00.000Z",
+          "captured_by": "qa-requirement-intelligence:business-rule-extraction",
+          "skill_id": "qa-requirement-intelligence/business-rule-extraction",
+          "skill_version": "1.0.0"
+        }
+      ],
+      "generation": {
+        "origin": "skill",
+        "skill_id": "qa-requirement-intelligence/business-rule-extraction",
+        "skill_version": "1.0.0",
+        "generated_at": "2026-12-20T08:00:00.000Z"
+      },
+      "relationships": [
+        {
+          "relationship_id": "rel-rule-mfa-window-derived",
+          "type": "derived_from",
+          "from": "rule-mfa-challenge-window",
+          "to": "req-mfa-challenge-timeout",
+          "target_type": "requirement",
+          "schema_version": "1.0.0",
+          "created_at": "2026-12-20T08:00:00.000Z",
+          "confidence": "high",
+          "rationale": "The rule constrains the timeout requirement AUTH-221.",
+          "provenance": {
+            "source": "skill",
+            "reference": "qa-requirement-intelligence/business-rule-extraction",
+            "skill_id": "qa-requirement-intelligence/business-rule-extraction",
+            "skill_version": "1.0.0",
+            "captured_at": "2026-12-20T08:00:00.000Z"
+          }
+        }
+      ],
+      "relationship_refs": [],
+      "validation_records": [],
+      "evidence_refs": [],
+      "version_history": [
+        {
+          "version": 1,
+          "changed_at": "2026-12-20T08:00:00.000Z",
+          "changed_by": "qa-requirement-intelligence:business-rule-extraction",
+          "skill_id": "qa-requirement-intelligence/business-rule-extraction",
+          "skill_version": "1.0.0",
+          "schema_version": "1.0.0",
+          "summary": "Initial draft produced by business-rule-extraction."
+        }
+      ],
+      "revalidation_required": false,
+      "revalidation_reasons": [],
+      "payload": {
+        "rule_statement": "An MFA challenge is valid while its age is below 300 seconds and it has not been consumed.",
+        "rule_type": "state",
+        "conditions": [
+          {
+            "expression": "now - challenge.created_at < 300s",
+            "expected": "valid"
+          },
+          {
+            "expression": "challenge.consumed == true",
+            "expected": "rejected"
+          }
+        ],
+        "outcome": "The challenge can be verified only while valid; otherwise the API answers with challenge_expired.",
+        "exceptions": [
+          "Challenges created by the break-glass admin role are valid for 900 seconds."
+        ],
+        "examples": [
+          {
+            "given": "a challenge created 299 seconds ago",
+            "when": "the user submits a code",
+            "then": "the challenge is verified"
+          },
+          {
+            "given": "a challenge created 301 seconds ago",
+            "when": "the user submits a code",
+            "then": "the API returns challenge_expired"
+          }
+        ]
+      }
+    }
+  ],
+  "artifacts": [
+    "rule-matrix.md"
+  ],
+  "notes": [
+    "Static example: the asset is emitted as a draft for governance to validate and promote.",
+    "No runtime evidence is claimed here; runtime evidence stays NOT_RUN until a real run binds it."
+  ]
+}

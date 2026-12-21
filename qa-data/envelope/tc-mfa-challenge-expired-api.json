@@ -1,0 +1,189 @@
+{
+  "asset_id": "tc-mfa-challenge-expired-api",
+  "asset_type": "test_case",
+  "schema_version": "1.0.0",
+  "version": 2,
+  "lifecycle": "trusted",
+  "maturity": "hardened",
+  "title": "Expired MFA challenge is rejected by the verify endpoint",
+  "summary": "API level regression case for the expired challenge path, proven by a bound run.",
+  "scope": {
+    "components": [
+      "auth-service"
+    ],
+    "requirements": [
+      "AUTH-221"
+    ],
+    "environment": "staging"
+  },
+  "tags": [
+    "auth",
+    "mfa",
+    "api",
+    "regression"
+  ],
+  "provenance": [
+    {
+      "source": "skill",
+      "reference": "skills/qa-test-design/subskills/test-case-generation/SKILL.md",
+      "captured_at": "2026-12-18T12:00:00.000Z",
+      "captured_by": "qa-test-design:test-case-generation",
+      "skill_id": "qa-test-design/test-case-generation",
+      "skill_version": "1.0.0"
+    },
+    {
+      "source": "telemetry",
+      "reference": "run-2026-12-19-01",
+      "captured_at": "2026-12-19T18:30:00.000Z",
+      "captured_by": "ci-runner",
+      "note": "Bound runtime evidence for the proven level."
+    }
+  ],
+  "generation": {
+    "origin": "skill",
+    "skill_id": "qa-test-design/test-case-generation",
+    "skill_version": "1.0.0",
+    "generated_at": "2026-12-18T12:00:00.000Z"
+  },
+  "relationships": [
+    {
+      "relationship_id": "rel-tc-expired-covers",
+      "type": "covers",
+      "from": "tc-mfa-challenge-expired-api",
+      "to": "scn-mfa-challenge-expires-at-boundary",
+      "target_type": "scenario",
+      "schema_version": "1.0.0",
+      "created_at": "2026-12-18T12:00:00.000Z",
+      "confidence": "high",
+      "rationale": "Realises the boundary scenario at the API layer.",
+      "provenance": {
+        "source": "skill",
+        "reference": "qa-test-design/test-case-generation"
+      }
+    }
+  ],
+  "relationship_refs": [],
+  "validation_records": [
+    {
+      "record_id": "rec-tc-expired-static-1",
+      "kind": "static",
+      "result": "pass",
+      "validator": "harness/run-evals.mjs",
+      "validator_version": "1.0.0",
+      "validated_at": "2026-12-18T12:05:00.000Z",
+      "skill_id": "qa-asset-governance/asset-validation",
+      "skill_version": "1.0.0",
+      "checks": [
+        {
+          "id": "envelope-structure",
+          "status": "pass"
+        },
+        {
+          "id": "payload-structure",
+          "status": "pass"
+        },
+        {
+          "id": "relationship-contract",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "record_id": "rec-tc-expired-review-1",
+      "kind": "review",
+      "result": "pass",
+      "validator": "qa-test-design/test-case-review",
+      "validator_version": "1.0.0",
+      "validated_at": "2026-12-18T16:00:00.000Z",
+      "skill_id": "qa-test-design/test-case-review",
+      "skill_version": "1.0.0",
+      "review": {
+        "reviewer": "qa-critic",
+        "decision": "approved",
+        "notes": "Rubric tc-rubric-v1 applied."
+      },
+      "checks": [
+        {
+          "id": "rubric-tc-rubric-v1",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "record_id": "rec-tc-expired-runtime-1",
+      "kind": "runtime",
+      "result": "pass",
+      "validator": "qa-test-automation/test-automation-generation",
+      "validator_version": "1.0.0",
+      "validated_at": "2026-12-19T18:40:00.000Z",
+      "skill_id": "qa-test-automation/test-automation-generation",
+      "skill_version": "1.0.0",
+      "runtime": {
+        "run_id": "run-2026-12-19-01",
+        "build_id": "build-20261219-1",
+        "commit": "c9e0f10",
+        "target": "staging/auth-service"
+      },
+      "evidence_refs": [
+        "evd-2026-12-19-mfa-boundary-log"
+      ],
+      "checks": [
+        {
+          "id": "assertions-passed",
+          "status": "pass"
+        }
+      ]
+    }
+  ],
+  "evidence_refs": [
+    "evd-2026-12-19-mfa-boundary-log"
+  ],
+  "version_history": [
+    {
+      "version": 1,
+      "changed_at": "2026-12-18T12:00:00.000Z",
+      "changed_by": "qa-test-design:test-case-generation",
+      "skill_id": "qa-test-design/test-case-generation",
+      "skill_version": "1.0.0",
+      "schema_version": "1.0.0",
+      "summary": "Initial API level test case."
+    },
+    {
+      "version": 2,
+      "changed_at": "2026-12-19T18:45:00.000Z",
+      "changed_by": "qa-failure-intelligence:regression-analysis",
+      "skill_id": "qa-failure-intelligence/regression-analysis",
+      "skill_version": "1.0.0",
+      "schema_version": "1.0.0",
+      "summary": "Pinned the exact boundary value after the off-by-one defect."
+    }
+  ],
+  "revalidation_required": false,
+  "revalidation_reasons": [],
+  "payload": {
+    "title": "Expired MFA challenge is rejected by the verify endpoint",
+    "preconditions": [
+      "a challenge seeded with created_at 301 seconds in the past"
+    ],
+    "steps": [
+      {
+        "action": "POST /auth/mfa/verify with the challenge id and a valid one-time code",
+        "expected": "HTTP 401 with error code challenge_expired"
+      },
+      {
+        "action": "GET /auth/mfa/challenge/{id}",
+        "expected": "the challenge state is still pending, not consumed"
+      }
+    ],
+    "expected_result": "Verification is rejected with challenge_expired and the challenge remains pending.",
+    "layer": "api",
+    "priority": "critical",
+    "automatable": true,
+    "scenario_ids": [
+      "scn-mfa-challenge-expires-at-boundary"
+    ],
+    "test_data_refs": [
+      "data-mfa-challenge-seeds"
+    ]
+  }
+}

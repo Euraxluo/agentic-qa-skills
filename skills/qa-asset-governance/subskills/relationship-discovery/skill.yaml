@@ -1,0 +1,147 @@
+identity:
+  skill_id: qa-asset-governance/relationship-discovery
+  name: Relationship Discovery
+  version: 1.0.0
+  kind: subskill
+  category: governance
+  description: Finds missing traceability edges between assets and proposes typed relationships, flagging orphan assets that have none.
+  bundle: qa-asset-governance
+  status: active
+  license: MIT
+  source: original
+  owner: governance-squad
+objective: "Close traceability gaps: every scenario links to a requirement, every test case to a scenario, every script to a test case."
+non_goals:
+  - Do not create relationship types outside the relationship contract.
+  - Do not link assets by guessing when the evidence points at two equally likely targets; report the ambiguity.
+triggers:
+  - A coverage report shows requirements with no downstream assets
+  - New assets arrived without relationships
+inputs:
+  asset_types:
+    - requirement
+    - business_rule
+    - scenario
+    - test_case
+    - test_script
+    - defect
+    - evidence
+    - test_data
+  context:
+    - asset store with existing relationships
+    - traceability policy per asset type
+  parameters:
+    - name: max_hops
+      description: How far to search for a candidate target.
+      default: "2"
+outputs:
+  asset_types:
+    - scenario
+    - test_case
+    - evidence
+  artifacts:
+    - relationship-graph.json
+procedure:
+  steps:
+    - id: find-orphans
+      description: List assets with no inbound or outbound relationship.
+    - id: match-targets
+      description: Match orphans to candidate targets by scope, tags and wording.
+    - id: confirm
+      description: Confirm each link against the asset content, not only similarity.
+    - id: record
+      description: Record the relationship with a rationale and confidence.
+  decision_points:
+    - id: link-or-flag
+      question: Link it or flag it as ambiguous?
+      rule: Link only when one candidate clearly dominates; with two or more plausible targets, report the ambiguity.
+    - id: relationship-type
+      question: Which relationship type applies?
+      rule: derived_from points upstream to what an asset came from; covers and verifies point at what an asset proves.
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - rewriting validation history
+constraints:
+  - Every new relationship carries a rationale and a confidence.
+  - Relationship ids are stable and never reused for a different edge.
+validation:
+  static_rules:
+    - every discovered relationship uses a type from the relationship contract
+    - each relationship records from, to, type and provenance
+    - orphan assets that cannot be linked are reported instead of silently ignored
+    - the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+  runtime_requirements:
+    - Static checks only; any runtime claim must come from an evidence asset bound to run_id, build_id, commit and target.
+  evidence_requirements:
+    - Cite evidence assets by id; never cite external reports as if they were produced here.
+evaluation:
+  datasets:
+    - evals/relationship-discovery-001-contract.yaml
+    - evals/relationship-discovery-002-output.yaml
+  metrics:
+    - static_check_pass_rate
+    - schema_conformance
+    - resource_link_coverage
+  minimums:
+    static_check_pass_rate: 1
+    schema_conformance: 1
+    resource_link_coverage: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose: []
+  write:
+    - scenario
+    - test_case
+    - evidence
+  promote:
+    - scenario
+    - test_case
+    - evidence
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - fabricated evidence or validation records
+    - silent promotion of assets
+dependencies:
+  skills: []
+  assets:
+    - requirement
+    - business_rule
+    - scenario
+    - test_case
+    - test_script
+    - defect
+    - evidence
+    - test_data
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    scenario: scn
+    test_case: tc
+    evidence: evd
+  require_provenance: true
+  required_relationships:
+    - asset_type: scenario
+      type: derived_from
+      target_type: requirement
+    - asset_type: test_case
+      type: covers
+      target_type: scenario
+  evidence_required: true

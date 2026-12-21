@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-qa-skills.local/skills/qa-test-automation/subskills/test-automation-generation/input.schema.json",
+  "title": "Test Automation Generation input",
+  "description": "Invocation envelope for qa-test-automation/test-automation-generation. The caller supplies the goal, the asset ids in scope, the context keys this sub-skill needs and the declared parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "goal",
+    "asset_refs",
+    "context",
+    "parameters"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "pattern": "^req-[a-z0-9][a-z0-9._-]*$"
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 500
+    },
+    "asset_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._-]*$"
+      },
+      "description": "Asset ids in scope; empty only when the sub-skill creates the first asset of a chain."
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reviewed_test_case_with_steps",
+        "target_environment_name_and_adapter_choice"
+      ],
+      "properties": {
+        "reviewed_test_case_with_steps": {
+          "type": "string",
+          "minLength": 1,
+          "description": "reviewed test case with steps"
+        },
+        "target_environment_name_and_adapter_choice": {
+          "type": "string",
+          "minLength": 1,
+          "description": "target environment name and adapter choice"
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "adapter": {
+          "description": "Adapter used to generate the script.",
+          "enum": [
+            "api",
+            "browser",
+            "mobile",
+            "integration"
+          ],
+          "default": "api"
+        },
+        "framework": {
+          "description": "Target test framework for the generated script.",
+          "enum": [
+            "node:test",
+            "playwright",
+            "detox",
+            "pytest"
+          ],
+          "default": "node:test"
+        }
+      }
+    }
+  },
+  "x-skill-id": "qa-test-automation/test-automation-generation",
+  "x-skill-version": "1.0.0",
+  "x-input-asset-types": [
+    "test_case",
+    "test_data"
+  ]
+}

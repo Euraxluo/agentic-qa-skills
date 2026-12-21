@@ -1,0 +1,124 @@
+identity:
+  skill_id: qa-test-intelligence
+  name: Test Intelligence
+  version: 1.0.0
+  kind: bundle
+  category: intelligence
+  description: "Decides what to run: maps a change to impacted assets, curates a deterministic test set and turns it into an executable plan with gates."
+  status: active
+  license: MIT
+  source: original
+  owner: intelligence-squad
+objective: Select the smallest test set that still protects the change, with a stated reason for every included and excluded asset.
+non_goals:
+  - Do not execute tests; planning stops at an executable plan with evidence requirements.
+  - Do not silently drop high-risk assets to shorten a run.
+triggers:
+  - A pull request, commit or incident needs a targeted regression scope
+  - A full regression is too slow and the team needs a risk-based subset
+inputs:
+  asset_types:
+    - requirement
+    - scenario
+    - test_case
+    - test_script
+  context:
+    - the request that triggered the bundle with its source reference
+    - the asset store slice relevant to that request
+  parameters:
+    - name: emit_artifacts
+      description: Emit the bundle level markdown artifacts alongside the assets.
+      default: "true"
+      enum:
+        - "true"
+        - "false"
+outputs:
+  asset_types:
+    - evidence
+  artifacts:
+    - qa-test-intelligence-bundle-report.md
+procedure:
+  steps:
+    - id: map-impact
+      description: Map the change to impacted components and assets.
+    - id: curate-set
+      description: Curate the run set with explicit include and exclude reasons.
+    - id: plan-execution
+      description: Turn the set into an ordered plan with environment and gates.
+    - id: gate-risk
+      description: Block the plan while a critical asset has no covering execution path.
+      gate: every critical impacted asset is either in the plan or has a documented exclusion
+  decision_points:
+    - id: include-or-exclude
+      question: Should this asset be included in the run set?
+      rule: Include when the change can alter its expected result; exclude only with a written reason and a risk owner.
+    - id: run-size
+      question: How large may the curated set grow?
+      rule: Grow the set until every critical impacted asset is covered; stop adding medium and low risk assets once the time budget is met.
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - skipping a sub-skill gate
+constraints:
+  - A bundle orchestrates its sub-skills; it never reimplements their logic inline.
+  - A bundle hands off only when the sub-skill invoked last passed its static gate.
+validation:
+  static_rules:
+    - every sub-skill directory resolves and is registered in registry/skills.json
+    - every sub-skill contract validates against contracts/skill-contract.schema.json
+    - the bundle declares at least one deterministic gate on the handoff path
+  runtime_requirements:
+    - Runtime behaviour is out of scope for the bundle gate; runtime claims require bound evidence assets.
+  evidence_requirements:
+    - Hand off evidence ids, never free-form claims, so the next bundle can resolve them.
+evaluation:
+  datasets:
+    - evals/qa-test-intelligence-bundle.yaml
+  metrics:
+    - static_check_pass_rate
+    - subskill_gate_pass_rate
+  minimums:
+    static_check_pass_rate: 1
+    subskill_gate_pass_rate: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose:
+    - evidence
+  write: []
+  promote: []
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - bypassing sub-skill validation gates
+    - fabricated validation or review records
+dependencies:
+  skills:
+    - qa-asset-governance/relationship-discovery
+  assets:
+    - requirement
+    - test_case
+    - scenario
+    - test_script
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    evidence: evd
+  require_provenance: true
+  required_relationships: []
+  evidence_required: true

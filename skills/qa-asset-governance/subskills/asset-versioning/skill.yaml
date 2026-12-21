@@ -1,0 +1,165 @@
+identity:
+  skill_id: qa-asset-governance/asset-versioning
+  name: Asset Versioning
+  version: 1.0.0
+  kind: subskill
+  category: governance
+  description: Records content changes as new asset versions with their own history entries, keeping asset, schema and skill versions independent.
+  bundle: qa-asset-governance
+  status: active
+  license: MIT
+  source: original
+  owner: governance-squad
+objective: "Make every asset change auditable: a new version, a history entry naming the skill version and schema version in force, and a reset promotion chain."
+non_goals:
+  - Do not rewrite history entries; a correction is a new version.
+  - Do not treat a schema migration as an asset content change.
+triggers:
+  - An asset payload or relationship set changes
+  - The asset contract gains a new schema version and assets migrate
+inputs:
+  asset_types:
+    - requirement
+    - business_rule
+    - scenario
+    - test_case
+    - test_script
+    - defect
+    - evidence
+    - test_data
+  context:
+    - current asset with its version history
+    - the change being applied
+  parameters:
+    - name: bump
+      description: Whether this change bumps the asset version.
+      default: "true"
+      enum:
+        - "true"
+        - "false"
+outputs:
+  asset_types:
+    - requirement
+    - business_rule
+    - scenario
+    - test_case
+    - test_script
+    - defect
+    - evidence
+    - test_data
+  artifacts:
+    - version-history-diff.md
+procedure:
+  steps:
+    - id: diff
+      description: Diff payload, scope, tags and relationships against the previous version.
+    - id: bump-version
+      description: Increment the asset version and append a history entry.
+    - id: record-triplet
+      description: Record asset version, schema version and skill version separately.
+    - id: reset-chain
+      description: Reset promotion state when content changed.
+  decision_points:
+    - id: content-or-metadata
+      question: Is this change a content change?
+      rule: Payload, scope, tags and relationships are content; provenance appends and validation records are metadata and do not bump the version.
+    - id: schema-bump
+      question: Does a contract schema change bump the asset version?
+      rule: "No: a schema migration keeps the asset version and records the new schema_version plus revalidation_required=true."
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - rewriting validation history
+constraints:
+  - version_history is append-only and the newest entry matches the current version.
+  - Schema migration never silently bumps the asset version.
+validation:
+  static_rules:
+    - version_history is non-empty and its last entry matches the asset version
+    - each history entry names skill_version and schema_version separately
+    - a schema_version change without a version change sets revalidation_required=true
+    - the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+  runtime_requirements:
+    - Static checks only; any runtime claim must come from an evidence asset bound to run_id, build_id, commit and target.
+  evidence_requirements:
+    - Cite evidence assets by id; never cite external reports as if they were produced here.
+evaluation:
+  datasets:
+    - evals/asset-versioning-001-contract.yaml
+    - evals/asset-versioning-002-output.yaml
+  metrics:
+    - static_check_pass_rate
+    - schema_conformance
+    - resource_link_coverage
+  minimums:
+    static_check_pass_rate: 1
+    schema_conformance: 1
+    resource_link_coverage: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose: []
+  write:
+    - requirement
+    - business_rule
+    - scenario
+    - test_case
+    - test_script
+    - defect
+    - evidence
+    - test_data
+  promote:
+    - requirement
+    - business_rule
+    - scenario
+    - test_case
+    - test_script
+    - defect
+    - evidence
+    - test_data
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - fabricated evidence or validation records
+    - silent promotion of assets
+dependencies:
+  skills:
+    - qa-asset-governance/asset-validation
+  assets:
+    - requirement
+    - business_rule
+    - scenario
+    - test_case
+    - test_script
+    - defect
+    - evidence
+    - test_data
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    requirement: req
+    business_rule: rule
+    scenario: scn
+    test_case: tc
+    test_script: script
+    defect: def
+    evidence: evd
+    test_data: data
+  require_provenance: true
+  required_relationships: []
+  evidence_required: true

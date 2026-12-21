@@ -1,0 +1,111 @@
+{
+  "asset_id": "evd-2026-12-20-mfa-boundary-trace",
+  "asset_type": "evidence",
+  "schema_version": "1.0.0",
+  "version": 1,
+  "lifecycle": "validated",
+  "maturity": "developing",
+  "title": "Trace: two consecutive boundary attempts fail identically",
+  "summary": "Deterministic reproduction trace for the boundary defect.",
+  "scope": {
+    "components": [
+      "auth-service"
+    ],
+    "requirements": [
+      "AUTH-221"
+    ],
+    "environment": "staging"
+  },
+  "tags": [
+    "auth",
+    "mfa",
+    "evidence",
+    "reproduction"
+  ],
+  "provenance": [
+    {
+      "source": "skill",
+      "reference": "skills/qa-failure-intelligence/subskills/bug-reproduction/SKILL.md",
+      "captured_at": "2026-12-20T09:30:00.000Z",
+      "captured_by": "qa-failure-intelligence:bug-reproduction",
+      "skill_id": "qa-failure-intelligence/bug-reproduction",
+      "skill_version": "1.0.0"
+    }
+  ],
+  "generation": {
+    "origin": "skill",
+    "skill_id": "qa-failure-intelligence/bug-reproduction",
+    "skill_version": "1.0.0",
+    "generated_at": "2026-12-20T09:30:00.000Z"
+  },
+  "relationships": [
+    {
+      "relationship_id": "rel-evd-trace-derived-def",
+      "type": "derived_from",
+      "from": "evd-2026-12-20-mfa-boundary-trace",
+      "to": "def-mfa-expired-boundary-off-by-one",
+      "target_type": "defect",
+      "schema_version": "1.0.0",
+      "created_at": "2026-12-20T09:30:00.000Z",
+      "confidence": "high",
+      "rationale": "Captured while reproducing the defect deterministically.",
+      "provenance": {
+        "source": "skill",
+        "reference": "qa-failure-intelligence/bug-reproduction"
+      }
+    }
+  ],
+  "relationship_refs": [],
+  "validation_records": [
+    {
+      "record_id": "rec-evd-trace-static-1",
+      "kind": "static",
+      "result": "pass",
+      "validator": "harness/run-evals.mjs",
+      "validator_version": "1.0.0",
+      "validated_at": "2026-12-20T09:35:00.000Z",
+      "skill_id": "qa-asset-governance/asset-validation",
+      "skill_version": "1.0.0",
+      "checks": [
+        {
+          "id": "envelope-structure",
+          "status": "pass"
+        },
+        {
+          "id": "payload-structure",
+          "status": "pass"
+        },
+        {
+          "id": "runtime-binding",
+          "status": "pass"
+        }
+      ]
+    }
+  ],
+  "evidence_refs": [],
+  "version_history": [
+    {
+      "version": 1,
+      "changed_at": "2026-12-20T09:30:00.000Z",
+      "changed_by": "qa-failure-intelligence:bug-reproduction",
+      "skill_id": "qa-failure-intelligence/bug-reproduction",
+      "skill_version": "1.0.0",
+      "schema_version": "1.0.0",
+      "summary": "Second consecutive reproduction attempt trace."
+    }
+  ],
+  "revalidation_required": false,
+  "revalidation_reasons": [],
+  "payload": {
+    "kind": "trace",
+    "run_id": "run-2026-12-20-02",
+    "build_id": "build-20261220-2",
+    "commit": "8f3c2ad",
+    "target": "staging/auth-service",
+    "uri": "artifacts/run-2026-12-20-02/mfa-boundary-trace.json",
+    "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "captured_at": "2026-12-20T09:30:00.000Z",
+    "summary": "Two consecutive attempts failed identically at the 300 second boundary.",
+    "status": "fail"
+  }
+}

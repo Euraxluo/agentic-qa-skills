@@ -1,0 +1,28 @@
+{
+  "bundle": "qa-test-intelligence",
+  "skill_id": "qa-test-intelligence",
+  "skill_version": "1.0.0",
+  "request": "PR changed the MFA challenge TTL; what should we run?",
+  "routed": [
+    {
+      "step": "impact-analysis",
+      "output": [
+        "component auth-service",
+        "impacted assets 4"
+      ]
+    },
+    {
+      "step": "test-set-curation",
+      "output": [
+        "curated set of 2 critical cases, 1 excluded with reason"
+      ]
+    },
+    {
+      "step": "test-execution-planning",
+      "output": [
+        "ordered plan with MFA smoke first and evidence requirements"
+      ]
+    }
+  ],
+  "handoff": "Execution runs the plan; qa-failure-intelligence consumes failures."
+}

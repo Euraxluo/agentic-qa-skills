@@ -1,0 +1,129 @@
+identity:
+  skill_id: qa-asset-governance/asset-deduplication
+  name: Asset Deduplication
+  version: 1.0.0
+  kind: subskill
+  category: governance
+  description: Finds assets that assert the same behaviour on the same scope and proposes a deterministic merge that keeps the surviving id stable.
+  bundle: qa-asset-governance
+  status: active
+  license: MIT
+  source: original
+  owner: governance-squad
+objective: "Reduce duplication without losing coverage: merge equivalent assets, keep the older stable id, and record what was merged."
+non_goals:
+  - Do not merge assets that assert different behaviour, even if the wording is close.
+  - Do not delete the losing asset id outright; supersede it so references keep resolving.
+triggers:
+  - Multiple skills produced scenarios or cases for the same requirement
+  - A review spots two assets with near-identical text
+inputs:
+  asset_types:
+    - scenario
+    - test_case
+    - requirement
+  context:
+    - candidate asset set within one component scope
+    - existing duplicate reports if any
+  parameters:
+    - name: similarity_floor
+      description: Minimum normalised text similarity to consider duplicates.
+      default: "0.8"
+outputs:
+  asset_types:
+    - scenario
+    - test_case
+  artifacts:
+    - dedupe-report.json
+procedure:
+  steps:
+    - id: normalise
+      description: Normalise titles and payloads (case, whitespace, punctuation) before comparing.
+    - id: score-pairs
+      description: Score candidate pairs on text similarity plus scope overlap.
+    - id: confirm-behaviour
+      description: Confirm the pair asserts the same behaviour before merging.
+    - id: merge
+      description: Merge into the older id and supersede the newer one.
+  decision_points:
+    - id: merge-or-relate
+      question: Merge or merely relate?
+      rule: Merge only when behaviour and scope match; when scope differs, keep both and add a relationship.
+    - id: survivor-id
+      question: Which id survives a merge?
+      rule: The older id with more incoming relationships survives; the other is marked superseded.
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - rewriting validation history
+constraints:
+  - A merge never reduces requirement coverage.
+  - Superseded ids stay resolvable through supersedes relationships.
+validation:
+  static_rules:
+    - every merge names the surviving id and the superseded id
+    - the merged asset keeps the union of both provenance lists
+    - no requirement loses its last covering test case through a merge
+    - the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+  runtime_requirements:
+    - Static checks only; any runtime claim must come from an evidence asset bound to run_id, build_id, commit and target.
+  evidence_requirements:
+    - Cite evidence assets by id; never cite external reports as if they were produced here.
+evaluation:
+  datasets:
+    - evals/asset-deduplication-001-contract.yaml
+    - evals/asset-deduplication-002-output.yaml
+  metrics:
+    - static_check_pass_rate
+    - schema_conformance
+    - resource_link_coverage
+  minimums:
+    static_check_pass_rate: 1
+    schema_conformance: 1
+    resource_link_coverage: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose: []
+  write:
+    - scenario
+    - test_case
+  promote:
+    - scenario
+    - test_case
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - fabricated evidence or validation records
+    - silent promotion of assets
+dependencies:
+  skills: []
+  assets:
+    - scenario
+    - test_case
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    scenario: scn
+    test_case: tc
+  require_provenance: true
+  required_relationships:
+    - asset_type: test_case
+      type: supersedes
+      target_type: test_case
+  evidence_required: false

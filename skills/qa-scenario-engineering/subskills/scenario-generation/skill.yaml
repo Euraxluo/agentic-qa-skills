@@ -1,0 +1,125 @@
+identity:
+  skill_id: qa-scenario-engineering/scenario-generation
+  name: Scenario Generation
+  version: 1.0.0
+  kind: subskill
+  category: scenario
+  description: Writes behaviour-level Given/When/Then scenarios for a requirement obligation, with actor, risk level and data needs.
+  bundle: qa-scenario-engineering
+  status: active
+  license: MIT
+  source: original
+  owner: scenario-squad
+objective: Ensure every requirement obligation has at least one scenario that describes observable behaviour a test could assert.
+non_goals:
+  - Do not specify selectors, endpoints or fixture ids - that is test-case and automation work.
+  - Do not create scenarios for requirements that have no source reference.
+triggers:
+  - A requirement asset has no scenario yet
+  - A requirement changed and its scenarios need to be revisited
+inputs:
+  asset_types:
+    - requirement
+  context:
+    - requirement asset with acceptance criteria
+    - actor or role that triggers the behaviour
+  parameters:
+    - name: risk_first
+      description: Order scenarios by risk level when prioritising.
+      default: "true"
+outputs:
+  asset_types:
+    - scenario
+  artifacts:
+    - scenario-outline.md
+procedure:
+  steps:
+    - id: pick-obligation
+      description: Select the requirement obligation and quote its acceptance criteria.
+    - id: name-actor
+      description: Name the actor and the precondition state the behaviour assumes.
+    - id: write-behaviour
+      description: Write given/when/then using observable outcomes only.
+    - id: assign-risk
+      description: Assign risk_level from the requirement priority and blast radius.
+    - id: link-requirement
+      description: Declare derived_from to the requirement asset.
+      gate: every scenario has exactly one primary derived_from relationship
+  decision_points:
+    - id: one-behaviour
+      question: Does this scenario assert exactly one behaviour?
+      rule: If the then-clause lists outcomes that can fail independently, split into separate scenarios.
+    - id: risk-level
+      question: Which risk level fits?
+      rule: Use the requirement priority; raise it one level when the behaviour is security, payment or data-integrity related.
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - rewriting validation history
+constraints:
+  - Scenario text is behaviour-level and must not mention implementation details.
+  - Every then-clause must be observable from outside the system.
+validation:
+  static_rules:
+    - asset_id matches ^scn-[a-z0-9][a-z0-9._-]*$
+    - payload.given, payload.when and payload.then are non-empty arrays
+    - each scenario declares derived_from to a requirement asset
+    - the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+  runtime_requirements:
+    - Static checks only; any runtime claim must come from an evidence asset bound to run_id, build_id, commit and target.
+  evidence_requirements:
+    - Cite evidence assets by id; never cite external reports as if they were produced here.
+evaluation:
+  datasets:
+    - evals/scenario-generation-001-contract.yaml
+    - evals/scenario-generation-002-output.yaml
+  metrics:
+    - static_check_pass_rate
+    - schema_conformance
+    - resource_link_coverage
+  minimums:
+    static_check_pass_rate: 1
+    schema_conformance: 1
+    resource_link_coverage: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose:
+    - scenario
+  write: []
+  promote: []
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - fabricated evidence or validation records
+    - silent promotion of assets
+dependencies:
+  skills:
+    - qa-requirement-intelligence/requirement-decomposition
+  assets:
+    - requirement
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    scenario: scn
+  require_provenance: true
+  required_relationships:
+    - asset_type: scenario
+      type: derived_from
+      target_type: requirement
+  evidence_required: false

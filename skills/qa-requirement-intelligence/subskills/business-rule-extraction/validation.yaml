@@ -1,0 +1,38 @@
+skill_id: qa-requirement-intelligence/business-rule-extraction
+skill_version: 1.0.0
+contract_version: 1.0.0
+oracle_policy: static_only
+static_rules:
+  - id: BUSINESS_RULE_EXTRACTION_V1
+    statement: payload.rule_type is one of validation, calculation, state, access, policy
+    severity: error
+    enforcement: static_check
+    enforceable_by:
+      - scripts/check.mjs
+      - harness/run-evals.mjs
+      - "evals/business-rule-extraction-002-output.yaml#example-valid-envelope"
+  - id: BUSINESS_RULE_EXTRACTION_V2
+    statement: payload.conditions is non-empty and each condition has an expression and an expected value
+    severity: error
+    enforcement: declaration_only
+    enforceable_by: []
+  - id: BUSINESS_RULE_EXTRACTION_V3
+    statement: each business_rule asset declares a derived_from relationship to a requirement asset
+    severity: error
+    enforcement: declaration_only
+    enforceable_by: []
+  - id: BUSINESS_RULE_EXTRACTION_PACKAGE_INTEGRITY
+    statement: the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+    severity: error
+    enforcement: static_check
+    enforceable_by:
+      - scripts/check.mjs
+      - harness/run-evals.mjs
+      - "evals/business-rule-extraction-001-contract.yaml#contract-valid"
+      - "evals/business-rule-extraction-002-output.yaml#example-valid-envelope"
+      - "evals/business-rule-extraction-001-contract.yaml#input-conforms-to-schema"
+runtime_requirements:
+  - Static checks only; any runtime claim must come from an evidence asset bound to run_id, build_id, commit and target.
+evidence_requirements:
+  - Cite evidence assets by id; never cite external reports as if they were produced here.
+promotion_rule: Static checks may promote draft -> validated only. reviewed, proven and trusted require review, runtime and evidence records that a static harness cannot fabricate.

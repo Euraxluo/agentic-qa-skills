@@ -1,0 +1,130 @@
+identity:
+  skill_id: qa-dashboard
+  name: QA Console
+  version: 1.0.0
+  kind: bundle
+  category: console
+  description: Reads the local dashboard and its JSON API and turns contract health, eval coverage, traceability and gate status into a review.
+  status: active
+  license: MIT
+  source: original
+  owner: console-squad
+objective: "Give a human a defensible reading of the QA console: what is green, what is red, and what is simply not run."
+non_goals:
+  - Do not treat a NOT_RUN or BLOCKED panel as green.
+  - Do not change assets from the console; it is a read-only review surface.
+triggers:
+  - A release review needs a QA status statement
+  - The dashboard shows red panels and someone needs the follow-up list
+inputs:
+  asset_types:
+    - requirement
+    - business_rule
+    - scenario
+    - test_case
+    - test_script
+    - defect
+    - evidence
+    - test_data
+  context:
+    - the request that triggered the bundle with its source reference
+    - the asset store slice relevant to that request
+  parameters:
+    - name: emit_artifacts
+      description: Emit the bundle level markdown artifacts alongside the assets.
+      default: "true"
+      enum:
+        - "true"
+        - "false"
+outputs:
+  asset_types:
+    - evidence
+  artifacts:
+    - qa-dashboard-bundle-report.md
+procedure:
+  steps:
+    - id: read-console
+      description: Read the summary, validation, registry, eval and traceability endpoints.
+    - id: separate-states
+      description: Separate static validation, eval static checks and missing runtime evidence.
+    - id: list-actions
+      description: Turn each non-pass state into a concrete follow-up with an owner bundle.
+  decision_points:
+    - id: green-means
+      question: What may be reported as green?
+      rule: Only static validation and eval static checks can be green today; runtime evidence is NOT_RUN until a run is executed and bound.
+    - id: blocking
+      question: What blocks a release review?
+      rule: Any validation error, any failing eval static check, or a critical requirement without a covering test case.
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - skipping a sub-skill gate
+constraints:
+  - A bundle orchestrates its sub-skills; it never reimplements their logic inline.
+  - A bundle hands off only when the sub-skill invoked last passed its static gate.
+validation:
+  static_rules:
+    - every sub-skill directory resolves and is registered in registry/skills.json
+    - every sub-skill contract validates against contracts/skill-contract.schema.json
+    - the bundle declares at least one deterministic gate on the handoff path
+  runtime_requirements:
+    - Runtime behaviour is out of scope for the bundle gate; runtime claims require bound evidence assets.
+  evidence_requirements:
+    - Hand off evidence ids, never free-form claims, so the next bundle can resolve them.
+evaluation:
+  datasets:
+    - evals/qa-dashboard-bundle.yaml
+  metrics:
+    - static_check_pass_rate
+    - subskill_gate_pass_rate
+  minimums:
+    static_check_pass_rate: 1
+    subskill_gate_pass_rate: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+    - dashboard/**
+  propose:
+    - evidence
+  write: []
+  promote: []
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - bypassing sub-skill validation gates
+    - fabricated validation or review records
+dependencies:
+  skills:
+    - qa-asset-governance/asset-validation
+  assets:
+    - requirement
+    - business_rule
+    - scenario
+    - test_case
+    - test_script
+    - defect
+    - evidence
+    - test_data
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    evidence: evd
+  require_provenance: true
+  required_relationships: []
+  evidence_required: true

@@ -1,0 +1,19 @@
+{
+  "bundle": "qa-test-automation",
+  "skill_id": "qa-test-automation",
+  "skill_version": "1.0.0",
+  "request": "Automate tc-mfa-challenge-expired-api.",
+  "routed": [
+    {
+      "adapter": "api",
+      "output": [
+        "script-mfa-challenge-expired-api"
+      ]
+    },
+    {
+      "adapter": "browser",
+      "output": "not selected: the assertion is observable at the API layer"
+    }
+  ],
+  "handoff": "Execution binds the produced script to a run and captures evidence."
+}

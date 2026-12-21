@@ -1,0 +1,140 @@
+identity:
+  skill_id: qa-exploratory-testing
+  name: Exploratory Testing
+  version: 1.0.0
+  kind: bundle
+  category: exploration
+  description: Explores systems by acting through a browser, reading telemetry and running time-boxed sessions that end in scenarios and defects.
+  status: active
+  license: MIT
+  source: original
+  owner: exploration-squad
+objective: "Convert exploration into assets: every session ends with new scenarios, evidence-backed defects or a documented no-finding result."
+non_goals:
+  - Do not run unrestricted actions against production; exploration targets a named environment.
+  - Do not replace scripted regression; exploration supplements it with findings.
+triggers:
+  - A new surface has no scenarios yet and needs exploration
+  - Telemetry shows an anomaly that no test asserts
+  - A time-boxed charter session is scheduled
+inputs:
+  asset_types:
+    - scenario
+    - test_case
+    - test_data
+    - test_script
+    - requirement
+  context:
+    - the request that triggered the bundle with its source reference
+    - the asset store slice relevant to that request
+  parameters:
+    - name: emit_artifacts
+      description: Emit the bundle level markdown artifacts alongside the assets.
+      default: "true"
+      enum:
+        - "true"
+        - "false"
+outputs:
+  asset_types:
+    - evidence
+    - scenario
+    - defect
+  artifacts:
+    - qa-exploratory-testing-bundle-report.md
+procedure:
+  steps:
+    - id: set-charter
+      description: "Write the charter: target, risk focus, time box and stop conditions."
+    - id: explore
+      description: Act on the system through an adapter and record observations with evidence.
+    - id: read-telemetry
+      description: Corroborate observations with traces, metrics and logs.
+    - id: harvest
+      description: Turn findings into scenarios, defects or a documented no-finding note.
+  decision_points:
+    - id: finding-or-noise
+      question: Is this observation a finding?
+      rule: A finding needs an expectation it violates; if no expectation exists, record it as an ambiguity instead.
+    - id: stop-early
+      question: When do we stop the session?
+      rule: Stop at the time box, on a critical finding, or when the charter coverage is met, whichever comes first.
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - skipping a sub-skill gate
+constraints:
+  - A bundle orchestrates its sub-skills; it never reimplements their logic inline.
+  - A bundle hands off only when the sub-skill invoked last passed its static gate.
+validation:
+  static_rules:
+    - every sub-skill directory resolves and is registered in registry/skills.json
+    - every sub-skill contract validates against contracts/skill-contract.schema.json
+    - the bundle declares at least one deterministic gate on the handoff path
+  runtime_requirements:
+    - Runtime behaviour is out of scope for the bundle gate; runtime claims require bound evidence assets.
+  evidence_requirements:
+    - Hand off evidence ids, never free-form claims, so the next bundle can resolve them.
+evaluation:
+  datasets:
+    - evals/qa-exploratory-testing-bundle.yaml
+  metrics:
+    - static_check_pass_rate
+    - subskill_gate_pass_rate
+  minimums:
+    static_check_pass_rate: 1
+    subskill_gate_pass_rate: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose:
+    - scenario
+    - defect
+  write:
+    - evidence
+  promote: []
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - bypassing sub-skill validation gates
+    - fabricated validation or review records
+dependencies:
+  skills: []
+  assets:
+    - evidence
+    - test_case
+    - scenario
+    - defect
+adapters:
+  - id: browser
+    kind: browser
+    description: Drives a real browser session with accessible locators and screenshot evidence.
+    entry: subskills/agentic-browser-testing/SKILL.md
+    metadata_only: true
+  - id: telemetry
+    kind: runtime
+    description: Reads traces, metrics and logs to corroborate observed behaviour.
+    entry: subskills/observability-driven-testing/SKILL.md
+    metadata_only: true
+traceability_policy:
+  asset_id_prefixes:
+    evidence: evd
+    scenario: scn
+    defect: def
+  require_provenance: true
+  required_relationships: []
+  evidence_required: true

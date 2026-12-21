@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-qa-skills.local/skills/qa-failure-intelligence/subskills/regression-analysis/input.schema.json",
+  "title": "Regression Analysis input",
+  "description": "Invocation envelope for qa-failure-intelligence/regression-analysis. The caller supplies the goal, the asset ids in scope, the context keys this sub-skill needs and the declared parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "goal",
+    "asset_refs",
+    "context",
+    "parameters"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "pattern": "^req-[a-z0-9][a-z0-9._-]*$"
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 500
+    },
+    "asset_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._-]*$"
+      },
+      "description": "Asset ids in scope; empty only when the sub-skill creates the first asset of a chain."
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "defect_with_root_cause_and_evidence",
+        "existing_cases_covering_the_component"
+      ],
+      "properties": {
+        "defect_with_root_cause_and_evidence": {
+          "type": "string",
+          "minLength": 1,
+          "description": "defect with root cause and evidence"
+        },
+        "existing_cases_covering_the_component": {
+          "type": "string",
+          "minLength": 1,
+          "description": "existing cases covering the component"
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "description": "Whether to add a new case or update an existing one.",
+          "enum": [
+            "new_case",
+            "update_existing",
+            "both"
+          ],
+          "default": "new_case"
+        }
+      }
+    }
+  },
+  "x-skill-id": "qa-failure-intelligence/regression-analysis",
+  "x-skill-version": "1.0.0",
+  "x-input-asset-types": [
+    "defect",
+    "test_case",
+    "scenario"
+  ]
+}

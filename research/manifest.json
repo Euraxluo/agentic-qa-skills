@@ -1,0 +1,385 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-21T03:20:26Z",
+  "scope": "Public GitHub repositories requested by the user for agentic QA skills reference analysis",
+  "workspace_root": "/Users/echo/Library/Application Support/alma/workspaces/default",
+  "research_root": "agentic-qa-skills/research",
+  "method": {
+    "snapshot": "GitHub codeload tar.gz of refs/heads/main extracted into research/sources; no .git directory retained",
+    "metadata": "GitHub REST API /repos/{owner}/{repo} and /repos/{owner}/{repo}/commits/main saved under research/raw",
+    "network_note": "All six repositories were accessible (HTTP 200). Initial git clone attempt hit 'fetch-pack: unexpected disconnect while reading sideband packet'; tarball downloads succeeded. No repository core files were modified.",
+    "retrieved_at": "2026-12-21T03:20:26Z"
+  },
+  "access_summary": {
+    "accessible_repositories": 6,
+    "inaccessible_repositories": 0,
+    "unresolved_target_skill_paths": "Exact target skill directories are checked per repository in target_terms and REFERENCE_ANALYSIS.md; absence is expected for most repositories and explicitly recorded."
+  },
+  "target_terms": [
+    "requirements-decomposer",
+    "scenarios-generator",
+    "automation-api",
+    "automation-ui",
+    "automation-compare",
+    "test-debugger",
+    "qa-critic",
+    "ai-test-generation",
+    "ai-qa-review",
+    "test-reliability",
+    "bug-reproduction",
+    "agentic-browser-testing",
+    "test-suite-curation",
+    "observability-driven-testing"
+  ],
+  "target_terms_matrix": {
+    "requirements-decomposer": { "YevheniiaQA/qa-agent-toolkit": "exact_skill_dir", "others": "absent" },
+    "scenarios-generator": { "YevheniiaQA/qa-agent-toolkit": "exact_skill_dir", "others": "absent" },
+    "automation-api": { "YevheniiaQA/qa-agent-toolkit": "exact_skill_dir", "others": "absent" },
+    "automation-ui": { "YevheniiaQA/qa-agent-toolkit": "exact_skill_dir", "others": "absent" },
+    "automation-compare": { "YevheniiaQA/qa-agent-toolkit": "exact_skill_dir", "others": "absent" },
+    "test-debugger": { "YevheniiaQA/qa-agent-toolkit": "exact_skill_dir", "others": "absent" },
+    "qa-critic": { "YevheniiaQA/qa-agent-toolkit": "named_agent_and_tool_not_skill_dir", "others": "absent" },
+    "ai-test-generation": { "petrkindlmann/qa-skills": "exact_skill_dir", "naodeng/awesome-qa-skills": "related_only_ai-test-generation-strategy/benchmarking", "others": "absent" },
+    "ai-qa-review": { "petrkindlmann/qa-skills": "exact_skill_dir", "others": "absent" },
+    "test-reliability": { "petrkindlmann/qa-skills": "exact_skill_dir", "others": "absent" },
+    "bug-reproduction": { "petrkindlmann/qa-skills": "exact_skill_dir", "joaogdfaero/ai-tester-explorer": "content_phrase_only_not_skill", "others": "absent" },
+    "agentic-browser-testing": { "petrkindlmann/qa-skills": "exact_skill_dir", "others": "absent" },
+    "test-suite-curation": { "petrkindlmann/qa-skills": "exact_skill_dir", "others": "absent" },
+    "observability-driven-testing": { "petrkindlmann/qa-skills": "exact_skill_dir", "others": "absent" }
+  },
+  "repositories": [
+    {
+      "id": "naodeng-awesome-qa-skills",
+      "full_name": "naodeng/awesome-qa-skills",
+      "url": "https://github.com/naodeng/awesome-qa-skills",
+      "local_path": "agentic-qa-skills/research/sources/naodeng__awesome-qa-skills",
+      "report": "agentic-qa-skills/research/reports/awesome-qa-skills.md",
+      "snapshot": {
+        "ref": "main",
+        "method": "codeload_tar_gz",
+        "commit_sha": "3a724fbf8cfc1bbc64049e960f7d4817fbd8bdbc",
+        "commit_date": "2026-12-19T12:42:17Z",
+        "pushed_at": "2026-12-19T12:47:15Z"
+      },
+      "license": {
+        "declared_local": "PolyForm Noncommercial 1.0.0",
+        "api_spdx": "NOASSERTION",
+        "local_file": "agentic-qa-skills/research/sources/naodeng__awesome-qa-skills/LICENSE",
+        "commercial_reuse": "not_permitted_without_separate_license"
+      },
+      "stats": {
+        "active_skill_dirs": 614,
+        "skills_per_language": 307,
+        "testing_workflows_per_language": 15,
+        "testing_types_per_language": 286,
+        "skill_engineering_per_language": 6,
+        "skills_with_eval_yaml": 614,
+        "skills_with_prompts": 614,
+        "skills_with_agents_openai_yaml": 614
+      },
+      "target_terms": {
+        "present_exact_skill_dirs": [],
+        "related_only": [
+          "ai-test-generation-strategy",
+          "ai-test-generation-benchmarking",
+          "ai-test-scenario-generation",
+          "requirement-to-test (workflow)"
+        ],
+        "absent_exact": [
+          "requirements-decomposer",
+          "scenarios-generator",
+          "automation-api",
+          "automation-ui",
+          "automation-compare",
+          "test-debugger",
+          "qa-critic",
+          "ai-test-generation",
+          "ai-qa-review",
+          "test-reliability",
+          "bug-reproduction",
+          "agentic-browser-testing",
+          "test-suite-curation",
+          "observability-driven-testing"
+        ]
+      },
+      "metadata_file": "agentic-qa-skills/research/raw/github-api/naodeng__awesome-qa-skills.json",
+      "commit_metadata_file": "agentic-qa-skills/research/raw/commits/naodeng__awesome-qa-skills.json"
+    },
+    {
+      "id": "YevheniiaQA-qa-agent-toolkit",
+      "full_name": "YevheniiaQA/qa-agent-toolkit",
+      "url": "https://github.com/YevheniiaQA/qa-agent-toolkit",
+      "local_path": "agentic-qa-skills/research/sources/YevheniiaQA__qa-agent-toolkit",
+      "report": "agentic-qa-skills/research/reports/qa-agent-toolkit.md",
+      "snapshot": {
+        "ref": "main",
+        "method": "codeload_tar_gz",
+        "commit_sha": "929e79fb64e4ae6ede51f8f533f1ecdfe61a991f",
+        "commit_date": "2026-11-13T16:31:10Z",
+        "pushed_at": "2026-11-13T16:31:12Z"
+      },
+      "license": {
+        "declared_local": "MIT",
+        "api_spdx": "MIT",
+        "local_file": "agentic-qa-skills/research/sources/YevheniiaQA__qa-agent-toolkit/LICENSE",
+        "commercial_reuse": "permitted_with_copyright_and_license_notice"
+      },
+      "stats": {
+        "skill_dirs": 35,
+        "stage_agents": 14,
+        "json_schemas": 6,
+        "hook_scripts": 4,
+        "rubrics": 2
+      },
+      "target_terms": {
+        "present_exact_skill_dirs": [
+          "requirements-decomposer",
+          "scenarios-generator",
+          "automation-api",
+          "automation-ui",
+          "automation-compare",
+          "test-debugger"
+        ],
+        "named_but_not_skill_dir": [
+          "qa-critic (agents/qa-critic.md + skills/critic-review + bin/qa-critic)"
+        ],
+        "absent_exact": [
+          "ai-test-generation",
+          "ai-qa-review",
+          "test-reliability",
+          "bug-reproduction",
+          "agentic-browser-testing",
+          "test-suite-curation",
+          "observability-driven-testing"
+        ]
+      },
+      "metadata_file": "agentic-qa-skills/research/raw/github-api/YevheniiaQA__qa-agent-toolkit.json",
+      "commit_metadata_file": "agentic-qa-skills/research/raw/commits/YevheniiaQA__qa-agent-toolkit.json"
+    },
+    {
+      "id": "petrkindlmann-qa-skills",
+      "full_name": "petrkindlmann/qa-skills",
+      "url": "https://github.com/petrkindlmann/qa-skills",
+      "local_path": "agentic-qa-skills/research/sources/petrkindlmann__qa-skills",
+      "report": "agentic-qa-skills/research/reports/petrkindlmann-qa-skills.md",
+      "snapshot": {
+        "ref": "main",
+        "method": "codeload_tar_gz",
+        "commit_sha": "5087a3461d49da76b1e794d9b0bfbd23f38dc75b",
+        "commit_date": "2026-11-16T14:53:15Z",
+        "pushed_at": "2026-11-16T14:53:19Z"
+      },
+      "license": {
+        "declared_local": "MIT",
+        "api_spdx": "MIT",
+        "local_file": "agentic-qa-skills/research/sources/petrkindlmann__qa-skills/LICENSE",
+        "commercial_reuse": "permitted_with_copyright_and_license_notice"
+      },
+      "stats": {
+        "skill_dirs": 50,
+        "skill_categories": 10,
+        "eval_specs": 50,
+        "eval_cases": 526,
+        "qa_runner_modules": 8
+      },
+      "target_terms": {
+        "present_exact_skill_dirs": [
+          "ai-test-generation",
+          "ai-qa-review",
+          "test-reliability",
+          "bug-reproduction",
+          "agentic-browser-testing",
+          "test-suite-curation",
+          "observability-driven-testing"
+        ],
+        "absent_exact": [
+          "requirements-decomposer",
+          "scenarios-generator",
+          "automation-api",
+          "automation-ui",
+          "automation-compare",
+          "test-debugger",
+          "qa-critic"
+        ]
+      },
+      "metadata_file": "agentic-qa-skills/research/raw/github-api/petrkindlmann__qa-skills.json",
+      "commit_metadata_file": "agentic-qa-skills/research/raw/commits/petrkindlmann__qa-skills.json"
+    },
+    {
+      "id": "ramiro-sian-qa-agent-skills",
+      "full_name": "ramiro-sian/qa-agent-skills",
+      "url": "https://github.com/ramiro-sian/qa-agent-skills",
+      "local_path": "agentic-qa-skills/research/sources/ramiro-sian__qa-agent-skills",
+      "report": "agentic-qa-skills/research/reports/ramiro-qa-agent-skills.md",
+      "snapshot": {
+        "ref": "main",
+        "method": "codeload_tar_gz",
+        "commit_sha": "d1231a1019bda060f8c4fd0f4143979654156593",
+        "commit_date": "2026-10-28T01:10:25Z",
+        "pushed_at": "2026-10-28T03:42:09Z"
+      },
+      "license": {
+        "declared_local": "MIT",
+        "api_spdx": "MIT",
+        "local_file": "agentic-qa-skills/research/sources/ramiro-sian__qa-agent-skills/LICENSE",
+        "commercial_reuse": "permitted_with_copyright_and_license_notice"
+      },
+      "stats": {
+        "skill_dirs": 3,
+        "requirements_files": 2,
+        "feature_files": 2
+      },
+      "target_terms": {
+        "present_exact_skill_dirs": [],
+        "absent_exact": [
+          "requirements-decomposer",
+          "scenarios-generator",
+          "automation-api",
+          "automation-ui",
+          "automation-compare",
+          "test-debugger",
+          "qa-critic",
+          "ai-test-generation",
+          "ai-qa-review",
+          "test-reliability",
+          "bug-reproduction",
+          "agentic-browser-testing",
+          "test-suite-curation",
+          "observability-driven-testing"
+        ]
+      },
+      "metadata_file": "agentic-qa-skills/research/raw/github-api/ramiro-sian__qa-agent-skills.json",
+      "commit_metadata_file": "agentic-qa-skills/research/raw/commits/ramiro-sian__qa-agent-skills.json"
+    },
+    {
+      "id": "joaogdfaero-ai-tester-explorer",
+      "full_name": "joaogdfaero/ai-tester-explorer",
+      "url": "https://github.com/joaogdfaero/ai-tester-explorer",
+      "local_path": "agentic-qa-skills/research/sources/joaogdfaero__ai-tester-explorer",
+      "report": "agentic-qa-skills/research/reports/ai-tester-explorer.md",
+      "snapshot": {
+        "ref": "main",
+        "method": "codeload_tar_gz",
+        "commit_sha": "e75d1d67e89ff28a41e7697a9f74ebd298d205c9",
+        "commit_date": "2026-06-11T13:07:30Z",
+        "pushed_at": "2026-06-11T13:07:30Z"
+      },
+      "license": {
+        "declared_local": "MIT root LICENSE (with upstream MIT notice); package.json says ISC",
+        "api_spdx": "NOASSERTION",
+        "local_file": "agentic-qa-skills/research/sources/joaogdfaero__ai-tester-explorer/LICENSE",
+        "commercial_reuse": "clarify_conflicting_metadata_before_reuse; MIT notice required if root LICENSE governs"
+      },
+      "stats": {
+        "skill_dirs": 10,
+        "configured_targets": 9,
+        "deterministic_harness": false
+      },
+      "target_terms": {
+        "present_exact_skill_dirs": [],
+        "content_phrase_only": ["bug-reproduction"],
+        "absent_exact": [
+          "requirements-decomposer",
+          "scenarios-generator",
+          "automation-api",
+          "automation-ui",
+          "automation-compare",
+          "test-debugger",
+          "qa-critic",
+          "ai-test-generation",
+          "ai-qa-review",
+          "test-reliability",
+          "agentic-browser-testing",
+          "test-suite-curation",
+          "observability-driven-testing"
+        ]
+      },
+      "metadata_file": "agentic-qa-skills/research/raw/github-api/joaogdfaero__ai-tester-explorer.json",
+      "commit_metadata_file": "agentic-qa-skills/research/raw/commits/joaogdfaero__ai-tester-explorer.json"
+    },
+    {
+      "id": "anthropics-skills",
+      "full_name": "anthropics/skills",
+      "url": "https://github.com/anthropics/skills",
+      "local_path": "agentic-qa-skills/research/sources/anthropics__skills",
+      "report": "agentic-qa-skills/research/reports/anthropics-skills.md",
+      "snapshot": {
+        "ref": "main",
+        "method": "codeload_tar_gz",
+        "commit_sha": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+        "commit_date": "2026-12-04T17:28:56Z",
+        "pushed_at": "2026-12-17T21:38:31Z"
+      },
+      "license": {
+        "declared_local": "No root LICENSE; 18 of 19 skill dirs have LICENSE.txt (Apache-2.0); doc-coauthoring has no license file; third-party notices include BSD-2-Clause, GPL-3.0, MIT-CMU/HPND, SIL OFL 1.1",
+        "api_spdx": null,
+        "local_file": "agentic-qa-skills/research/sources/anthropics__skills/skills/webapp-testing/LICENSE.txt",
+        "third_party_file": "agentic-qa-skills/research/sources/anthropics__skills/THIRD_PARTY_NOTICES.md",
+        "commercial_reuse": "per-skill Apache-2.0 subject to notice; doc-coauthoring not licensed in snapshot; third-party components separate"
+      },
+      "stats": {
+        "skill_dirs": 19,
+        "skills_without_license_file": ["doc-coauthoring"],
+        "marketplace_plugins": 5
+      },
+      "target_terms": {
+        "present_exact_skill_dirs": [],
+        "closest_related": ["skills/webapp-testing (scripted Python Playwright helper)", "skills/skill-creator (skill authoring eval tooling)"],
+        "absent_exact": [
+          "requirements-decomposer",
+          "scenarios-generator",
+          "automation-api",
+          "automation-ui",
+          "automation-compare",
+          "test-debugger",
+          "qa-critic",
+          "ai-test-generation",
+          "ai-qa-review",
+          "test-reliability",
+          "bug-reproduction",
+          "agentic-browser-testing",
+          "test-suite-curation",
+          "observability-driven-testing"
+        ]
+      },
+      "metadata_file": "agentic-qa-skills/research/raw/github-api/anthropics__skills.json",
+      "commit_metadata_file": "agentic-qa-skills/research/raw/commits/anthropics__skills.json"
+    }
+  ],
+  "missing_paths_findings": [
+    {
+      "repo": "joaogdfaero/ai-tester-explorer",
+      "referenced_but_missing": [
+        "data/knowledge/manifest.yml",
+        "data/knowledge/changelog.yml",
+        "data/scope/"
+      ],
+      "evidence": [
+        "agentic-qa-skills/research/sources/joaogdfaero__ai-tester-explorer/.claude/skills/qa-explore/phases/00-setup.md",
+        "agentic-qa-skills/research/sources/joaogdfaero__ai-tester-explorer/.claude/skills/qa-knowledge-list/SKILL.md"
+      ]
+    },
+    {
+      "repo": "anthropics/skills",
+      "missing_or_absent": [
+        "root LICENSE",
+        "skills/doc-coauthoring/LICENSE.txt"
+      ]
+    },
+    {
+      "repo": "YevheniiaQA/qa-agent-toolkit",
+      "path_clarification": "skills/qa-critic/ does not exist; qa-critic is agents/qa-critic.md plus skills/critic-review/SKILL.md and bin/qa-critic."
+    }
+  ],
+  "files": {
+    "analysis": "agentic-qa-skills/research/REFERENCE_ANALYSIS.md",
+    "reports": [
+      "agentic-qa-skills/research/reports/awesome-qa-skills.md",
+      "agentic-qa-skills/research/reports/qa-agent-toolkit.md",
+      "agentic-qa-skills/research/reports/petrkindlmann-qa-skills.md",
+      "agentic-qa-skills/research/reports/ramiro-qa-agent-skills.md",
+      "agentic-qa-skills/research/reports/ai-tester-explorer.md",
+      "agentic-qa-skills/research/reports/anthropics-skills.md"
+    ]
+  }
+}

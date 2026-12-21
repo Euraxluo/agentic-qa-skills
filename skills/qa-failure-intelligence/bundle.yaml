@@ -1,0 +1,134 @@
+identity:
+  skill_id: qa-failure-intelligence
+  name: Failure Intelligence
+  version: 1.0.0
+  kind: bundle
+  category: failure
+  description: "Explains failures: triage, reproduction, root cause, flakiness and regression analysis, each grounded in bound evidence."
+  status: active
+  license: MIT
+  source: original
+  owner: failure-squad
+objective: "Turn an unlabelled red run into a decision: reproduce, fix, rerun, quarantine or accept, with evidence bound to the run."
+non_goals:
+  - Do not declare a fix without a red-to-green reproduction trail.
+  - Do not classify a failure as flaky without evidence of differing outcomes for the same build and commit.
+triggers:
+  - A run reports failed, flaky or blocked results
+  - A production incident needs a regression case and a root cause
+inputs:
+  asset_types:
+    - evidence
+    - test_case
+    - defect
+    - test_script
+    - scenario
+  context:
+    - the request that triggered the bundle with its source reference
+    - the asset store slice relevant to that request
+  parameters:
+    - name: emit_artifacts
+      description: Emit the bundle level markdown artifacts alongside the assets.
+      default: "true"
+      enum:
+        - "true"
+        - "false"
+outputs:
+  asset_types:
+    - defect
+    - evidence
+    - test_case
+  artifacts:
+    - qa-failure-intelligence-bundle-report.md
+procedure:
+  steps:
+    - id: triage
+      description: Classify each non-passing result as product, test, environment or flaky.
+    - id: reproduce
+      description: Reproduce the defect deterministically and capture evidence.
+    - id: analyse-cause
+      description: Locate the root cause from evidence, not from guesses.
+    - id: check-regression
+      description: Decide which cases must be added or updated to prevent recurrence.
+    - id: gate-evidence
+      description: Block any conclusion that cites evidence without a run/build/commit/target binding.
+      gate: every cited evidence asset carries a complete runtime binding
+  decision_points:
+    - id: product-or-test
+      question: Is this failure a product defect or a test defect?
+      rule: If the expected result is still correct per the requirement, it is a test defect; otherwise it is a product defect.
+    - id: flaky-or-broken
+      question: Is this flaky or consistently broken?
+      rule: Same build and commit with differing outcomes means flaky; consistent failure means broken and must not be quarantined.
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - skipping a sub-skill gate
+constraints:
+  - A bundle orchestrates its sub-skills; it never reimplements their logic inline.
+  - A bundle hands off only when the sub-skill invoked last passed its static gate.
+validation:
+  static_rules:
+    - every sub-skill directory resolves and is registered in registry/skills.json
+    - every sub-skill contract validates against contracts/skill-contract.schema.json
+    - the bundle declares at least one deterministic gate on the handoff path
+  runtime_requirements:
+    - Runtime behaviour is out of scope for the bundle gate; runtime claims require bound evidence assets.
+  evidence_requirements:
+    - Hand off evidence ids, never free-form claims, so the next bundle can resolve them.
+evaluation:
+  datasets:
+    - evals/qa-failure-intelligence-bundle.yaml
+  metrics:
+    - static_check_pass_rate
+    - subskill_gate_pass_rate
+  minimums:
+    static_check_pass_rate: 1
+    subskill_gate_pass_rate: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose:
+    - defect
+    - test_case
+  write:
+    - evidence
+  promote: []
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - bypassing sub-skill validation gates
+    - fabricated validation or review records
+dependencies:
+  skills:
+    - qa-test-intelligence/test-execution-planning
+    - qa-test-design/test-case-generation
+  assets:
+    - evidence
+    - test_case
+    - defect
+    - test_script
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    defect: def
+    evidence: evd
+    test_case: tc
+  require_provenance: true
+  required_relationships: []
+  evidence_required: true

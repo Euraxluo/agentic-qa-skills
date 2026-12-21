@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-qa-skills.local/skills/qa-asset-governance/subskills/asset-versioning/input.schema.json",
+  "title": "Asset Versioning input",
+  "description": "Invocation envelope for qa-asset-governance/asset-versioning. The caller supplies the goal, the asset ids in scope, the context keys this sub-skill needs and the declared parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "goal",
+    "asset_refs",
+    "context",
+    "parameters"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "pattern": "^req-[a-z0-9][a-z0-9._-]*$"
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 500
+    },
+    "asset_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._-]*$"
+      },
+      "description": "Asset ids in scope; empty only when the sub-skill creates the first asset of a chain."
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "current_asset_with_its_version_history",
+        "the_change_being_applied"
+      ],
+      "properties": {
+        "current_asset_with_its_version_history": {
+          "type": "string",
+          "minLength": 1,
+          "description": "current asset with its version history"
+        },
+        "the_change_being_applied": {
+          "type": "string",
+          "minLength": 1,
+          "description": "the change being applied"
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bump": {
+          "description": "Whether this change bumps the asset version.",
+          "enum": [
+            "true",
+            "false"
+          ],
+          "default": "true"
+        }
+      }
+    }
+  },
+  "x-skill-id": "qa-asset-governance/asset-versioning",
+  "x-skill-version": "1.0.0",
+  "x-input-asset-types": [
+    "requirement",
+    "business_rule",
+    "scenario",
+    "test_case",
+    "test_script",
+    "defect",
+    "evidence",
+    "test_data"
+  ]
+}

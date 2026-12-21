@@ -1,0 +1,104 @@
+{
+  "skill_id": "qa-exploratory-testing/exploratory-session",
+  "skill_version": "1.0.0",
+  "generated_at": "2026-12-20T08:00:00.000Z",
+  "assets": [
+    {
+      "asset_id": "scn-mfa-reissue-creates-single-challenge",
+      "asset_type": "scenario",
+      "schema_version": "1.0.0",
+      "version": 1,
+      "lifecycle": "draft",
+      "maturity": "developing",
+      "title": "Re-issuing an expired challenge creates exactly one active challenge",
+      "summary": "Draft scenario produced by qa-exploratory-testing/exploratory-session.",
+      "scope": {
+        "components": [
+          "auth-service"
+        ],
+        "environment": "staging"
+      },
+      "tags": [
+        "auth",
+        "mfa",
+        "exploration"
+      ],
+      "provenance": [
+        {
+          "source": "skill",
+          "reference": "skills/qa-exploratory-testing/subskills/exploratory-session/SKILL.md",
+          "captured_at": "2026-12-20T08:00:00.000Z",
+          "captured_by": "qa-exploratory-testing:exploratory-session",
+          "skill_id": "qa-exploratory-testing/exploratory-session",
+          "skill_version": "1.0.0"
+        }
+      ],
+      "generation": {
+        "origin": "skill",
+        "skill_id": "qa-exploratory-testing/exploratory-session",
+        "skill_version": "1.0.0",
+        "generated_at": "2026-12-20T08:00:00.000Z"
+      },
+      "relationships": [
+        {
+          "relationship_id": "rel-scn-reissue-derived",
+          "type": "derived_from",
+          "from": "scn-mfa-reissue-creates-single-challenge",
+          "to": "req-mfa-challenge-timeout",
+          "target_type": "requirement",
+          "schema_version": "1.0.0",
+          "created_at": "2026-12-20T08:00:00.000Z",
+          "confidence": "high",
+          "rationale": "Discovered during exploration of the re-issue path of the timeout requirement.",
+          "provenance": {
+            "source": "skill",
+            "reference": "qa-exploratory-testing/exploratory-session",
+            "skill_id": "qa-exploratory-testing/exploratory-session",
+            "skill_version": "1.0.0",
+            "captured_at": "2026-12-20T08:00:00.000Z"
+          }
+        }
+      ],
+      "relationship_refs": [],
+      "validation_records": [],
+      "evidence_refs": [],
+      "version_history": [
+        {
+          "version": 1,
+          "changed_at": "2026-12-20T08:00:00.000Z",
+          "changed_by": "qa-exploratory-testing:exploratory-session",
+          "skill_id": "qa-exploratory-testing/exploratory-session",
+          "skill_version": "1.0.0",
+          "schema_version": "1.0.0",
+          "summary": "Initial draft produced by exploratory-session."
+        }
+      ],
+      "revalidation_required": false,
+      "revalidation_reasons": [],
+      "payload": {
+        "actor": "registered user completing a second factor",
+        "given": [
+          "an expired MFA challenge and the re-issue action available"
+        ],
+        "when": [
+          "the user requests a new challenge"
+        ],
+        "then": [
+          "exactly one active challenge exists and the previous one is superseded"
+        ],
+        "type": "negative",
+        "risk_level": "high",
+        "data_needs": [
+          "an expired challenge seed"
+        ]
+      }
+    }
+  ],
+  "artifacts": [
+    "session-notes.md"
+  ],
+  "notes": [
+    "Static example: the asset is emitted as a draft for governance to validate and promote.",
+    "No runtime evidence is claimed here; runtime evidence stays NOT_RUN until a real run binds it."
+  ]
+}

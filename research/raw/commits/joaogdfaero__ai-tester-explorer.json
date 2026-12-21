@@ -1,0 +1,101 @@
+{
+  "sha": "e75d1d67e89ff28a41e7697a9f74ebd298d205c9",
+  "node_id": "C_kwDOS2zuPdoAKGU3NWQxZDY3ZTg5ZmYyOGE0MWU3Njk3YTlmNzRlYmQyOThkMjA1Yzk",
+  "commit": {
+    "author": {
+      "name": "João Gabriel Dal Forno",
+      "email": "103076610+joaogdfaero@users.noreply.github.com",
+      "date": "2026-06-11T13:07:30Z"
+    },
+    "committer": {
+      "name": "GitHub",
+      "email": "noreply@github.com",
+      "date": "2026-06-11T13:07:30Z"
+    },
+    "message": "Update README.md",
+    "tree": {
+      "sha": "670f920a0c267f95fc7a8ea8811c9f525e588b00",
+      "url": "https://api.github.com/repos/joaogdfaero/ai-tester-explorer/git/trees/670f920a0c267f95fc7a8ea8811c9f525e588b00"
+    },
+    "url": "https://api.github.com/repos/joaogdfaero/ai-tester-explorer/git/commits/e75d1d67e89ff28a41e7697a9f74ebd298d205c9",
+    "comment_count": 0,
+    "verification": {
+      "verified": true,
+      "reason": "valid",
+      "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJqKrMSCRC1aQ7uu5UhlAAAtyEQAGA5RwABtCAFyaUn5/I5VqWh\nB1A4M5mtvB1UtjTPUlZp0FPJea/rhWNhCbJohwMhK7oNud8jY+phHGSmDHGftdd7\ndDFenzVohd/R8pmUPI1f4yldYXpVUyKEL0FAN8S3whzKHea4MUho82aW0lF5psmO\nRNabh53VfA5Ulo1TFfv6cHkBQ8yOwBHys9Qy7l3s1BJRi+yIBXI9K5YAbxjeQPLd\nOSge+04TLCZRJ+Vt17OhhMwVhTV0eN0+IcKyR0hwsTMSEOxGRPoZ0AqfKiLBjGvE\n0YDYWrih70KoNU2rxv+lHKcnXnOVqikCFOa1+OuqgGb3GzO/jyPPMgqtBHZdN0C9\nbzRoalHeEm1vevoTMxQG22rxCFpYucZIfcFXOeePJp4kvNbZyuBLWDH2kfe4HUTC\ntcratY5aFpKU0U9VEbbWaftRcgAjcXNJJbnaxeL5yrJ0ngmSz4+aCYo689PpTZLr\n7qCnB/+2kBGI5yC/+YeIXlV7CZFseTjYVILNeoJIJv3M6JCdBGhdK0bpzOgISgCU\nQ0+lmzfofGfp7hWtvEsWaO3l3GT7IVIE/mMsVevh299hk3fE/525w1AwT/Zj+t5o\ndWf0LRFBFYrA0VmvOe222yupiKjhixJluEl3eEwbjc+KcpvdiMTI8DmxUNBAJMEY\nOFCvuv+BsHlukJ4xaD92\n=Zsw2\n-----END PGP SIGNATURE-----\n",
+      "payload": "tree 670f920a0c267f95fc7a8ea8811c9f525e588b00\nparent f9b7f60f78f62b741989da75f5b35357384a2fd1\nauthor João Gabriel Dal Forno <103076610+joaogdfaero@users.noreply.github.com> 1781183250 -0300\ncommitter GitHub <noreply@github.com> 1781183250 -0300\n\nUpdate README.md",
+      "verified_at": "2026-06-11T13:07:31Z"
+    }
+  },
+  "url": "https://api.github.com/repos/joaogdfaero/ai-tester-explorer/commits/e75d1d67e89ff28a41e7697a9f74ebd298d205c9",
+  "html_url": "https://github.com/joaogdfaero/ai-tester-explorer/commit/e75d1d67e89ff28a41e7697a9f74ebd298d205c9",
+  "comments_url": "https://api.github.com/repos/joaogdfaero/ai-tester-explorer/commits/e75d1d67e89ff28a41e7697a9f74ebd298d205c9/comments",
+  "author": {
+    "login": "joaogdfaero",
+    "id": 103076610,
+    "node_id": "U_kgDOBiTTAg",
+    "avatar_url": "https://avatars.githubusercontent.com/u/103076610?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/joaogdfaero",
+    "html_url": "https://github.com/joaogdfaero",
+    "followers_url": "https://api.github.com/users/joaogdfaero/followers",
+    "following_url": "https://api.github.com/users/joaogdfaero/following{/other_user}",
+    "gists_url": "https://api.github.com/users/joaogdfaero/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/joaogdfaero/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/joaogdfaero/subscriptions",
+    "organizations_url": "https://api.github.com/users/joaogdfaero/orgs",
+    "repos_url": "https://api.github.com/users/joaogdfaero/repos",
+    "events_url": "https://api.github.com/users/joaogdfaero/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/joaogdfaero/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "committer": {
+    "login": "web-flow",
+    "id": 19864447,
+    "node_id": "MDQ6VXNlcjE5ODY0NDQ3",
+    "avatar_url": "https://avatars.githubusercontent.com/u/19864447?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/web-flow",
+    "html_url": "https://github.com/web-flow",
+    "followers_url": "https://api.github.com/users/web-flow/followers",
+    "following_url": "https://api.github.com/users/web-flow/following{/other_user}",
+    "gists_url": "https://api.github.com/users/web-flow/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/web-flow/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/web-flow/subscriptions",
+    "organizations_url": "https://api.github.com/users/web-flow/orgs",
+    "repos_url": "https://api.github.com/users/web-flow/repos",
+    "events_url": "https://api.github.com/users/web-flow/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/web-flow/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "parents": [
+    {
+      "sha": "f9b7f60f78f62b741989da75f5b35357384a2fd1",
+      "url": "https://api.github.com/repos/joaogdfaero/ai-tester-explorer/commits/f9b7f60f78f62b741989da75f5b35357384a2fd1",
+      "html_url": "https://github.com/joaogdfaero/ai-tester-explorer/commit/f9b7f60f78f62b741989da75f5b35357384a2fd1"
+    }
+  ],
+  "stats": {
+    "total": 18,
+    "additions": 5,
+    "deletions": 13
+  },
+  "files": [
+    {
+      "sha": "57007550ca7825a1ba7f61dd2faf8ab0ddb4f207",
+      "filename": "README.md",
+      "status": "modified",
+      "additions": 5,
+      "deletions": 13,
+      "changes": 18,
+      "blob_url": "https://github.com/joaogdfaero/ai-tester-explorer/blob/e75d1d67e89ff28a41e7697a9f74ebd298d205c9/README.md",
+      "raw_url": "https://github.com/joaogdfaero/ai-tester-explorer/raw/e75d1d67e89ff28a41e7697a9f74ebd298d205c9/README.md",
+      "contents_url": "https://api.github.com/repos/joaogdfaero/ai-tester-explorer/contents/README.md?ref=e75d1d67e89ff28a41e7697a9f74ebd298d205c9",
+      "patch": "@@ -30,17 +30,9 @@ npx playwright install chromium\n \n ### Typical workflow\n \n-**1. Configure a target** (one-time setup per application)\n-\n-```\n-/qa-target-setup\n-```\n-\n-This navigates to the app, detects authentication, and saves a config to `data/targets/<name>.yml`.\n-\n ---\n \n-**2. Gather requirements** (optional but recommended)\n+**1. Gather requirements** (OPTIONAL)\n \n ```\n /qa-gather path/to/spec.md\n@@ -51,7 +43,7 @@ Produces a structured context file at `output/context/<feature>-context.md` with\n \n ---\n \n-**3. Run an exploratory session**\n+**2. Run an exploratory session**\n \n ```\n # Blind exploration — no prior context\n@@ -91,7 +83,7 @@ Work for 30 minutes on the exploratory session\n \n ---\n \n-**4. View the results**\n+**3. View the results**\n \n ```\n # Summary of the latest session\n@@ -111,7 +103,7 @@ Individual bug reports are at `output/sessions/<session>/bugs/BUG-NNN.md`. The s\n \n ---\n \n-**5. Quick check on a single page**\n+**4. Quick check on a single page**\n \n ```\n /qa-explore-quick https://example.com/checkout\n@@ -120,7 +112,7 @@ Individual bug reports are at `output/sessions/<session>/bugs/BUG-NNN.md`. The s\n \n ---\n \n-**6. Capture feedback to improve future sessions**\n+**5. Capture feedback to improve future sessions**\n \n ```\n /qa-explore-feedback"
+    }
+  ]
+}

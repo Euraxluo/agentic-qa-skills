@@ -1,0 +1,98 @@
+{
+  "skill_id": "qa-failure-intelligence/bug-reproduction",
+  "skill_version": "1.0.0",
+  "generated_at": "2026-12-20T08:00:00.000Z",
+  "assets": [
+    {
+      "asset_id": "evd-repro-mfa-300s-boundary",
+      "asset_type": "evidence",
+      "schema_version": "1.0.0",
+      "version": 1,
+      "lifecycle": "draft",
+      "maturity": "developing",
+      "title": "Reproduction evidence: 300 second boundary accepted",
+      "summary": "Draft evidence produced by qa-failure-intelligence/bug-reproduction.",
+      "scope": {
+        "components": [
+          "auth-service"
+        ],
+        "environment": "staging"
+      },
+      "tags": [
+        "auth",
+        "mfa",
+        "reproduction"
+      ],
+      "provenance": [
+        {
+          "source": "skill",
+          "reference": "skills/qa-failure-intelligence/subskills/bug-reproduction/SKILL.md",
+          "captured_at": "2026-12-20T08:00:00.000Z",
+          "captured_by": "qa-failure-intelligence:bug-reproduction",
+          "skill_id": "qa-failure-intelligence/bug-reproduction",
+          "skill_version": "1.0.0"
+        }
+      ],
+      "generation": {
+        "origin": "skill",
+        "skill_id": "qa-failure-intelligence/bug-reproduction",
+        "skill_version": "1.0.0",
+        "generated_at": "2026-12-20T08:00:00.000Z"
+      },
+      "relationships": [
+        {
+          "relationship_id": "rel-def-repro-evidence",
+          "type": "derived_from",
+          "from": "evd-repro-mfa-300s-boundary",
+          "to": "def-mfa-expired-boundary-off-by-one",
+          "target_type": "defect",
+          "schema_version": "1.0.0",
+          "created_at": "2026-12-20T08:00:00.000Z",
+          "confidence": "high",
+          "rationale": "Evidence captured while reproducing the defect.",
+          "provenance": {
+            "source": "skill",
+            "reference": "qa-failure-intelligence/bug-reproduction",
+            "skill_id": "qa-failure-intelligence/bug-reproduction",
+            "skill_version": "1.0.0",
+            "captured_at": "2026-12-20T08:00:00.000Z"
+          }
+        }
+      ],
+      "relationship_refs": [],
+      "validation_records": [],
+      "evidence_refs": [],
+      "version_history": [
+        {
+          "version": 1,
+          "changed_at": "2026-12-20T08:00:00.000Z",
+          "changed_by": "qa-failure-intelligence:bug-reproduction",
+          "skill_id": "qa-failure-intelligence/bug-reproduction",
+          "skill_version": "1.0.0",
+          "schema_version": "1.0.0",
+          "summary": "Initial draft produced by bug-reproduction."
+        }
+      ],
+      "revalidation_required": false,
+      "revalidation_reasons": [],
+      "payload": {
+        "kind": "trace",
+        "run_id": "run-2026-12-20-02",
+        "build_id": "build-20261220-2",
+        "commit": "8f3c2ad",
+        "target": "staging/auth-service",
+        "uri": "artifacts/run-2026-12-20-02/mfa-boundary-trace.json",
+        "captured_at": "2026-12-20T10:02:00.000Z",
+        "summary": "Two consecutive attempts failed identically at the 300 second boundary.",
+        "status": "fail"
+      }
+    }
+  ],
+  "artifacts": [
+    "reproduction-steps.md"
+  ],
+  "notes": [
+    "Static example: the asset is emitted as a draft for governance to validate and promote.",
+    "No runtime evidence is claimed here; runtime evidence stays NOT_RUN until a real run binds it."
+  ]
+}

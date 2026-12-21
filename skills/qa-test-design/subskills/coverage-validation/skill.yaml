@@ -1,0 +1,131 @@
+identity:
+  skill_id: qa-test-design/coverage-validation
+  name: Coverage Validation
+  version: 1.0.0
+  kind: subskill
+  category: design
+  description: Computes requirement to scenario to test case coverage from relationships and reports the uncovered obligations with reasons.
+  bundle: qa-test-design
+  status: active
+  license: MIT
+  source: original
+  owner: design-squad
+objective: Give a deterministic coverage verdict per requirement obligation so a release gate can block on facts, not impressions.
+non_goals:
+  - Do not estimate coverage from line or code coverage percentages; only relationship-derived QA coverage counts.
+  - Do not create missing scenarios or cases; report the gap instead.
+triggers:
+  - A test-design batch is ready for the release gate
+  - Someone asks which requirements have no executable test case
+inputs:
+  asset_types:
+    - requirement
+    - scenario
+    - test_case
+  context:
+    - the requirement scope under review
+    - accepted relationship graph
+  parameters:
+    - name: scope
+      description: Coverage scope to compute.
+      default: requirement
+      enum:
+        - requirement
+        - scenario
+        - component
+outputs:
+  asset_types:
+    - evidence
+  artifacts:
+    - coverage-report.json
+procedure:
+  steps:
+    - id: collect-scope
+      description: Collect the requirement obligations in scope, including their acceptance criteria.
+    - id: walk-graph
+      description: Walk derived_from and covers relationships to find scenarios and cases per obligation.
+    - id: classify-gaps
+      description: Classify each gap as no-scenario, no-case or no-assertion.
+    - id: emit-verdict
+      description: Emit a coverage verdict with the exact asset ids behind each number.
+  decision_points:
+    - id: what-counts
+      question: When does a requirement count as covered?
+      rule: Only when at least one test case is reachable through covers/verifies and that case is not archived.
+    - id: blocking-gap
+      question: Which gaps block the gate?
+      rule: A gap on a requirement with priority critical or high blocks; lower priority gaps are warnings.
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - rewriting validation history
+constraints:
+  - Coverage numbers are derived from relationships only; never from manual claims.
+  - Every reported gap names the asset ids involved.
+validation:
+  static_rules:
+    - the report lists covered and uncovered requirement ids explicitly
+    - every uncovered entry names the gap class (no-scenario, no-case, no-assertion)
+    - coverage percentage equals covered divided by in-scope requirements
+    - the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+  runtime_requirements:
+    - Static checks only; any runtime claim must come from an evidence asset bound to run_id, build_id, commit and target.
+  evidence_requirements:
+    - Cite evidence assets by id; never cite external reports as if they were produced here.
+evaluation:
+  datasets:
+    - evals/coverage-validation-001-contract.yaml
+    - evals/coverage-validation-002-output.yaml
+  metrics:
+    - static_check_pass_rate
+    - schema_conformance
+    - resource_link_coverage
+  minimums:
+    static_check_pass_rate: 1
+    schema_conformance: 1
+    resource_link_coverage: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose:
+    - evidence
+  write: []
+  promote: []
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - fabricated evidence or validation records
+    - silent promotion of assets
+dependencies:
+  skills:
+    - qa-test-design/test-case-generation
+    - qa-asset-governance/relationship-discovery
+  assets:
+    - requirement
+    - scenario
+    - test_case
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    evidence: evd
+  require_provenance: true
+  required_relationships:
+    - asset_type: test_case
+      type: covers
+      target_type: scenario
+  evidence_required: true

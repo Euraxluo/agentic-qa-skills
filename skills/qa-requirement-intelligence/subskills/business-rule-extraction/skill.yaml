@@ -1,0 +1,125 @@
+identity:
+  skill_id: qa-requirement-intelligence/business-rule-extraction
+  name: Business Rule Extraction
+  version: 1.0.0
+  kind: subskill
+  category: requirement
+  description: Extracts conditions, outcomes and exceptions from prose, policies and code into explicit business_rule assets with worked examples.
+  bundle: qa-requirement-intelligence
+  status: active
+  license: MIT
+  source: original
+  owner: requirement-squad
+objective: "Make every implicit rule explicit: conditions, expected outcome and exceptions, each as a business_rule asset linked to the requirement it constrains."
+non_goals:
+  - Do not implement or fix the rule; extracting the rule never edits product code.
+  - Do not collapse distinct exception paths into one rule statement.
+triggers:
+  - A requirement references rules such as eligibility, pricing, limits or permissions
+  - Two stakeholders describe the same rule differently
+inputs:
+  asset_types:
+    - requirement
+  context:
+    - rule text or code reference
+    - known exception list from support or policy
+  parameters:
+    - name: include_examples
+      description: Attach worked given/when/then examples to each rule.
+      default: "true"
+outputs:
+  asset_types:
+    - business_rule
+  artifacts:
+    - rule-matrix.md
+procedure:
+  steps:
+    - id: collect
+      description: Collect every statement that constrains a value, transition or permission.
+    - id: classify
+      description: Classify each rule as validation, calculation, state, access or policy.
+    - id: formalise
+      description: Write conditions and outcome as explicit expressions instead of narrative.
+    - id: capture-exceptions
+      description: Record exception paths separately and note who can trigger them.
+    - id: link-requirement
+      description: Link each rule to the requirement it constrains with derived_from.
+      gate: every business_rule has a derived_from relationship to a requirement
+  decision_points:
+    - id: exception-or-rule
+      question: Is this a separate rule or an exception to an existing one?
+      rule: If it changes the outcome only under an enumerated condition, model it as an exception on that rule; otherwise create a new rule.
+    - id: rule-type
+      question: Which rule_type applies?
+      rule: Pick validation for accepted input, calculation for derived numbers, state for allowed transitions, access for permissions, policy for org rules.
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - rewriting validation history
+constraints:
+  - Conditions must be written so a test can evaluate them without reading product code.
+  - Exceptions are never folded into the main outcome; keep them enumerable.
+validation:
+  static_rules:
+    - payload.rule_type is one of validation, calculation, state, access, policy
+    - payload.conditions is non-empty and each condition has an expression and an expected value
+    - each business_rule asset declares a derived_from relationship to a requirement asset
+    - the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+  runtime_requirements:
+    - Static checks only; any runtime claim must come from an evidence asset bound to run_id, build_id, commit and target.
+  evidence_requirements:
+    - Cite evidence assets by id; never cite external reports as if they were produced here.
+evaluation:
+  datasets:
+    - evals/business-rule-extraction-001-contract.yaml
+    - evals/business-rule-extraction-002-output.yaml
+  metrics:
+    - static_check_pass_rate
+    - schema_conformance
+    - resource_link_coverage
+  minimums:
+    static_check_pass_rate: 1
+    schema_conformance: 1
+    resource_link_coverage: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose:
+    - business_rule
+  write: []
+  promote: []
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - fabricated evidence or validation records
+    - silent promotion of assets
+dependencies:
+  skills:
+    - qa-requirement-intelligence/requirement-decomposition
+  assets:
+    - requirement
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    business_rule: rule
+  require_provenance: true
+  required_relationships:
+    - asset_type: business_rule
+      type: derived_from
+      target_type: requirement
+  evidence_required: false

@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-qa-skills.local/skills/qa-asset-governance/subskills/asset-promotion/output.schema.json",
+  "title": "Asset Promotion output",
+  "description": "Output envelope for qa-asset-governance/asset-promotion: the produced asset envelopes, the artifacts and the notes a reviewer needs. Assets must also satisfy contracts/asset-envelope.schema.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "skill_id",
+    "skill_version",
+    "generated_at",
+    "assets",
+    "artifacts",
+    "notes"
+  ],
+  "properties": {
+    "skill_id": {
+      "const": "qa-asset-governance/asset-promotion"
+    },
+    "skill_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "asset_id",
+          "asset_type",
+          "schema_version",
+          "version",
+          "lifecycle",
+          "provenance",
+          "generation",
+          "version_history"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "pattern": "^(req|rule|scn|tc|script|def|evd|data)-[a-z0-9][a-z0-9._-]*$"
+          },
+          "asset_type": {
+            "enum": [
+              "requirement",
+              "business_rule",
+              "scenario",
+              "test_case",
+              "test_script",
+              "defect",
+              "evidence",
+              "test_data"
+            ]
+          },
+          "schema_version": {
+            "type": "string",
+            "pattern": "^\\d+\\.\\d+\\.\\d+$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "lifecycle": {
+            "enum": [
+              "draft",
+              "validated",
+              "reviewed",
+              "proven",
+              "trusted"
+            ]
+          },
+          "provenance": {
+            "type": "array",
+            "minItems": 1
+          },
+          "generation": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "skill_id",
+              "skill_version"
+            ],
+            "properties": {
+              "skill_id": {
+                "const": "qa-asset-governance/asset-promotion"
+              },
+              "skill_version": {
+                "type": "string",
+                "pattern": "^\\d+\\.\\d+\\.\\d+$"
+              }
+            }
+          },
+          "version_history": {
+            "type": "array",
+            "minItems": 1
+          }
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 3
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  },
+  "x-skill-id": "qa-asset-governance/asset-promotion",
+  "x-output-asset-types": [
+    "requirement",
+    "business_rule",
+    "scenario",
+    "test_case",
+    "test_script",
+    "defect",
+    "evidence",
+    "test_data"
+  ]
+}

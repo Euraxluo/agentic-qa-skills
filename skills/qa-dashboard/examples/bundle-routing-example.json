@@ -1,0 +1,25 @@
+{
+  "bundle": "qa-dashboard",
+  "skill_id": "qa-dashboard",
+  "skill_version": "1.0.0",
+  "request": "Summarise QA status for the release review.",
+  "routed": [
+    {
+      "panel": "contract health",
+      "state": "pass"
+    },
+    {
+      "panel": "eval static checks",
+      "state": "pass"
+    },
+    {
+      "panel": "runtime evidence",
+      "state": "NOT_RUN"
+    },
+    {
+      "panel": "traceability coverage",
+      "state": "100% of requirements covered"
+    }
+  ],
+  "handoff": "Follow-ups are assigned to qa-asset-governance and qa-failure-intelligence."
+}

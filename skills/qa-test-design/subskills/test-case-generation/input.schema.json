@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-qa-skills.local/skills/qa-test-design/subskills/test-case-generation/input.schema.json",
+  "title": "Test Case Generation input",
+  "description": "Invocation envelope for qa-test-design/test-case-generation. The caller supplies the goal, the asset ids in scope, the context keys this sub-skill needs and the declared parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "goal",
+    "asset_refs",
+    "context",
+    "parameters"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "pattern": "^req-[a-z0-9][a-z0-9._-]*$"
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 500
+    },
+    "asset_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._-]*$"
+      },
+      "description": "Asset ids in scope; empty only when the sub-skill creates the first asset of a chain."
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenario_with_given_when_then",
+        "available_test_data_and_environment"
+      ],
+      "properties": {
+        "scenario_with_given_when_then": {
+          "type": "string",
+          "minLength": 1,
+          "description": "scenario with given/when/then"
+        },
+        "available_test_data_and_environment": {
+          "type": "string",
+          "minLength": 1,
+          "description": "available test data and environment"
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "layer": {
+          "description": "Preferred execution layer for the generated case.",
+          "enum": [
+            "unit",
+            "api",
+            "ui",
+            "e2e"
+          ],
+          "default": "api"
+        }
+      }
+    }
+  },
+  "x-skill-id": "qa-test-design/test-case-generation",
+  "x-skill-version": "1.0.0",
+  "x-input-asset-types": [
+    "scenario"
+  ]
+}

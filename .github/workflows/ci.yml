@@ -26,8 +26,15 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
 
-      - name: Validate QA data, snapshots and skills
-        run: node bin/qa.js validate
+      - name: Validate QA data, contracts, skills, registry, workflows and evals
+        run: |
+          node bin/qa.js validate
+          node bin/qa.js skills validate
+          node bin/qa.js skills eval --all
+          node bin/qa.js workflow validate
+          node bin/qa.js assets validate-contracts
+          node harness/run-all.mjs
+          node harness/sync-registry.mjs
 
       - name: Run test suite
         run: npm test
@@ -38,6 +45,8 @@ jobs:
           node bin/qa.js assets list --tag smoke --json > /dev/null
           node bin/qa.js plans resolve plan-auth-release --json > /dev/null
           node bin/qa.js snapshot verify --json > /dev/null
+          node bin/qa.js skills list --json > /dev/null
+          node bin/qa.js workflow show requirement-to-qa-assets --json > /dev/null
 
       - name: Dashboard HTTP smoke test
         run: |
@@ -53,6 +62,10 @@ jobs:
           curl -fsS http://127.0.0.1:4399/api/health > /dev/null
           curl -fsS http://127.0.0.1:4399/api/summary > /dev/null
           curl -fsS http://127.0.0.1:4399/api/validate > /dev/null
+          curl -fsS http://127.0.0.1:4399/api/ecosystem > /dev/null
+          curl -fsS http://127.0.0.1:4399/api/skills > /dev/null
+          curl -fsS http://127.0.0.1:4399/api/evals > /dev/null
+          curl -fsS http://127.0.0.1:4399/api/traceability > /dev/null
           curl -fsS 'http://127.0.0.1:4399/api/plans/plan-auth-release/resolve' > /dev/null
           curl -fsS -o /dev/null http://127.0.0.1:4399/
           kill "$SERVER_PID"

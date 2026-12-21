@@ -38,16 +38,19 @@ test('repository skills validate with one-level-deep references and examples', (
   assert.equal(report.ok, true, JSON.stringify(report.errors, null, 2));
   assert.deepEqual(report.errors, []);
   assert.deepEqual(report.warnings, []);
-  assert.equal(report.skills.length, 6);
+  assert.equal(report.skills.length, 9);
   assert.deepEqual(
     report.skills.map((skill) => skill.name),
     [
-      'qa-asset-curation',
+      'qa-asset-governance',
       'qa-dashboard',
-      'qa-failure-diagnosis',
-      'qa-impact-analysis',
-      'qa-intent-mining',
-      'qa-test-planning',
+      'qa-exploratory-testing',
+      'qa-failure-intelligence',
+      'qa-requirement-intelligence',
+      'qa-scenario-engineering',
+      'qa-test-automation',
+      'qa-test-design',
+      'qa-test-intelligence',
     ],
   );
   for (const skill of report.skills) {

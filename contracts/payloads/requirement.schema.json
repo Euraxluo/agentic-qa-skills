@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-qa-skills.local/contracts/payloads/requirement.schema.json",
+  "x-schema-version": "1.0.0",
+  "title": "Requirement payload",
+  "description": "A testable requirement statement with its acceptance criteria. Payload of assets with asset_type=requirement.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "statement",
+    "acceptance_criteria",
+    "priority"
+  ],
+  "properties": {
+    "statement": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 600
+    },
+    "acceptance_criteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^ac-[a-z0-9][a-z0-9-]*$"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 5
+          },
+          "kind": {
+            "enum": [
+              "functional",
+              "non_functional",
+              "data",
+              "security",
+              "compliance"
+            ]
+          }
+        }
+      }
+    },
+    "priority": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "constraints": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "out_of_scope": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "source_statement": {
+      "type": "string",
+      "minLength": 10
+    }
+  }
+}

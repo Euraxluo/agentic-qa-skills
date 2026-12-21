@@ -1,0 +1,35 @@
+skill_id: qa-exploratory-testing/exploratory-session
+skill_version: 1.0.0
+contract_version: 1.0.0
+oracle_policy: static_only
+static_rules:
+  - id: EXPLORATORY_SESSION_V1
+    statement: the session record states the charter, the time box and the stop reason
+    severity: error
+    enforcement: declaration_only
+    enforceable_by: []
+  - id: EXPLORATORY_SESSION_V2
+    statement: every harvested defect cites evidence
+    severity: error
+    enforcement: declaration_only
+    enforceable_by: []
+  - id: EXPLORATORY_SESSION_V3
+    statement: every harvested scenario links to a requirement
+    severity: error
+    enforcement: declaration_only
+    enforceable_by: []
+  - id: EXPLORATORY_SESSION_PACKAGE_INTEGRITY
+    statement: the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+    severity: error
+    enforcement: static_check
+    enforceable_by:
+      - scripts/check.mjs
+      - harness/run-evals.mjs
+      - "evals/exploratory-session-001-contract.yaml#contract-valid"
+      - "evals/exploratory-session-002-output.yaml#example-valid-envelope"
+      - "evals/exploratory-session-001-contract.yaml#input-conforms-to-schema"
+runtime_requirements:
+  - Static checks only; any runtime claim must come from an evidence asset bound to run_id, build_id, commit and target.
+evidence_requirements:
+  - Cite evidence assets by id; never cite external reports as if they were produced here.
+promotion_rule: Static checks may promote draft -> validated only. reviewed, proven and trusted require review, runtime and evidence records that a static harness cannot fabricate.

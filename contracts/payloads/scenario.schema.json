@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-qa-skills.local/contracts/payloads/scenario.schema.json",
+  "x-schema-version": "1.0.0",
+  "title": "Scenario payload",
+  "description": "A behaviour scenario (Given/When/Then) that a test case can implement. Payload of assets with asset_type=scenario.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "actor",
+    "given",
+    "when",
+    "then",
+    "type",
+    "risk_level"
+  ],
+  "properties": {
+    "actor": {
+      "type": "string",
+      "minLength": 2
+    },
+    "given": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "when": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 3
+      }
+    },
+    "then": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 3
+      }
+    },
+    "type": {
+      "enum": [
+        "happy_path",
+        "edge_case",
+        "negative",
+        "state_transition",
+        "regression"
+      ]
+    },
+    "risk_level": {
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "data_needs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    }
+  }
+}

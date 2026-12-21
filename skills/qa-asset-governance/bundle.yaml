@@ -1,0 +1,164 @@
+identity:
+  skill_id: qa-asset-governance
+  name: Asset Governance
+  version: 1.0.0
+  kind: bundle
+  category: governance
+  description: "Owns the lifecycle of QA assets: deduplication, validation, promotion, versioning, provenance and relationship discovery."
+  status: active
+  license: MIT
+  source: original
+  owner: governance-squad
+objective: "Keep the asset store trustworthy: no duplicate assets, every promotion backed by records, every version and source explainable."
+non_goals:
+  - Do not create new QA content; governance promotes, merges or retires what other bundles produced.
+  - Do not promote an asset whose evidence or review records are missing.
+triggers:
+  - Assets enter the store from several skills and need dedupe and validation
+  - An asset wants to leave draft and needs a promotion decision
+  - Traceability reports show orphan assets or missing relationships
+inputs:
+  asset_types:
+    - scenario
+    - test_case
+    - requirement
+    - business_rule
+    - test_script
+    - defect
+    - evidence
+    - test_data
+  context:
+    - the request that triggered the bundle with its source reference
+    - the asset store slice relevant to that request
+  parameters:
+    - name: emit_artifacts
+      description: Emit the bundle level markdown artifacts alongside the assets.
+      default: "true"
+      enum:
+        - "true"
+        - "false"
+outputs:
+  asset_types:
+    - scenario
+    - test_case
+    - evidence
+    - requirement
+    - business_rule
+    - test_script
+    - defect
+    - test_data
+  artifacts:
+    - qa-asset-governance-bundle-report.md
+procedure:
+  steps:
+    - id: detect-duplicates
+      description: Find semantically duplicate assets and propose a merge.
+    - id: validate
+      description: Validate structure, contracts, provenance and relationships.
+    - id: promote
+      description: Promote assets only when validation, review and evidence support the level.
+    - id: version
+      description: Record every content change as a new version with its own history entry.
+    - id: audit-provenance
+      description: Audit that every asset states where it came from.
+    - id: discover-relationships
+      description: Add missing traceability edges between assets.
+  decision_points:
+    - id: promote-or-hold
+      question: Does this asset earn the next lifecycle level?
+      rule: Promote only when the required records exist and have result=pass; not_run, blocked and insufficient_evidence never promote.
+    - id: merge-or-keep
+      question: Are two assets duplicates?
+      rule: Merge only when they assert the same behaviour on the same scope; otherwise keep both and add a relationship instead.
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - skipping a sub-skill gate
+constraints:
+  - A bundle orchestrates its sub-skills; it never reimplements their logic inline.
+  - A bundle hands off only when the sub-skill invoked last passed its static gate.
+validation:
+  static_rules:
+    - every sub-skill directory resolves and is registered in registry/skills.json
+    - every sub-skill contract validates against contracts/skill-contract.schema.json
+    - the bundle declares at least one deterministic gate on the handoff path
+  runtime_requirements:
+    - Runtime behaviour is out of scope for the bundle gate; runtime claims require bound evidence assets.
+  evidence_requirements:
+    - Hand off evidence ids, never free-form claims, so the next bundle can resolve them.
+evaluation:
+  datasets:
+    - evals/qa-asset-governance-bundle.yaml
+  metrics:
+    - static_check_pass_rate
+    - subskill_gate_pass_rate
+  minimums:
+    static_check_pass_rate: 1
+    subskill_gate_pass_rate: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose: []
+  write:
+    - requirement
+    - business_rule
+    - scenario
+    - test_case
+    - test_script
+    - defect
+    - evidence
+    - test_data
+  promote:
+    - requirement
+    - business_rule
+    - scenario
+    - test_case
+    - test_script
+    - defect
+    - evidence
+    - test_data
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - bypassing sub-skill validation gates
+    - fabricated validation or review records
+dependencies:
+  skills: []
+  assets:
+    - scenario
+    - test_case
+    - requirement
+    - business_rule
+    - test_script
+    - defect
+    - evidence
+    - test_data
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    scenario: scn
+    test_case: tc
+    evidence: evd
+    requirement: req
+    business_rule: rule
+    test_script: script
+    defect: def
+    test_data: data
+  require_provenance: true
+  required_relationships: []
+  evidence_required: true

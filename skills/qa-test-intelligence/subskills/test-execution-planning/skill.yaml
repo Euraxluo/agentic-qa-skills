@@ -1,0 +1,121 @@
+identity:
+  skill_id: qa-test-intelligence/test-execution-planning
+  name: Test Execution Planning
+  version: 1.0.0
+  kind: subskill
+  category: intelligence
+  description: Turns a curated set into an ordered execution plan with environments, parallelism, entry and exit gates and required evidence per run.
+  bundle: qa-test-intelligence
+  status: active
+  license: MIT
+  source: original
+  owner: intelligence-squad
+objective: Produce an executable plan whose gates and evidence requirements make a pass/fail decision deterministic.
+non_goals:
+  - Do not run the plan; planning never triggers execution.
+  - Do not redefine which assets are in scope - that is curation.
+triggers:
+  - A curated test set is ready to run
+  - A plan needs gate thresholds before a release candidate is tested
+inputs:
+  asset_types:
+    - test_script
+    - test_case
+  context:
+    - curated set with risk levels
+    - available environments and time windows
+  parameters:
+    - name: parallelism
+      description: Maximum concurrent execution slots.
+      default: "2"
+outputs:
+  asset_types:
+    - evidence
+  artifacts:
+    - execution-plan.json
+procedure:
+  steps:
+    - id: order-run
+      description: Order execution so smoke and critical paths run first.
+    - id: assign-environments
+      description: Assign each item to an environment and parallelism slot.
+    - id: declare-gates
+      description: Declare entry, failure and exit gates with explicit thresholds.
+    - id: require-evidence
+      description: Name the evidence each run must produce and what a missing artefact means.
+  decision_points:
+    - id: gate-threshold
+      question: What makes a run fail the gate?
+      rule: Any failed critical result, any blocked critical result, or any missing required evidence fails the gate.
+    - id: missing-evidence
+      question: The run finished but evidence is missing - pass or fail?
+      rule: "Fail closed: missing evidence is insufficient_evidence, never a pass."
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - rewriting validation history
+constraints:
+  - A plan never treats a blocked or not-run result as a pass.
+  - Every planned item names the evidence it must produce.
+validation:
+  static_rules:
+    - the plan lists every curated asset exactly once
+    - gates declare thresholds for critical and missing-evidence outcomes
+    - every run item names at least one required evidence kind
+    - the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+  runtime_requirements:
+    - Static checks only; any runtime claim must come from an evidence asset bound to run_id, build_id, commit and target.
+  evidence_requirements:
+    - Cite evidence assets by id; never cite external reports as if they were produced here.
+evaluation:
+  datasets:
+    - evals/test-execution-planning-001-contract.yaml
+    - evals/test-execution-planning-002-output.yaml
+  metrics:
+    - static_check_pass_rate
+    - schema_conformance
+    - resource_link_coverage
+  minimums:
+    static_check_pass_rate: 1
+    schema_conformance: 1
+    resource_link_coverage: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose:
+    - evidence
+  write: []
+  promote: []
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - fabricated evidence or validation records
+    - silent promotion of assets
+dependencies:
+  skills:
+    - qa-test-intelligence/test-set-curation
+  assets:
+    - test_script
+    - test_case
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    evidence: evd
+  require_provenance: true
+  required_relationships: []
+  evidence_required: true

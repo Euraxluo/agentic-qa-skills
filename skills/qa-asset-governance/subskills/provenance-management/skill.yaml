@@ -1,0 +1,161 @@
+identity:
+  skill_id: qa-asset-governance/provenance-management
+  name: Provenance Management
+  version: 1.0.0
+  kind: subskill
+  category: governance
+  description: Audits and completes provenance entries so every asset states its sources, references and the skill version that produced it.
+  bundle: qa-asset-governance
+  status: active
+  license: MIT
+  source: original
+  owner: governance-squad
+objective: "Guarantee that no asset is an orphan: at least one external reference, a capture time, an author and the producing skill version."
+non_goals:
+  - Do not invent a source reference to satisfy the contract.
+  - Do not overwrite existing provenance entries; append missing ones.
+triggers:
+  - An asset has empty or single-source provenance
+  - A governance audit asks where an asset came from
+inputs:
+  asset_types:
+    - requirement
+    - business_rule
+    - scenario
+    - test_case
+    - test_script
+    - defect
+    - evidence
+    - test_data
+  context:
+    - asset with its provenance list
+    - source links or references available
+  parameters:
+    - name: min_sources
+      description: Minimum provenance sources per asset.
+      default: "1"
+outputs:
+  asset_types:
+    - requirement
+    - business_rule
+    - scenario
+    - test_case
+    - test_script
+    - defect
+    - evidence
+    - test_data
+  artifacts:
+    - provenance-audit.json
+procedure:
+  steps:
+    - id: audit
+      description: List every asset whose provenance is missing a reference, a time or an author.
+    - id: resolve-sources
+      description: Resolve the actual source (ticket, PR, run, review) for each gap.
+    - id: append
+      description: Append provenance entries with source, reference, captured_at and captured_by.
+    - id: verify-independence
+      description: Mark whether sources are independent for the trusted level.
+  decision_points:
+    - id: source-counts
+      question: What counts as an independent source?
+      rule: Two entries are independent only when they come from different origin systems (requirement tracker, CI run, human review).
+    - id: missing-source
+      question: The source cannot be determined - what now?
+      rule: Keep provenance unchanged and report the asset as unverifiable provenance; never fabricate a reference.
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - rewriting validation history
+constraints:
+  - Provenance entries are append-only.
+  - A source reference must be resolvable to a real artefact.
+validation:
+  static_rules:
+    - every provenance entry has source, reference, captured_at and captured_by
+    - at least one entry carries skill_id and skill_version for skill-generated assets
+    - trusted assets list at least two independent sources
+    - the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+  runtime_requirements:
+    - Static checks only; any runtime claim must come from an evidence asset bound to run_id, build_id, commit and target.
+  evidence_requirements:
+    - Cite evidence assets by id; never cite external reports as if they were produced here.
+evaluation:
+  datasets:
+    - evals/provenance-management-001-contract.yaml
+    - evals/provenance-management-002-output.yaml
+  metrics:
+    - static_check_pass_rate
+    - schema_conformance
+    - resource_link_coverage
+  minimums:
+    static_check_pass_rate: 1
+    schema_conformance: 1
+    resource_link_coverage: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose: []
+  write:
+    - requirement
+    - business_rule
+    - scenario
+    - test_case
+    - test_script
+    - defect
+    - evidence
+    - test_data
+  promote:
+    - requirement
+    - business_rule
+    - scenario
+    - test_case
+    - test_script
+    - defect
+    - evidence
+    - test_data
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - fabricated evidence or validation records
+    - silent promotion of assets
+dependencies:
+  skills: []
+  assets:
+    - requirement
+    - business_rule
+    - scenario
+    - test_case
+    - test_script
+    - defect
+    - evidence
+    - test_data
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    requirement: req
+    business_rule: rule
+    scenario: scn
+    test_case: tc
+    test_script: script
+    defect: def
+    evidence: evd
+    test_data: data
+  require_provenance: true
+  required_relationships: []
+  evidence_required: true

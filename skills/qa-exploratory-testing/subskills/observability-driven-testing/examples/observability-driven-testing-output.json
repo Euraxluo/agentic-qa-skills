@@ -1,0 +1,79 @@
+{
+  "skill_id": "qa-exploratory-testing/observability-driven-testing",
+  "skill_version": "1.0.0",
+  "generated_at": "2026-12-20T08:00:00.000Z",
+  "assets": [
+    {
+      "asset_id": "evd-trace-mfa-double-challenge",
+      "asset_type": "evidence",
+      "schema_version": "1.0.0",
+      "version": 1,
+      "lifecycle": "draft",
+      "maturity": "developing",
+      "title": "Trace evidence: two challenge rows created on re-issue",
+      "summary": "Draft evidence produced by qa-exploratory-testing/observability-driven-testing.",
+      "scope": {
+        "components": [
+          "auth-service"
+        ],
+        "environment": "staging"
+      },
+      "tags": [
+        "auth",
+        "mfa",
+        "telemetry"
+      ],
+      "provenance": [
+        {
+          "source": "skill",
+          "reference": "skills/qa-exploratory-testing/subskills/observability-driven-testing/SKILL.md",
+          "captured_at": "2026-12-20T08:00:00.000Z",
+          "captured_by": "qa-exploratory-testing:observability-driven-testing",
+          "skill_id": "qa-exploratory-testing/observability-driven-testing",
+          "skill_version": "1.0.0"
+        }
+      ],
+      "generation": {
+        "origin": "skill",
+        "skill_id": "qa-exploratory-testing/observability-driven-testing",
+        "skill_version": "1.0.0",
+        "generated_at": "2026-12-20T08:00:00.000Z"
+      },
+      "relationships": [],
+      "relationship_refs": [],
+      "validation_records": [],
+      "evidence_refs": [],
+      "version_history": [
+        {
+          "version": 1,
+          "changed_at": "2026-12-20T08:00:00.000Z",
+          "changed_by": "qa-exploratory-testing:observability-driven-testing",
+          "skill_id": "qa-exploratory-testing/observability-driven-testing",
+          "skill_version": "1.0.0",
+          "schema_version": "1.0.0",
+          "summary": "Initial draft produced by observability-driven-testing."
+        }
+      ],
+      "revalidation_required": false,
+      "revalidation_reasons": [],
+      "payload": {
+        "kind": "trace",
+        "run_id": "explore-2026-12-20-01",
+        "build_id": "build-20261220-2",
+        "commit": "8f3c2ad",
+        "target": "staging/auth-service",
+        "uri": "artifacts/explore-2026-12-20-01/mfa-reissue-trace.json",
+        "captured_at": "2026-12-20T13:07:00.000Z",
+        "summary": "Re-issue creates a second challenge row while the first stays pending; expected exactly one active challenge.",
+        "status": "fail"
+      }
+    }
+  ],
+  "artifacts": [
+    "telemetry-assertions.md"
+  ],
+  "notes": [
+    "Static example: the asset is emitted as a draft for governance to validate and promote.",
+    "No runtime evidence is claimed here; runtime evidence stays NOT_RUN until a real run binds it."
+  ]
+}

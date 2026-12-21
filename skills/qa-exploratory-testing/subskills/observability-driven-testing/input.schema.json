@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-qa-skills.local/skills/qa-exploratory-testing/subskills/observability-driven-testing/input.schema.json",
+  "title": "Observability Driven Testing input",
+  "description": "Invocation envelope for qa-exploratory-testing/observability-driven-testing. The caller supplies the goal, the asset ids in scope, the context keys this sub-skill needs and the declared parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "goal",
+    "asset_refs",
+    "context",
+    "parameters"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "pattern": "^req-[a-z0-9][a-z0-9._-]*$"
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 500
+    },
+    "asset_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._-]*$"
+      },
+      "description": "Asset ids in scope; empty only when the sub-skill creates the first asset of a chain."
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "trace_ids_or_time_window_for_the_observation",
+        "the_expectation_the_telemetry_should_satisfy"
+      ],
+      "properties": {
+        "trace_ids_or_time_window_for_the_observation": {
+          "type": "string",
+          "minLength": 1,
+          "description": "trace ids or time window for the observation"
+        },
+        "the_expectation_the_telemetry_should_satisfy": {
+          "type": "string",
+          "minLength": 1,
+          "description": "the expectation the telemetry should satisfy"
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "signal": {
+          "description": "Telemetry signal to inspect.",
+          "enum": [
+            "trace",
+            "metric",
+            "log"
+          ],
+          "default": "trace"
+        }
+      }
+    }
+  },
+  "x-skill-id": "qa-exploratory-testing/observability-driven-testing",
+  "x-skill-version": "1.0.0",
+  "x-input-asset-types": [
+    "test_case",
+    "test_script"
+  ]
+}

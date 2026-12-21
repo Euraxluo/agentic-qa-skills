@@ -1,0 +1,130 @@
+identity:
+  skill_id: qa-failure-intelligence/regression-analysis
+  name: Regression Analysis
+  version: 1.0.0
+  kind: subskill
+  category: failure
+  description: Decides which regression cases and scenario updates a defect requires, and verifies the red-to-green trail after the fix.
+  bundle: qa-failure-intelligence
+  status: active
+  license: MIT
+  source: original
+  owner: failure-squad
+objective: "Prevent recurrence: name the exact cases to add or update and confirm they fail before the fix and pass after it."
+non_goals:
+  - Do not write implementation fixes; this sub-skill produces the regression test assets.
+  - Do not accept a regression case that passes before the fix.
+triggers:
+  - A defect has a root cause and needs a permanent regression case
+  - A fix is merged and the team needs proof that the same sequence now passes
+inputs:
+  asset_types:
+    - defect
+    - test_case
+    - scenario
+  context:
+    - defect with root cause and evidence
+    - existing cases covering the component
+  parameters:
+    - name: scope
+      description: Whether to add a new case or update an existing one.
+      default: new_case
+      enum:
+        - new_case
+        - update_existing
+        - both
+outputs:
+  asset_types:
+    - test_case
+  artifacts:
+    - regression-matrix.md
+procedure:
+  steps:
+    - id: find-nearest-case
+      description: Find the existing case closest to the defect, if any.
+    - id: derive-case
+      description: Derive the new or updated case from the reproduction sequence.
+    - id: verify-red
+      description: Confirm the case fails on the pre-fix build and record that evidence.
+    - id: verify-green
+      description: Confirm the case passes on the fixed build and record that evidence.
+  decision_points:
+    - id: new-or-update
+      question: Should we add a case or extend an existing one?
+      rule: Add a case when the failure mode is new; extend only when the existing case already asserts the same behaviour and needs a boundary.
+    - id: red-to-green
+      question: What proves the regression case is real?
+      rule: A failing run on the pre-fix commit and a passing run on the fixed commit, both bound to run, build, commit and target.
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - rewriting validation history
+constraints:
+  - A regression case must be red before the fix and green after it.
+  - The case links back to the defect with reproduces.
+validation:
+  static_rules:
+    - the new or updated test case links to the defect with reproduces
+    - the analysis records both a failing pre-fix run and a passing post-fix run
+    - the case asserts the boundary named in the root cause
+    - the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+  runtime_requirements:
+    - Static checks only; any runtime claim must come from an evidence asset bound to run_id, build_id, commit and target.
+  evidence_requirements:
+    - Both evidence records must carry run_id, build_id, commit and target, with different commits.
+evaluation:
+  datasets:
+    - evals/regression-analysis-001-contract.yaml
+    - evals/regression-analysis-002-output.yaml
+  metrics:
+    - static_check_pass_rate
+    - schema_conformance
+    - resource_link_coverage
+  minimums:
+    static_check_pass_rate: 1
+    schema_conformance: 1
+    resource_link_coverage: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose:
+    - test_case
+  write: []
+  promote: []
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - fabricated evidence or validation records
+    - silent promotion of assets
+dependencies:
+  skills:
+    - qa-failure-intelligence/root-cause-analysis
+    - qa-test-design/test-case-generation
+  assets:
+    - defect
+    - test_case
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    test_case: tc
+  require_provenance: true
+  required_relationships:
+    - asset_type: test_case
+      type: reproduces
+      target_type: defect
+  evidence_required: false

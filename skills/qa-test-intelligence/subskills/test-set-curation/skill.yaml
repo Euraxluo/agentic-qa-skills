@@ -1,0 +1,121 @@
+identity:
+  skill_id: qa-test-intelligence/test-set-curation
+  name: Test Set Curation
+  version: 1.0.0
+  kind: subskill
+  category: intelligence
+  description: Curates a reproducible test set from an impact report with explicit include and exclude reasons plus a risk coverage summary.
+  bundle: qa-test-intelligence
+  status: active
+  license: MIT
+  source: original
+  owner: intelligence-squad
+objective: Produce a curated, reproducible set of assets that covers every critical impacted behaviour without unbounded scope growth.
+non_goals:
+  - Do not reorder execution or define environments; that is test-execution-planning.
+  - Do not drop an asset because the set is long - document the exclusion instead.
+triggers:
+  - An impact report exists and a run set must be chosen
+  - A curated set needs to be re-derived after assets changed
+inputs:
+  asset_types:
+    - test_case
+    - scenario
+  context:
+    - impact report with impacted assets and gaps
+    - time budget or environment constraints
+  parameters:
+    - name: max_assets
+      description: Upper bound on assets in the curated set.
+      default: "25"
+outputs:
+  asset_types:
+    - evidence
+  artifacts:
+    - curated-test-set.json
+procedure:
+  steps:
+    - id: seed-set
+      description: Seed the set with every critical impacted asset.
+    - id: add-by-risk
+      description: Add high and medium risk assets while the time budget allows.
+    - id: record-exclusions
+      description: Record every excluded asset with a reason and an owner.
+    - id: verify-reproducibility
+      description: Recompute the set from the same inputs and confirm it is identical.
+  decision_points:
+    - id: budget-tradeoff
+      question: The set exceeds the budget - what gets cut first?
+      rule: Cut low risk first, then medium; never cut a critical asset without a documented exclusion and risk owner.
+    - id: duplicate-coverage
+      question: Two cases cover the same behaviour - keep both?
+      rule: Keep the lower-layer case; keep the other only when it asserts something the first cannot observe.
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - rewriting validation history
+constraints:
+  - The curated set is reproducible from its inputs.
+  - Exclusions carry a reason and an owner.
+validation:
+  static_rules:
+    - every included asset id exists in the asset store
+    - every exclusion records a reason and a risk owner
+    - the set contains every critical impacted asset or an explicit exclusion for it
+    - the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+  runtime_requirements:
+    - Static checks only; any runtime claim must come from an evidence asset bound to run_id, build_id, commit and target.
+  evidence_requirements:
+    - Cite evidence assets by id; never cite external reports as if they were produced here.
+evaluation:
+  datasets:
+    - evals/test-set-curation-001-contract.yaml
+    - evals/test-set-curation-002-output.yaml
+  metrics:
+    - static_check_pass_rate
+    - schema_conformance
+    - resource_link_coverage
+  minimums:
+    static_check_pass_rate: 1
+    schema_conformance: 1
+    resource_link_coverage: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose:
+    - evidence
+  write: []
+  promote: []
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - fabricated evidence or validation records
+    - silent promotion of assets
+dependencies:
+  skills:
+    - qa-test-intelligence/impact-analysis
+  assets:
+    - test_case
+    - scenario
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    evidence: evd
+  require_provenance: true
+  required_relationships: []
+  evidence_required: true

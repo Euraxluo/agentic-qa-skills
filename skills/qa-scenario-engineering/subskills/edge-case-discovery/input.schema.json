@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-qa-skills.local/skills/qa-scenario-engineering/subskills/edge-case-discovery/input.schema.json",
+  "title": "Edge Case Discovery input",
+  "description": "Invocation envelope for qa-scenario-engineering/edge-case-discovery. The caller supplies the goal, the asset ids in scope, the context keys this sub-skill needs and the declared parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "goal",
+    "asset_refs",
+    "context",
+    "parameters"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "pattern": "^req-[a-z0-9][a-z0-9._-]*$"
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 500
+    },
+    "asset_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._-]*$"
+      },
+      "description": "Asset ids in scope; empty only when the sub-skill creates the first asset of a chain."
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "business_rule_with_conditions_and_exceptions",
+        "known_production_incidents_for_the_component"
+      ],
+      "properties": {
+        "business_rule_with_conditions_and_exceptions": {
+          "type": "string",
+          "minLength": 1,
+          "description": "business rule with conditions and exceptions"
+        },
+        "known_production_incidents_for_the_component": {
+          "type": "string",
+          "minLength": 1,
+          "description": "known production incidents for the component"
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "techniques": {
+          "description": "Derivation techniques to apply.",
+          "enum": [
+            "boundary",
+            "equivalence",
+            "negative",
+            "concurrency",
+            "volume"
+          ],
+          "default": "boundary,equivalence,negative"
+        }
+      }
+    }
+  },
+  "x-skill-id": "qa-scenario-engineering/edge-case-discovery",
+  "x-skill-version": "1.0.0",
+  "x-input-asset-types": [
+    "business_rule",
+    "requirement"
+  ]
+}

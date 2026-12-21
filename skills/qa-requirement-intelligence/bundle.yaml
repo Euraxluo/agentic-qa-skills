@@ -1,0 +1,124 @@
+identity:
+  skill_id: qa-requirement-intelligence
+  name: Requirement Intelligence
+  version: 1.0.0
+  kind: bundle
+  category: requirement
+  description: Turns raw requirements, tickets and business rules into traceable, testable statements and surfaces what is still ambiguous.
+  status: active
+  license: MIT
+  source: original
+  owner: requirement-squad
+objective: "Produce the requirement anchors every later QA skill depends on: atomic requirement assets, extracted business rules and a ranked ambiguity list."
+non_goals:
+  - Do not design test cases or automation; hand them to the scenario and test design bundles.
+  - Do not invent requirement ids, tickets or acceptance criteria that are absent from the source material.
+triggers:
+  - A new requirement, user story or PR description needs to become testable QA assets
+  - Business rules live in prose or spreadsheets and nobody agrees on the edge cases
+  - A reviewer asks which parts of a requirement are still unverifiable
+inputs:
+  asset_types:
+    - requirement
+    - business_rule
+  context:
+    - the request that triggered the bundle with its source reference
+    - the asset store slice relevant to that request
+  parameters:
+    - name: emit_artifacts
+      description: Emit the bundle level markdown artifacts alongside the assets.
+      default: "true"
+      enum:
+        - "true"
+        - "false"
+outputs:
+  asset_types:
+    - requirement
+    - business_rule
+  artifacts:
+    - qa-requirement-intelligence-bundle-report.md
+procedure:
+  steps:
+    - id: register-source
+      description: Record the source reference (ticket, PR, document) that will anchor provenance.
+    - id: decompose
+      description: Split the source into atomic requirement statements with acceptance criteria.
+    - id: extract-rules
+      description: Lift conditions, outcomes and exceptions into business_rule assets.
+    - id: flag-ambiguity
+      description: List every unclear term or missing decision as a ranked ambiguity finding.
+    - id: gate-traceability
+      description: Confirm each produced asset carries provenance and the required upstream relationship.
+      gate: every asset has provenance[] and the required relationship type
+  decision_points:
+    - id: one-obligation-per-asset
+      question: Should two obligations from the same sentence become one asset or two?
+      rule: Split whenever the obligations can fail independently; keep them together only when a single assertion verifies both.
+    - id: rule-or-requirement
+      question: Is this statement a requirement or a business rule?
+      rule: If it constrains how a value is computed, validated or transitioned, it is a business_rule; if it describes observable behaviour, it is a requirement.
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - skipping a sub-skill gate
+constraints:
+  - A bundle orchestrates its sub-skills; it never reimplements their logic inline.
+  - A bundle hands off only when the sub-skill invoked last passed its static gate.
+validation:
+  static_rules:
+    - every sub-skill directory resolves and is registered in registry/skills.json
+    - every sub-skill contract validates against contracts/skill-contract.schema.json
+    - the bundle declares at least one deterministic gate on the handoff path
+  runtime_requirements:
+    - Runtime behaviour is out of scope for the bundle gate; runtime claims require bound evidence assets.
+  evidence_requirements:
+    - Hand off evidence ids, never free-form claims, so the next bundle can resolve them.
+evaluation:
+  datasets:
+    - evals/qa-requirement-intelligence-bundle.yaml
+  metrics:
+    - static_check_pass_rate
+    - subskill_gate_pass_rate
+  minimums:
+    static_check_pass_rate: 1
+    subskill_gate_pass_rate: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose:
+    - requirement
+    - business_rule
+  write: []
+  promote: []
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - bypassing sub-skill validation gates
+    - fabricated validation or review records
+dependencies:
+  skills: []
+  assets:
+    - requirement
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    requirement: req
+    business_rule: rule
+  require_provenance: true
+  required_relationships: []
+  evidence_required: false

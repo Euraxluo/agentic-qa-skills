@@ -1,0 +1,126 @@
+identity:
+  skill_id: qa-requirement-intelligence/requirement-ambiguity-analysis
+  name: Requirement Ambiguity Analysis
+  version: 1.0.0
+  kind: subskill
+  category: requirement
+  description: Finds undefined terms, contradictory statements and missing decisions in a requirement set and ranks them by their impact on testability.
+  bundle: qa-requirement-intelligence
+  status: active
+  license: MIT
+  source: original
+  owner: requirement-squad
+objective: Produce a ranked list of ambiguities, each with the exact quoted text, why it blocks testing and the decision needed to unblock it.
+non_goals:
+  - Do not decide the ambiguity yourself by picking a plausible reading.
+  - Do not report style or wording preferences that do not affect verification.
+triggers:
+  - A requirement set is about to enter scenario design and reviewers disagree on interpretation
+  - A scenario cannot be written because a boundary or a term is undefined
+inputs:
+  asset_types:
+    - requirement
+    - business_rule
+  context:
+    - the requirement set under review
+    - glossary or prior decisions if they exist
+  parameters:
+    - name: severity_floor
+      description: Lowest ambiguity severity to report.
+      default: medium
+      enum:
+        - low
+        - medium
+        - high
+outputs:
+  asset_types:
+    - requirement
+  artifacts:
+    - ambiguity-report.md
+procedure:
+  steps:
+    - id: collect-terms
+      description: List every term that carries meaning for verification (timeouts, limits, roles).
+    - id: check-definitions
+      description: Flag each term with no definition in the source material or glossary.
+    - id: check-contradictions
+      description: Compare statements for conflicting numbers, ordering or ownership.
+    - id: rank
+      description: Rank each finding by whether it blocks a scenario or a test case today.
+    - id: ask-specific
+      description: Write the exact question a product owner can answer in one sentence.
+  decision_points:
+    - id: blocks-testing
+      question: Does this ambiguity block a scenario or test case today?
+      rule: If no scenario can be written without guessing, severity is high; if a scenario exists but its expected value is uncertain, medium; otherwise low.
+    - id: missing-vs-contradictory
+      question: Is the finding missing information or a contradiction?
+      rule: Contradictions always outrank missing information because both readings cannot be tested at once.
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - rewriting validation history
+constraints:
+  - Every finding quotes the source text verbatim; paraphrase only in the discussion field.
+  - Findings never propose a product decision as if it were already made.
+validation:
+  static_rules:
+    - every finding has a verbatim quote, a severity and a single-sentence decision question
+    - at least one finding is recorded when a term used by an acceptance criterion is undefined
+    - severity values are limited to low, medium, high
+    - the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+  runtime_requirements:
+    - No runtime execution applies; the output is a document-level finding set validated statically.
+  evidence_requirements:
+    - Cite evidence assets by id; never cite external reports as if they were produced here.
+evaluation:
+  datasets:
+    - evals/requirement-ambiguity-analysis-001-contract.yaml
+    - evals/requirement-ambiguity-analysis-002-output.yaml
+  metrics:
+    - static_check_pass_rate
+    - schema_conformance
+    - resource_link_coverage
+  minimums:
+    static_check_pass_rate: 1
+    schema_conformance: 1
+    resource_link_coverage: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose:
+    - requirement
+  write: []
+  promote: []
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - fabricated evidence or validation records
+    - silent promotion of assets
+dependencies:
+  skills:
+    - qa-requirement-intelligence/requirement-decomposition
+  assets:
+    - requirement
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    requirement: req
+  require_provenance: true
+  required_relationships: []
+  evidence_required: false

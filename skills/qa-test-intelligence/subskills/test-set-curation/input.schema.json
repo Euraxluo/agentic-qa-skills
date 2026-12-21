@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-qa-skills.local/skills/qa-test-intelligence/subskills/test-set-curation/input.schema.json",
+  "title": "Test Set Curation input",
+  "description": "Invocation envelope for qa-test-intelligence/test-set-curation. The caller supplies the goal, the asset ids in scope, the context keys this sub-skill needs and the declared parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "goal",
+    "asset_refs",
+    "context",
+    "parameters"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "pattern": "^req-[a-z0-9][a-z0-9._-]*$"
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 500
+    },
+    "asset_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._-]*$"
+      },
+      "description": "Asset ids in scope; empty only when the sub-skill creates the first asset of a chain."
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "impact_report_with_impacted_assets_and_gaps",
+        "time_budget_or_environment_constraints"
+      ],
+      "properties": {
+        "impact_report_with_impacted_assets_and_gaps": {
+          "type": "string",
+          "minLength": 1,
+          "description": "impact report with impacted assets and gaps"
+        },
+        "time_budget_or_environment_constraints": {
+          "type": "string",
+          "minLength": 1,
+          "description": "time budget or environment constraints"
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "max_assets": {
+          "description": "Upper bound on assets in the curated set.",
+          "type": "string",
+          "default": "25"
+        }
+      }
+    }
+  },
+  "x-skill-id": "qa-test-intelligence/test-set-curation",
+  "x-skill-version": "1.0.0",
+  "x-input-asset-types": [
+    "test_case",
+    "scenario"
+  ]
+}

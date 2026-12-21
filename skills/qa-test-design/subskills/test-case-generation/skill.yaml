@@ -1,0 +1,131 @@
+identity:
+  skill_id: qa-test-design/test-case-generation
+  name: Test Case Generation
+  version: 1.0.0
+  kind: subskill
+  category: design
+  description: "Writes executable-ready test cases from scenarios: preconditions, single-assertion steps, expected result, layer and priority."
+  bundle: qa-test-design
+  status: active
+  license: MIT
+  source: original
+  owner: design-squad
+objective: Produce test cases whose steps a human or adapter can execute verbatim, with one observable expectation per step.
+non_goals:
+  - Do not reuse framework code, page objects or selectors; those belong to the automation adapter.
+  - Do not add scenarios of your own - if a scenario is missing, report it upstream.
+triggers:
+  - A scenario has been accepted and needs executable steps
+  - An automation gap needs a concrete case to implement
+inputs:
+  asset_types:
+    - scenario
+  context:
+    - scenario with given/when/then
+    - available test data and environment
+  parameters:
+    - name: layer
+      description: Preferred execution layer for the generated case.
+      default: api
+      enum:
+        - unit
+        - api
+        - ui
+        - e2e
+outputs:
+  asset_types:
+    - test_case
+  artifacts:
+    - test-case-batch.md
+procedure:
+  steps:
+    - id: fix-scenario
+      description: Pick the scenario and restate its expected outcome as the case expected_result.
+    - id: write-preconditions
+      description: List the state and data the case needs before step one.
+    - id: write-steps
+      description: Write steps with one action and one observable expectation each.
+    - id: choose-layer
+      description: Choose the lowest layer that can observe the expected result.
+    - id: link-scenario
+      description: Declare covers/verifies from the test case to its scenario.
+      gate: every test case links to at least one scenario
+  decision_points:
+    - id: step-splitting
+      question: Should two actions share one step?
+      rule: Split whenever the two actions could fail independently or need different data.
+    - id: layer-decision
+      question: Can this assertion be made below the UI?
+      rule: If an API or unit layer can observe the same outcome, use it; reserve ui/e2e for behaviour only visible there.
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - rewriting validation history
+constraints:
+  - Every step expectation is observable without reading product source.
+  - Test data dependencies are named, never implicit.
+validation:
+  static_rules:
+    - asset_id matches ^tc-[a-z0-9][a-z0-9._-]*$
+    - payload.steps is non-empty and every step has both action and expected
+    - the case links to at least one scenario with covers or verifies
+    - the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+  runtime_requirements:
+    - Static checks only; any runtime claim must come from an evidence asset bound to run_id, build_id, commit and target.
+  evidence_requirements:
+    - Cite evidence assets by id; never cite external reports as if they were produced here.
+evaluation:
+  datasets:
+    - evals/test-case-generation-001-contract.yaml
+    - evals/test-case-generation-002-output.yaml
+  metrics:
+    - static_check_pass_rate
+    - schema_conformance
+    - resource_link_coverage
+  minimums:
+    static_check_pass_rate: 1
+    schema_conformance: 1
+    resource_link_coverage: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose:
+    - test_case
+  write: []
+  promote: []
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - fabricated evidence or validation records
+    - silent promotion of assets
+dependencies:
+  skills:
+    - qa-scenario-engineering/scenario-generation
+  assets:
+    - scenario
+    - test_data
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    test_case: tc
+  require_provenance: true
+  required_relationships:
+    - asset_type: test_case
+      type: covers
+      target_type: scenario
+  evidence_required: false

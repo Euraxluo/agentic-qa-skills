@@ -1,0 +1,1544 @@
+{
+  "registry_version": "1.0.0",
+  "generated_at": "2026-01-01T00:00:00.000Z",
+  "contract_schema": "contracts/skill-contract.schema.json",
+  "counts": {
+    "bundles": 9,
+    "subskills": 28,
+    "eval_cases": 65,
+    "bundle_eval_cases": 9,
+    "subskill_eval_cases": 56
+  },
+  "license_boundary": {
+    "project_license": "MIT",
+    "skill_source": "original",
+    "upstream_copies": 0,
+    "note": "Every bundle and sub-skill in this repository is original work authored for this project. Research snapshots under research/ are read-only references: no text, prompts, templates or eval data were copied, and no PolyForm Noncommercial content is reproduced here."
+  },
+  "bundles": [
+    {
+      "bundle_id": "qa-asset-governance",
+      "name": "Asset Governance",
+      "version": "1.0.0",
+      "category": "governance",
+      "status": "active",
+      "license": "MIT",
+      "source": "original",
+      "path": "skills/qa-asset-governance",
+      "subskill_count": 6,
+      "eval_cases": 1,
+      "permissions": {
+        "read": [
+          "qa-data/**",
+          "contracts/**",
+          "registry/skills.json"
+        ],
+        "propose": [],
+        "write": [
+          "requirement",
+          "business_rule",
+          "scenario",
+          "test_case",
+          "test_script",
+          "defect",
+          "evidence",
+          "test_data"
+        ],
+        "promote": [
+          "requirement",
+          "business_rule",
+          "scenario",
+          "test_case",
+          "test_script",
+          "defect",
+          "evidence",
+          "test_data"
+        ]
+      },
+      "dependencies": {
+        "skills": [],
+        "assets": [
+          "scenario",
+          "test_case",
+          "requirement",
+          "business_rule",
+          "test_script",
+          "defect",
+          "evidence",
+          "test_data"
+        ]
+      },
+      "adapters": [],
+      "subskills": [
+        {
+          "skill_id": "qa-asset-governance/asset-deduplication",
+          "id": "asset-deduplication",
+          "name": "Asset Deduplication",
+          "version": "1.0.0",
+          "status": "active",
+          "category": "governance",
+          "path": "skills/qa-asset-governance/subskills/asset-deduplication",
+          "license": "MIT",
+          "source": "original",
+          "permissions": {
+            "read": [
+              "qa-data/**",
+              "contracts/**",
+              "registry/skills.json"
+            ],
+            "propose": [],
+            "write": [
+              "scenario",
+              "test_case"
+            ],
+            "promote": [
+              "scenario",
+              "test_case"
+            ]
+          },
+          "dependencies": {
+            "skills": [],
+            "assets": [
+              "scenario",
+              "test_case"
+            ]
+          },
+          "adapters": [],
+          "eval_cases": 2,
+          "eval_ids": [
+            "qa-asset-governance__asset-deduplication__001",
+            "qa-asset-governance__asset-deduplication__002"
+          ]
+        },
+        {
+          "skill_id": "qa-asset-governance/asset-promotion",
+          "id": "asset-promotion",
+          "name": "Asset Promotion",
+          "version": "1.0.0",
+          "status": "active",
+          "category": "governance",
+          "path": "skills/qa-asset-governance/subskills/asset-promotion",
+          "license": "MIT",
+          "source": "original",
+          "permissions": {
+            "read": [
+              "qa-data/**",
+              "contracts/**",
+              "registry/skills.json"
+            ],
+            "propose": [],
+            "write": [
+              "requirement",
+              "business_rule",
+              "scenario",
+              "test_case",
+              "test_script",
+              "defect",
+              "evidence",
+              "test_data"
+            ],
+            "promote": [
+              "requirement",
+              "business_rule",
+              "scenario",
+              "test_case",
+              "test_script",
+              "defect",
+              "evidence",
+              "test_data"
+            ]
+          },
+          "dependencies": {
+            "skills": [
+              "qa-asset-governance/asset-validation"
+            ],
+            "assets": [
+              "requirement",
+              "business_rule",
+              "scenario",
+              "test_case",
+              "test_script",
+              "defect",
+              "evidence",
+              "test_data"
+            ]
+          },
+          "adapters": [],
+          "eval_cases": 2,
+          "eval_ids": [
+            "qa-asset-governance__asset-promotion__001",
+            "qa-asset-governance__asset-promotion__002"
+          ]
+        },
+        {
+          "skill_id": "qa-asset-governance/asset-validation",
+          "id": "asset-validation",
+          "name": "Asset Validation",
+          "version": "1.0.0",
+          "status": "active",
+          "category": "governance",
+          "path": "skills/qa-asset-governance/subskills/asset-validation",
+          "license": "MIT",
+          "source": "original",
+          "permissions": {
+            "read": [
+              "qa-data/**",
+              "contracts/**",
+              "registry/skills.json"
+            ],
+            "propose": [],
+            "write": [
+              "scenario",
+              "test_case",
+              "evidence"
+            ],
+            "promote": [
+              "scenario",
+              "test_case",
+              "evidence"
+            ]
+          },
+          "dependencies": {
+            "skills": [],
+            "assets": [
+              "requirement",
+              "business_rule",
+              "scenario",
+              "test_case",
+              "test_script",
+              "defect",
+              "evidence",
+              "test_data"
+            ]
+          },
+          "adapters": [],
+          "eval_cases": 2,
+          "eval_ids": [
+            "qa-asset-governance__asset-validation__001",
+            "qa-asset-governance__asset-validation__002"
+          ]
+        },
+        {
+          "skill_id": "qa-asset-governance/asset-versioning",
+          "id": "asset-versioning",
+          "name": "Asset Versioning",
+          "version": "1.0.0",
+          "status": "active",
+          "category": "governance",
+          "path": "skills/qa-asset-governance/subskills/asset-versioning",
+          "license": "MIT",
+          "source": "original",
+          "permissions": {
+            "read": [
+              "qa-data/**",
+              "contracts/**",
+              "registry/skills.json"
+            ],
+            "propose": [],
+            "write": [
+              "requirement",
+              "business_rule",
+              "scenario",
+              "test_case",
+              "test_script",
+              "defect",
+              "evidence",
+              "test_data"
+            ],
+            "promote": [
+              "requirement",
+              "business_rule",
+              "scenario",
+              "test_case",
+              "test_script",
+              "defect",
+              "evidence",
+              "test_data"
+            ]
+          },
+          "dependencies": {
+            "skills": [
+              "qa-asset-governance/asset-validation"
+            ],
+            "assets": [
+              "requirement",
+              "business_rule",
+              "scenario",
+              "test_case",
+              "test_script",
+              "defect",
+              "evidence",
+              "test_data"
+            ]
+          },
+          "adapters": [],
+          "eval_cases": 2,
+          "eval_ids": [
+            "qa-asset-governance__asset-versioning__001",
+            "qa-asset-governance__asset-versioning__002"
+          ]
+        },
+        {
+          "skill_id": "qa-asset-governance/provenance-management",
+          "id": "provenance-management",
+          "name": "Provenance Management",
+          "version": "1.0.0",
+          "status": "active",
+          "category": "governance",
+          "path": "skills/qa-asset-governance/subskills/provenance-management",
+          "license": "MIT",
+          "source": "original",
+          "permissions": {
+            "read": [
+              "qa-data/**",
+              "contracts/**",
+              "registry/skills.json"
+            ],
+            "propose": [],
+            "write": [
+              "requirement",
+              "business_rule",
+              "scenario",
+              "test_case",
+              "test_script",
+              "defect",
+              "evidence",
+              "test_data"
+            ],
+            "promote": [
+              "requirement",
+              "business_rule",
+              "scenario",
+              "test_case",
+              "test_script",
+              "defect",
+              "evidence",
+              "test_data"
+            ]
+          },
+          "dependencies": {
+            "skills": [],
+            "assets": [
+              "requirement",
+              "business_rule",
+              "scenario",
+              "test_case",
+              "test_script",
+              "defect",
+              "evidence",
+              "test_data"
+            ]
+          },
+          "adapters": [],
+          "eval_cases": 2,
+          "eval_ids": [
+            "qa-asset-governance__provenance-management__001",
+            "qa-asset-governance__provenance-management__002"
+          ]
+        },
+        {
+          "skill_id": "qa-asset-governance/relationship-discovery",
+          "id": "relationship-discovery",
+          "name": "Relationship Discovery",
+          "version": "1.0.0",
+          "status": "active",
+          "category": "governance",
+          "path": "skills/qa-asset-governance/subskills/relationship-discovery",
+          "license": "MIT",
+          "source": "original",
+          "permissions": {
+            "read": [
+              "qa-data/**",
+              "contracts/**",
+              "registry/skills.json"
+            ],
+            "propose": [],
+            "write": [
+              "scenario",
+              "test_case",
+              "evidence"
+            ],
+            "promote": [
+              "scenario",
+              "test_case",
+              "evidence"
+            ]
+          },
+          "dependencies": {
+            "skills": [],
+            "assets": [
+              "requirement",
+              "business_rule",
+              "scenario",
+              "test_case",
+              "test_script",
+              "defect",
+              "evidence",
+              "test_data"
+            ]
+          },
+          "adapters": [],
+          "eval_cases": 2,
+          "eval_ids": [
+            "qa-asset-governance__relationship-discovery__001",
+            "qa-asset-governance__relationship-discovery__002"
+          ]
+        }
+      ]
+    },
+    {
+      "bundle_id": "qa-dashboard",
+      "name": "QA Console",
+      "version": "1.0.0",
+      "category": "console",
+      "status": "active",
+      "license": "MIT",
+      "source": "original",
+      "path": "skills/qa-dashboard",
+      "subskill_count": 1,
+      "eval_cases": 1,
+      "permissions": {
+        "read": [
+          "qa-data/**",
+          "contracts/**",
+          "registry/skills.json",
+          "dashboard/**"
+        ],
+        "propose": [
+          "evidence"
+        ],
+        "write": [],
+        "promote": []
+      },
+      "dependencies": {
+        "skills": [
+          "qa-asset-governance/asset-validation"
+        ],
+        "assets": [
+          "requirement",
+          "business_rule",
+          "scenario",
+          "test_case",
+          "test_script",
+          "defect",
+          "evidence",
+          "test_data"
+        ]
+      },
+      "adapters": [],
+      "subskills": [
+        {
+          "skill_id": "qa-dashboard/qa-console-review",
+          "id": "qa-console-review",
+          "name": "QA Console Review",
+          "version": "1.0.0",
+          "status": "active",
+          "category": "console",
+          "path": "skills/qa-dashboard/subskills/qa-console-review",
+          "license": "MIT",
+          "source": "original",
+          "permissions": {
+            "read": [
+              "qa-data/**",
+              "contracts/**",
+              "registry/skills.json",
+              "dashboard/**"
+            ],
+            "propose": [
+              "evidence"
+            ],
+            "write": [],
+            "promote": []
+          },
+          "dependencies": {
+            "skills": [
+              "qa-asset-governance/asset-validation"
+            ],
+            "assets": [
+              "requirement",
+              "business_rule",
+              "scenario",
+              "test_case",
+              "test_script",
+              "defect",
+              "evidence",
+              "test_data"
+            ]
+          },
+          "adapters": [],
+          "eval_cases": 2,
+          "eval_ids": [
+            "qa-dashboard__qa-console-review__001",
+            "qa-dashboard__qa-console-review__002"
+          ]
+        }
+      ]
+    },
+    {
+      "bundle_id": "qa-exploratory-testing",
+      "name": "Exploratory Testing",
+      "version": "1.0.0",
+      "category": "exploration",
+      "status": "active",
+      "license": "MIT",
+      "source": "original",
+      "path": "skills/qa-exploratory-testing",
+      "subskill_count": 3,
+      "eval_cases": 1,
+      "permissions": {
+        "read": [
+          "qa-data/**",
+          "contracts/**",
+          "registry/skills.json"
+        ],
+        "propose": [
+          "scenario",
+          "defect"
+        ],
+        "write": [
+          "evidence"
+        ],
+        "promote": []
+      },
+      "dependencies": {
+        "skills": [],
+        "assets": [
+          "evidence",
+          "test_case",
+          "scenario",
+          "defect"
+        ]
+      },
+      "adapters": [
+        "browser",
+        "telemetry"
+      ],
+      "subskills": [
+        {
+          "skill_id": "qa-exploratory-testing/agentic-browser-testing",
+          "id": "agentic-browser-testing",
+          "name": "Agentic Browser Testing",
+          "version": "1.0.0",
+          "status": "active",
+          "category": "exploration",
+          "path": "skills/qa-exploratory-testing/subskills/agentic-browser-testing",
+          "license": "MIT",
+          "source": "original",
+          "permissions": {
+            "read": [
+              "qa-data/**",
+              "contracts/**",
+              "registry/skills.json"
+            ],
+            "propose": [],
+            "write": [
+              "evidence"
+            ],
+            "promote": []
+          },
+          "dependencies": {
+            "skills": [],
+            "assets": [
+              "evidence"
+            ]
+          },
+          "adapters": [],
+          "eval_cases": 2,
+          "eval_ids": [
+            "qa-exploratory-testing__agentic-browser-testing__001",
+            "qa-exploratory-testing__agentic-browser-testing__002"
+          ]
+        },
+        {
+          "skill_id": "qa-exploratory-testing/exploratory-session",
+          "id": "exploratory-session",
+          "name": "Exploratory Session",
+          "version": "1.0.0",
+          "status": "active",
+          "category": "exploration",
+          "path": "skills/qa-exploratory-testing/subskills/exploratory-session",
+          "license": "MIT",
+          "source": "original",
+          "permissions": {
+            "read": [
+              "qa-data/**",
+              "contracts/**",
+              "registry/skills.json"
+            ],
+            "propose": [
+              "scenario",
+              "defect"
+            ],
+            "write": [],
+            "promote": []
+          },
+          "dependencies": {
+            "skills": [
+              "qa-exploratory-testing/agentic-browser-testing"
+            ],
+            "assets": [
+              "scenario",
+              "defect"
+            ]
+          },
+          "adapters": [],
+          "eval_cases": 2,
+          "eval_ids": [
+            "qa-exploratory-testing__exploratory-session__001",
+            "qa-exploratory-testing__exploratory-session__002"
+          ]
+        },
+        {
+          "skill_id": "qa-exploratory-testing/observability-driven-testing",
+          "id": "observability-driven-testing",
+          "name": "Observability Driven Testing",
+          "version": "1.0.0",
+          "status": "active",
+          "category": "exploration",
+          "path": "skills/qa-exploratory-testing/subskills/observability-driven-testing",
+          "license": "MIT",
+          "source": "original",
+          "permissions": {
+            "read": [
+              "qa-data/**",
+              "contracts/**",
+              "registry/skills.json"
+            ],
+            "propose": [],
+            "write": [
+              "evidence"
+            ],
+            "promote": []
+          },
+          "dependencies": {
+            "skills": [],
+            "assets": [
+              "evidence",
+              "test_case"
+            ]
+          },
+          "adapters": [],
+          "eval_cases": 2,
+          "eval_ids": [
+            "qa-exploratory-testing__observability-driven-testing__001",
+            "qa-exploratory-testing__observability-driven-testing__002"
+          ]
+        }
+      ]
+    },
+    {
+      "bundle_id": "qa-failure-intelligence",
+      "name": "Failure Intelligence",
+      "version": "1.0.0",
+      "category": "failure",
+      "status": "active",
+      "license": "MIT",
+      "source": "original",
+      "path": "skills/qa-failure-intelligence",
+      "subskill_count": 5,
+      "eval_cases": 1,
+      "permissions": {
+        "read": [
+          "qa-data/**",
+          "contracts/**",
+          "registry/skills.json"
+        ],
+        "propose": [
+          "defect",
+          "test_case"
+        ],
+        "write": [
+          "evidence"
+        ],
+        "promote": []
+      },
+      "dependencies": {
+        "skills": [
+          "qa-test-intelligence/test-execution-planning",
+          "qa-test-design/test-case-generation"
+        ],
+        "assets": [
+          "evidence",
+          "test_case",
+          "defect",
+          "test_script"
+        ]
+      },
+      "adapters": [],
+      "subskills": [
+        {
+          "skill_id": "qa-failure-intelligence/bug-reproduction",
+          "id": "bug-reproduction",
+          "name": "Bug Reproduction",
+          "version": "1.0.0",
+          "status": "active",
+          "category": "failure",
+          "path": "skills/qa-failure-intelligence/subskills/bug-reproduction",
+          "license": "MIT",
+          "source": "original",
+          "permissions": {
+            "read": [
+              "qa-data/**",
+              "contracts/**",
+              "registry/skills.json"
+            ],
+            "propose": [
+              "defect"
+            ],
+            "write": [
+              "evidence"
+            ],
+            "promote": []
+          },
+          "dependencies": {
+            "skills": [
+              "qa-failure-intelligence/failure-triage"
+            ],
+            "assets": [
+              "defect",
+              "evidence"
+            ]
+          },
+          "adapters": [],
+          "eval_cases": 2,
+          "eval_ids": [
+            "qa-failure-intelligence__bug-reproduction__001",
+            "qa-failure-intelligence__bug-reproduction__002"
+          ]
+        },
+        {
+          "skill_id": "qa-failure-intelligence/failure-triage",
+          "id": "failure-triage",
+          "name": "Failure Triage",
+          "version": "1.0.0",
+          "status": "active",
+          "category": "failure",
+          "path": "skills/qa-failure-intelligence/subskills/failure-triage",
+          "license": "MIT",
+          "source": "original",
+          "permissions": {
+            "read": [
+              "qa-data/**",
+              "contracts/**",
+              "registry/skills.json"
+            ],
+            "propose": [
+              "defect"
+            ],
+            "write": [],
+            "promote": []
+          },
+          "dependencies": {
+            "skills": [
+              "qa-test-intelligence/test-execution-planning"
+            ],
+            "assets": [
+              "evidence",
+              "test_case"
+            ]
+          },
+          "adapters": [],
+          "eval_cases": 2,
+          "eval_ids": [
+            "qa-failure-intelligence__failure-triage__001",
+            "qa-failure-intelligence__failure-triage__002"
+          ]
+        },
+        {
+          "skill_id": "qa-failure-intelligence/flaky-test-detection",
+          "id": "flaky-test-detection",
+          "name": "Flaky Test Detection",
+          "version": "1.0.0",
+          "status": "active",
+          "category": "failure",
+          "path": "skills/qa-failure-intelligence/subskills/flaky-test-detection",
+          "license": "MIT",
+          "source": "original",
+          "permissions": {
+            "read": [
+              "qa-data/**",
+              "contracts/**",
+              "registry/skills.json"
+            ],
+            "propose": [],
+            "write": [
+              "evidence"
+            ],
+            "promote": []
+          },
+          "dependencies": {
+            "skills": [
+              "qa-failure-intelligence/failure-triage"
+            ],
+            "assets": [
+              "evidence",
+              "test_script"
+            ]
+          },
+          "adapters": [],
+          "eval_cases": 2,
+          "eval_ids": [
+            "qa-failure-intelligence__flaky-test-detection__001",
+            "qa-failure-intelligence__flaky-test-detection__002"
+          ]
+        },
+        {
+          "skill_id": "qa-failure-intelligence/regression-analysis",
+          "id": "regression-analysis",
+          "name": "Regression Analysis",
+          "version": "1.0.0",
+          "status": "active",
+          "category": "failure",
+          "path": "skills/qa-failure-intelligence/subskills/regression-analysis",
+          "license": "MIT",
+          "source": "original",
+          "permissions": {
+            "read": [
+              "qa-data/**",
+              "contracts/**",
+              "registry/skills.json"
+            ],
+            "propose": [
+              "test_case"
+            ],
+            "write": [],
+            "promote": []
+          },
+          "dependencies": {
+            "skills": [
+              "qa-failure-intelligence/root-cause-analysis",
+              "qa-test-design/test-case-generation"
+            ],
+            "assets": [
+              "defect",
+              "test_case"
+            ]
+          },
+          "adapters": [],
+          "eval_cases": 2,
+          "eval_ids": [
+            "qa-failure-intelligence__regression-analysis__001",
+            "qa-failure-intelligence__regression-analysis__002"
+          ]
+        },
+        {
+          "skill_id": "qa-failure-intelligence/root-cause-analysis",
+          "id": "root-cause-analysis",
+          "name": "Root Cause Analysis",
+          "version": "1.0.0",
+          "status": "active",
+          "category": "failure",
+          "path": "skills/qa-failure-intelligence/subskills/root-cause-analysis",
+          "license": "MIT",
+          "source": "original",
+          "permissions": {
+            "read": [
+              "qa-data/**",
+              "contracts/**",
+              "registry/skills.json"
+            ],
+            "propose": [
+              "defect"
+            ],
+            "write": [
+              "evidence"
+            ],
+            "promote": []
+          },
+          "dependencies": {
+            "skills": [
+              "qa-failure-intelligence/bug-reproduction"
+            ],
+            "assets": [
+              "defect",
+              "evidence"
+            ]
+          },
+          "adapters": [],
+          "eval_cases": 2,
+          "eval_ids": [
+            "qa-failure-intelligence__root-cause-analysis__001",
+            "qa-failure-intelligence__root-cause-analysis__002"
+          ]
+        }
+      ]
+    },
+    {
+      "bundle_id": "qa-requirement-intelligence",
+      "name": "Requirement Intelligence",
+      "version": "1.0.0",
+      "category": "requirement",
+      "status": "active",
+      "license": "MIT",
+      "source": "original",
+      "path": "skills/qa-requirement-intelligence",
+      "subskill_count": 3,
+      "eval_cases": 1,
+      "permissions": {
+        "read": [
+          "qa-data/**",
+          "contracts/**",
+          "registry/skills.json"
+        ],
+        "propose": [
+          "requirement",
+          "business_rule"
+        ],
+        "write": [],
+        "promote": []
+      },
+      "dependencies": {
+        "skills": [],
+        "assets": [
+          "requirement"
+        ]
+      },
+      "adapters": [],
+      "subskills": [
+        {
+          "skill_id": "qa-requirement-intelligence/business-rule-extraction",
+          "id": "business-rule-extraction",
+          "name": "Business Rule Extraction",
+          "version": "1.0.0",
+          "status": "active",
+          "category": "requirement",
+          "path": "skills/qa-requirement-intelligence/subskills/business-rule-extraction",
+          "license": "MIT",
+          "source": "original",
+          "permissions": {
+            "read": [
+              "qa-data/**",
+              "contracts/**",
+              "registry/skills.json"
+            ],
+            "propose": [
+              "business_rule"
+            ],
+            "write": [],
+            "promote": []
+          },
+          "dependencies": {
+            "skills": [
+              "qa-requirement-intelligence/requirement-decomposition"
+            ],
+            "assets": [
+              "requirement"
+            ]
+          },
+          "adapters": [],
+          "eval_cases": 2,
+          "eval_ids": [
+            "qa-requirement-intelligence__business-rule-extraction__001",
+            "qa-requirement-intelligence__business-rule-extraction__002"
+          ]
+        },
+        {
+          "skill_id": "qa-requirement-intelligence/requirement-ambiguity-analysis",
+          "id": "requirement-ambiguity-analysis",
+          "name": "Requirement Ambiguity Analysis",
+          "version": "1.0.0",
+          "status": "active",
+          "category": "requirement",
+          "path": "skills/qa-requirement-intelligence/subskills/requirement-ambiguity-analysis",
+          "license": "MIT",
+          "source": "original",
+          "permissions": {
+            "read": [
+              "qa-data/**",
+              "contracts/**",
+              "registry/skills.json"
+            ],
+            "propose": [
+              "requirement"
+            ],
+            "write": [],
+            "promote": []
+          },
+          "dependencies": {
+            "skills": [
+              "qa-requirement-intelligence/requirement-decomposition"
+            ],
+            "assets": [
+              "requirement"
+            ]
+          },
+          "adapters": [],
+          "eval_cases": 2,
+          "eval_ids": [
+            "qa-requirement-intelligence__requirement-ambiguity-analysis__001",
+            "qa-requirement-intelligence__requirement-ambiguity-analysis__002"
+          ]
+        },
+        {
+          "skill_id": "qa-requirement-intelligence/requirement-decomposition",
+          "id": "requirement-decomposition",
+          "name": "Requirement Decomposition",
+          "version": "1.0.0",
+          "status": "active",
+          "category": "requirement",
+          "path": "skills/qa-requirement-intelligence/subskills/requirement-decomposition",
+          "license": "MIT",
+          "source": "original",
+          "permissions": {
+            "read": [
+              "qa-data/**",
+              "contracts/**",
+              "registry/skills.json"
+            ],
+            "propose": [
+              "requirement"
+            ],
+            "write": [],
+            "promote": []
+          },
+          "dependencies": {
+            "skills": [],
+            "assets": []
+          },
+          "adapters": [],
+          "eval_cases": 2,
+          "eval_ids": [
+            "qa-requirement-intelligence__requirement-decomposition__001",
+            "qa-requirement-intelligence__requirement-decomposition__002"
+          ]
+        }
+      ]
+    },
+    {
+      "bundle_id": "qa-scenario-engineering",
+      "name": "Scenario Engineering",
+      "version": "1.0.0",
+      "category": "scenario",
+      "status": "active",
+      "license": "MIT",
+      "source": "original",
+      "path": "skills/qa-scenario-engineering",
+      "subskill_count": 3,
+      "eval_cases": 1,
+      "permissions": {
+        "read": [
+          "qa-data/**",
+          "contracts/**",
+          "registry/skills.json"
+        ],
+        "propose": [
+          "scenario"
+        ],
+        "write": [],
+        "promote": []
+      },
+      "dependencies": {
+        "skills": [
+          "qa-requirement-intelligence/requirement-decomposition",
+          "qa-requirement-intelligence/business-rule-extraction"
+        ],
+        "assets": [
+          "requirement",
+          "business_rule"
+        ]
+      },
+      "adapters": [],
+      "subskills": [
+        {
+          "skill_id": "qa-scenario-engineering/edge-case-discovery",
+          "id": "edge-case-discovery",
+          "name": "Edge Case Discovery",
+          "version": "1.0.0",
+          "status": "active",
+          "category": "scenario",
+          "path": "skills/qa-scenario-engineering/subskills/edge-case-discovery",
+          "license": "MIT",
+          "source": "original",
+          "permissions": {
+            "read": [
+              "qa-data/**",
+              "contracts/**",
+              "registry/skills.json"
+            ],
+            "propose": [
+              "scenario"
+            ],
+            "write": [],
+            "promote": []
+          },
+          "dependencies": {
+            "skills": [
+              "qa-requirement-intelligence/business-rule-extraction"
+            ],
+            "assets": [
+              "business_rule"
+            ]
+          },
+          "adapters": [],
+          "eval_cases": 2,
+          "eval_ids": [
+            "qa-scenario-engineering__edge-case-discovery__001",
+            "qa-scenario-engineering__edge-case-discovery__002"
+          ]
+        },
+        {
+          "skill_id": "qa-scenario-engineering/scenario-generation",
+          "id": "scenario-generation",
+          "name": "Scenario Generation",
+          "version": "1.0.0",
+          "status": "active",
+          "category": "scenario",
+          "path": "skills/qa-scenario-engineering/subskills/scenario-generation",
+          "license": "MIT",
+          "source": "original",
+          "permissions": {
+            "read": [
+              "qa-data/**",
+              "contracts/**",
+              "registry/skills.json"
+            ],
+            "propose": [
+              "scenario"
+            ],
+            "write": [],
+            "promote": []
+          },
+          "dependencies": {
+            "skills": [
+              "qa-requirement-intelligence/requirement-decomposition"
+            ],
+            "assets": [
+              "requirement"
+            ]
+          },
+          "adapters": [],
+          "eval_cases": 2,
+          "eval_ids": [
+            "qa-scenario-engineering__scenario-generation__001",
+            "qa-scenario-engineering__scenario-generation__002"
+          ]
+        },
+        {
+          "skill_id": "qa-scenario-engineering/state-transition-analysis",
+          "id": "state-transition-analysis",
+          "name": "State Transition Analysis",
+          "version": "1.0.0",
+          "status": "active",
+          "category": "scenario",
+          "path": "skills/qa-scenario-engineering/subskills/state-transition-analysis",
+          "license": "MIT",
+          "source": "original",
+          "permissions": {
+            "read": [
+              "qa-data/**",
+              "contracts/**",
+              "registry/skills.json"
+            ],
+            "propose": [
+              "scenario"
+            ],
+            "write": [],
+            "promote": []
+          },
+          "dependencies": {
+            "skills": [
+              "qa-requirement-intelligence/business-rule-extraction"
+            ],
+            "assets": [
+              "business_rule"
+            ]
+          },
+          "adapters": [],
+          "eval_cases": 2,
+          "eval_ids": [
+            "qa-scenario-engineering__state-transition-analysis__001",
+            "qa-scenario-engineering__state-transition-analysis__002"
+          ]
+        }
+      ]
+    },
+    {
+      "bundle_id": "qa-test-automation",
+      "name": "Test Automation",
+      "version": "1.0.0",
+      "category": "automation",
+      "status": "active",
+      "license": "MIT",
+      "source": "original",
+      "path": "skills/qa-test-automation",
+      "subskill_count": 1,
+      "eval_cases": 1,
+      "permissions": {
+        "read": [
+          "qa-data/**",
+          "contracts/**",
+          "registry/skills.json"
+        ],
+        "propose": [
+          "test_script"
+        ],
+        "write": [
+          "test_script"
+        ],
+        "promote": []
+      },
+      "dependencies": {
+        "skills": [
+          "qa-test-design/test-case-generation"
+        ],
+        "assets": [
+          "test_case",
+          "test_data"
+        ]
+      },
+      "adapters": [
+        "api",
+        "browser",
+        "mobile",
+        "integration"
+      ],
+      "subskills": [
+        {
+          "skill_id": "qa-test-automation/test-automation-generation",
+          "id": "test-automation-generation",
+          "name": "Test Automation Generation",
+          "version": "1.0.0",
+          "status": "active",
+          "category": "automation",
+          "path": "skills/qa-test-automation/subskills/test-automation-generation",
+          "license": "MIT",
+          "source": "original",
+          "permissions": {
+            "read": [
+              "qa-data/**",
+              "contracts/**",
+              "registry/skills.json"
+            ],
+            "propose": [],
+            "write": [
+              "test_script"
+            ],
+            "promote": []
+          },
+          "dependencies": {
+            "skills": [
+              "qa-test-design/test-case-generation"
+            ],
+            "assets": [
+              "test_case",
+              "test_data"
+            ]
+          },
+          "adapters": [],
+          "eval_cases": 2,
+          "eval_ids": [
+            "qa-test-automation__test-automation-generation__001",
+            "qa-test-automation__test-automation-generation__002"
+          ]
+        }
+      ]
+    },
+    {
+      "bundle_id": "qa-test-design",
+      "name": "Test Design",
+      "version": "1.0.0",
+      "category": "design",
+      "status": "active",
+      "license": "MIT",
+      "source": "original",
+      "path": "skills/qa-test-design",
+      "subskill_count": 3,
+      "eval_cases": 1,
+      "permissions": {
+        "read": [
+          "qa-data/**",
+          "contracts/**",
+          "registry/skills.json"
+        ],
+        "propose": [
+          "test_case",
+          "evidence"
+        ],
+        "write": [],
+        "promote": []
+      },
+      "dependencies": {
+        "skills": [
+          "qa-scenario-engineering/scenario-generation",
+          "qa-asset-governance/relationship-discovery"
+        ],
+        "assets": [
+          "scenario",
+          "test_data",
+          "test_case",
+          "requirement"
+        ]
+      },
+      "adapters": [],
+      "subskills": [
+        {
+          "skill_id": "qa-test-design/coverage-validation",
+          "id": "coverage-validation",
+          "name": "Coverage Validation",
+          "version": "1.0.0",
+          "status": "active",
+          "category": "design",
+          "path": "skills/qa-test-design/subskills/coverage-validation",
+          "license": "MIT",
+          "source": "original",
+          "permissions": {
+            "read": [
+              "qa-data/**",
+              "contracts/**",
+              "registry/skills.json"
+            ],
+            "propose": [
+              "evidence"
+            ],
+            "write": [],
+            "promote": []
+          },
+          "dependencies": {
+            "skills": [
+              "qa-test-design/test-case-generation",
+              "qa-asset-governance/relationship-discovery"
+            ],
+            "assets": [
+              "requirement",
+              "scenario",
+              "test_case"
+            ]
+          },
+          "adapters": [],
+          "eval_cases": 2,
+          "eval_ids": [
+            "qa-test-design__coverage-validation__001",
+            "qa-test-design__coverage-validation__002"
+          ]
+        },
+        {
+          "skill_id": "qa-test-design/test-case-generation",
+          "id": "test-case-generation",
+          "name": "Test Case Generation",
+          "version": "1.0.0",
+          "status": "active",
+          "category": "design",
+          "path": "skills/qa-test-design/subskills/test-case-generation",
+          "license": "MIT",
+          "source": "original",
+          "permissions": {
+            "read": [
+              "qa-data/**",
+              "contracts/**",
+              "registry/skills.json"
+            ],
+            "propose": [
+              "test_case"
+            ],
+            "write": [],
+            "promote": []
+          },
+          "dependencies": {
+            "skills": [
+              "qa-scenario-engineering/scenario-generation"
+            ],
+            "assets": [
+              "scenario",
+              "test_data"
+            ]
+          },
+          "adapters": [],
+          "eval_cases": 2,
+          "eval_ids": [
+            "qa-test-design__test-case-generation__001",
+            "qa-test-design__test-case-generation__002"
+          ]
+        },
+        {
+          "skill_id": "qa-test-design/test-case-review",
+          "id": "test-case-review",
+          "name": "Test Case Review",
+          "version": "1.0.0",
+          "status": "active",
+          "category": "design",
+          "path": "skills/qa-test-design/subskills/test-case-review",
+          "license": "MIT",
+          "source": "original",
+          "permissions": {
+            "read": [
+              "qa-data/**",
+              "contracts/**",
+              "registry/skills.json"
+            ],
+            "propose": [
+              "evidence"
+            ],
+            "write": [],
+            "promote": []
+          },
+          "dependencies": {
+            "skills": [
+              "qa-test-design/test-case-generation"
+            ],
+            "assets": [
+              "test_case"
+            ]
+          },
+          "adapters": [],
+          "eval_cases": 2,
+          "eval_ids": [
+            "qa-test-design__test-case-review__001",
+            "qa-test-design__test-case-review__002"
+          ]
+        }
+      ]
+    },
+    {
+      "bundle_id": "qa-test-intelligence",
+      "name": "Test Intelligence",
+      "version": "1.0.0",
+      "category": "intelligence",
+      "status": "active",
+      "license": "MIT",
+      "source": "original",
+      "path": "skills/qa-test-intelligence",
+      "subskill_count": 3,
+      "eval_cases": 1,
+      "permissions": {
+        "read": [
+          "qa-data/**",
+          "contracts/**",
+          "registry/skills.json"
+        ],
+        "propose": [
+          "evidence"
+        ],
+        "write": [],
+        "promote": []
+      },
+      "dependencies": {
+        "skills": [
+          "qa-asset-governance/relationship-discovery"
+        ],
+        "assets": [
+          "requirement",
+          "test_case",
+          "scenario",
+          "test_script"
+        ]
+      },
+      "adapters": [],
+      "subskills": [
+        {
+          "skill_id": "qa-test-intelligence/impact-analysis",
+          "id": "impact-analysis",
+          "name": "Impact Analysis",
+          "version": "1.0.0",
+          "status": "active",
+          "category": "intelligence",
+          "path": "skills/qa-test-intelligence/subskills/impact-analysis",
+          "license": "MIT",
+          "source": "original",
+          "permissions": {
+            "read": [
+              "qa-data/**",
+              "contracts/**",
+              "registry/skills.json"
+            ],
+            "propose": [
+              "evidence"
+            ],
+            "write": [],
+            "promote": []
+          },
+          "dependencies": {
+            "skills": [
+              "qa-asset-governance/relationship-discovery"
+            ],
+            "assets": [
+              "requirement",
+              "test_case"
+            ]
+          },
+          "adapters": [],
+          "eval_cases": 2,
+          "eval_ids": [
+            "qa-test-intelligence__impact-analysis__001",
+            "qa-test-intelligence__impact-analysis__002"
+          ]
+        },
+        {
+          "skill_id": "qa-test-intelligence/test-execution-planning",
+          "id": "test-execution-planning",
+          "name": "Test Execution Planning",
+          "version": "1.0.0",
+          "status": "active",
+          "category": "intelligence",
+          "path": "skills/qa-test-intelligence/subskills/test-execution-planning",
+          "license": "MIT",
+          "source": "original",
+          "permissions": {
+            "read": [
+              "qa-data/**",
+              "contracts/**",
+              "registry/skills.json"
+            ],
+            "propose": [
+              "evidence"
+            ],
+            "write": [],
+            "promote": []
+          },
+          "dependencies": {
+            "skills": [
+              "qa-test-intelligence/test-set-curation"
+            ],
+            "assets": [
+              "test_script",
+              "test_case"
+            ]
+          },
+          "adapters": [],
+          "eval_cases": 2,
+          "eval_ids": [
+            "qa-test-intelligence__test-execution-planning__001",
+            "qa-test-intelligence__test-execution-planning__002"
+          ]
+        },
+        {
+          "skill_id": "qa-test-intelligence/test-set-curation",
+          "id": "test-set-curation",
+          "name": "Test Set Curation",
+          "version": "1.0.0",
+          "status": "active",
+          "category": "intelligence",
+          "path": "skills/qa-test-intelligence/subskills/test-set-curation",
+          "license": "MIT",
+          "source": "original",
+          "permissions": {
+            "read": [
+              "qa-data/**",
+              "contracts/**",
+              "registry/skills.json"
+            ],
+            "propose": [
+              "evidence"
+            ],
+            "write": [],
+            "promote": []
+          },
+          "dependencies": {
+            "skills": [
+              "qa-test-intelligence/impact-analysis"
+            ],
+            "assets": [
+              "test_case",
+              "scenario"
+            ]
+          },
+          "adapters": [],
+          "eval_cases": 2,
+          "eval_ids": [
+            "qa-test-intelligence__test-set-curation__001",
+            "qa-test-intelligence__test-set-curation__002"
+          ]
+        }
+      ]
+    }
+  ]
+}

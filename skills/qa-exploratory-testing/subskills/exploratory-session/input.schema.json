@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-qa-skills.local/skills/qa-exploratory-testing/subskills/exploratory-session/input.schema.json",
+  "title": "Exploratory Session input",
+  "description": "Invocation envelope for qa-exploratory-testing/exploratory-session. The caller supplies the goal, the asset ids in scope, the context keys this sub-skill needs and the declared parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "goal",
+    "asset_refs",
+    "context",
+    "parameters"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "pattern": "^req-[a-z0-9][a-z0-9._-]*$"
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 500
+    },
+    "asset_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._-]*$"
+      },
+      "description": "Asset ids in scope; empty only when the sub-skill creates the first asset of a chain."
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "charter_with_target_risk_focus_and_time_box",
+        "prior_findings_for_the_area"
+      ],
+      "properties": {
+        "charter_with_target_risk_focus_and_time_box": {
+          "type": "string",
+          "minLength": 1,
+          "description": "charter with target, risk focus and time box"
+        },
+        "prior_findings_for_the_area": {
+          "type": "string",
+          "minLength": 1,
+          "description": "prior findings for the area"
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "time_box_minutes": {
+          "description": "Session length in minutes.",
+          "type": "string",
+          "default": "45"
+        }
+      }
+    }
+  },
+  "x-skill-id": "qa-exploratory-testing/exploratory-session",
+  "x-skill-version": "1.0.0",
+  "x-input-asset-types": [
+    "requirement",
+    "scenario"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "bundle": "qa-exploratory-testing",
+  "skill_id": "qa-exploratory-testing",
+  "skill_version": "1.0.0",
+  "request": "Explore the new MFA re-issue flow for 45 minutes.",
+  "routed": [
+    {
+      "step": "agentic-browser-testing",
+      "output": [
+        "observed re-issue button enabled on an expired challenge"
+      ]
+    },
+    {
+      "step": "observability-driven-testing",
+      "output": [
+        "trace shows two challenge rows created"
+      ]
+    },
+    {
+      "step": "exploratory-session",
+      "output": [
+        "scenario + defect with evidence"
+      ]
+    }
+  ],
+  "handoff": "qa-asset-governance validates and promotes the harvested scenarios and defect."
+}

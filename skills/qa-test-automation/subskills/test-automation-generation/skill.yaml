@@ -1,0 +1,139 @@
+identity:
+  skill_id: qa-test-automation/test-automation-generation
+  name: Test Automation Generation
+  version: 1.0.0
+  kind: subskill
+  category: automation
+  description: Generates a deterministic test script for a reviewed test case through one of the api, browser, mobile or integration adapters.
+  bundle: qa-test-automation
+  status: active
+  license: MIT
+  source: original
+  owner: automation-squad
+objective: Produce a test script whose assertions map one to one onto test case steps and whose run produces bound evidence.
+non_goals:
+  - Do not generate scripts for unreviewed or rejected test cases.
+  - Do not edit the test case to fit the script; report the mismatch instead.
+triggers:
+  - A reviewed test case needs an automation script
+  - A script drifted from its test case and needs to be regenerated
+inputs:
+  asset_types:
+    - test_case
+    - test_data
+  context:
+    - reviewed test case with steps
+    - target environment name and adapter choice
+  parameters:
+    - name: adapter
+      description: Adapter used to generate the script.
+      default: api
+      enum:
+        - api
+        - browser
+        - mobile
+        - integration
+    - name: framework
+      description: Target test framework for the generated script.
+      default: "node:test"
+      enum:
+        - "node:test"
+        - playwright
+        - detox
+        - pytest
+outputs:
+  asset_types:
+    - test_script
+  artifacts:
+    - automation-report.md
+procedure:
+  steps:
+    - id: select-adapter
+      description: Select the adapter matching the case layer and record the reason.
+    - id: map-steps
+      description: Map every test case step to one action and one assertion id.
+    - id: seed-data
+      description: Reference deterministic test data or seed it inline with a fixed seed.
+    - id: add-flake-controls
+      description: Replace fixed sleeps with condition waits and add idempotent setup.
+    - id: declare-binding
+      description: Declare test_case_ids and the evidence the run must capture.
+  decision_points:
+    - id: unassertable-step
+      question: What if the adapter cannot assert a step?
+      rule: Emit a blocked script with the failing step id instead of weakening the assertion.
+    - id: deterministic-flag
+      question: Is the script deterministic?
+      rule: Set deterministic=true only when it uses no fixed sleeps, no wall-clock dependence and seeded data.
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - rewriting validation history
+constraints:
+  - Assertion ids map one to one onto test case steps.
+  - Scripts never contain credentials; they reference environment variable names only.
+validation:
+  static_rules:
+    - payload.adapter is one of api, browser, mobile, integration
+    - payload.assertions is non-empty and each assertion cites a test case step or expectation
+    - payload.deterministic=true requires flake_controls to list the wait and seed strategy
+    - the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+  runtime_requirements:
+    - Static checks only; any runtime claim must come from an evidence asset bound to run_id, build_id, commit and target.
+  evidence_requirements:
+    - Cite evidence assets by id; never cite external reports as if they were produced here.
+evaluation:
+  datasets:
+    - evals/test-automation-generation-001-contract.yaml
+    - evals/test-automation-generation-002-output.yaml
+  metrics:
+    - static_check_pass_rate
+    - schema_conformance
+    - resource_link_coverage
+  minimums:
+    static_check_pass_rate: 1
+    schema_conformance: 1
+    resource_link_coverage: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose: []
+  write:
+    - test_script
+  promote: []
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - fabricated evidence or validation records
+    - silent promotion of assets
+dependencies:
+  skills:
+    - qa-test-design/test-case-generation
+  assets:
+    - test_case
+    - test_data
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    test_script: script
+  require_provenance: true
+  required_relationships:
+    - asset_type: test_script
+      type: verifies
+      target_type: test_case
+  evidence_required: false

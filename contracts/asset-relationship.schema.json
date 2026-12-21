@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-qa-skills.local/contracts/asset-relationship.schema.json",
+  "title": "QA Asset Relationship",
+  "description": "A typed, directed edge between two QA assets. Relationships are the traceability backbone: requirement -> scenario -> test_case -> test_script -> evidence. They are versioned independently from the assets they connect and never mutate asset payloads.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "relationship_id",
+    "type",
+    "from",
+    "to",
+    "schema_version",
+    "created_at",
+    "provenance"
+  ],
+  "properties": {
+    "relationship_id": {
+      "type": "string",
+      "pattern": "^rel-[a-z0-9][a-z0-9._-]*$",
+      "description": "Stable relationship id, unique across the asset store."
+    },
+    "type": {
+      "enum": [
+        "derived_from",
+        "covers",
+        "verifies",
+        "reproduces",
+        "blocks",
+        "depends_on",
+        "produces",
+        "supersedes",
+        "validated_by",
+        "evidenced_by"
+      ],
+      "description": "Edge semantics. `derived_from` points upstream, `covers`/`verifies` point at what the asset proves."
+    },
+    "from": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$",
+      "description": "Source asset id."
+    },
+    "to": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$",
+      "description": "Target asset id."
+    },
+    "target_type": {
+      "enum": [
+        "requirement",
+        "business_rule",
+        "scenario",
+        "test_case",
+        "test_script",
+        "defect",
+        "evidence",
+        "test_data"
+      ]
+    },
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "confidence": {
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ]
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "reference"
+      ],
+      "properties": {
+        "source": {
+          "enum": [
+            "manual",
+            "skill",
+            "import",
+            "migration",
+            "incident",
+            "telemetry"
+          ]
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "skill_id": {
+          "type": "string"
+        },
+        "skill_version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "captured_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    }
+  }
+}

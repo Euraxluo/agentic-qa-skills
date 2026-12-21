@@ -1,0 +1,640 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-qa-skills.local/contracts/skill-contract.schema.json",
+  "title": "QA Skill Contract",
+  "description": "The single contract every bundle (`bundle.yaml`) and sub-skill (`skill.yaml`) in this repository must satisfy. Markdown is documentation; this schema is the machine-readable contract.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "identity",
+    "objective",
+    "non_goals",
+    "triggers",
+    "inputs",
+    "outputs",
+    "procedure",
+    "tools",
+    "constraints",
+    "validation",
+    "evaluation",
+    "permissions",
+    "dependencies",
+    "adapters",
+    "traceability_policy"
+  ],
+  "properties": {
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "skill_id",
+        "name",
+        "version",
+        "kind",
+        "category",
+        "description",
+        "status",
+        "license",
+        "source"
+      ],
+      "properties": {
+        "skill_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*(/[a-z0-9][a-z0-9-]*)?$",
+          "description": "`<bundle>` for kind=bundle, `<bundle>/<subskill>` for kind=subskill."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$"
+        },
+        "kind": {
+          "enum": [
+            "bundle",
+            "subskill"
+          ]
+        },
+        "category": {
+          "enum": [
+            "requirement",
+            "scenario",
+            "design",
+            "automation",
+            "intelligence",
+            "failure",
+            "governance",
+            "exploration",
+            "console"
+          ],
+          "description": "Functional category a bundle (and its sub-skills) belongs to."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 600
+        },
+        "bundle": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "status": {
+          "enum": [
+            "active",
+            "incubating",
+            "deprecated"
+          ]
+        },
+        "license": {
+          "type": "string",
+          "minLength": 2
+        },
+        "source": {
+          "enum": [
+            "original",
+            "adapted-with-attribution",
+            "upstream-derived"
+          ],
+          "description": "Provenance of the skill text itself. `original` means authored for this repository."
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 2
+        }
+      }
+    },
+    "objective": {
+      "type": "string",
+      "minLength": 20,
+      "maxLength": 600
+    },
+    "non_goals": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 5
+      }
+    },
+    "triggers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 5
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset_types",
+        "context",
+        "parameters"
+      ],
+      "properties": {
+        "asset_types": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "requirement",
+              "business_rule",
+              "scenario",
+              "test_case",
+              "test_script",
+              "defect",
+              "evidence",
+              "test_data"
+            ]
+          }
+        },
+        "context": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 3
+          }
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "description"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*$"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 5
+              },
+              "default": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              },
+              "enum": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "outputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset_types",
+        "artifacts"
+      ],
+      "properties": {
+        "asset_types": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "requirement",
+              "business_rule",
+              "scenario",
+              "test_case",
+              "test_script",
+              "defect",
+              "evidence",
+              "test_data"
+            ]
+          }
+        },
+        "artifacts": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 3
+          }
+        }
+      }
+    },
+    "procedure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "steps",
+        "decision_points"
+      ],
+      "properties": {
+        "steps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "description"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 10
+              },
+              "gate": {
+                "type": "string",
+                "minLength": 5
+              }
+            }
+          }
+        },
+        "decision_points": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "question",
+              "rule"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "question": {
+                "type": "string",
+                "minLength": 10
+              },
+              "rule": {
+                "type": "string",
+                "minLength": 10
+              }
+            }
+          }
+        }
+      }
+    },
+    "tools": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "allowed",
+        "required",
+        "forbidden"
+      ],
+      "properties": {
+        "allowed": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 2
+          }
+        },
+        "required": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 2
+          }
+        },
+        "forbidden": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 2
+          }
+        }
+      }
+    },
+    "constraints": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 5
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "static_rules",
+        "runtime_requirements",
+        "evidence_requirements"
+      ],
+      "properties": {
+        "static_rules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 5
+          }
+        },
+        "runtime_requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 5
+          }
+        },
+        "evidence_requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 5
+          }
+        }
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "datasets",
+        "metrics",
+        "minimums",
+        "oracle_policy"
+      ],
+      "properties": {
+        "datasets": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 2
+          }
+        },
+        "metrics": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 2
+          }
+        },
+        "minimums": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "description": "Minimum acceptable value per declared metric."
+        },
+        "oracle_policy": {
+          "enum": [
+            "static_only",
+            "static_plus_live",
+            "manual"
+          ],
+          "description": "What may be claimed as verified. This repository ships `static_only`: deterministic checks run, model/live oracles are reported as NOT_RUN."
+        }
+      }
+    },
+    "permissions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "read",
+        "propose",
+        "write",
+        "promote",
+        "forbidden_side_effects"
+      ],
+      "properties": {
+        "read": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 3
+          }
+        },
+        "propose": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "requirement",
+              "business_rule",
+              "scenario",
+              "test_case",
+              "test_script",
+              "defect",
+              "evidence",
+              "test_data"
+            ]
+          }
+        },
+        "write": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "requirement",
+              "business_rule",
+              "scenario",
+              "test_case",
+              "test_script",
+              "defect",
+              "evidence",
+              "test_data"
+            ]
+          }
+        },
+        "promote": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "requirement",
+              "business_rule",
+              "scenario",
+              "test_case",
+              "test_script",
+              "defect",
+              "evidence",
+              "test_data"
+            ]
+          }
+        },
+        "forbidden_side_effects": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 5
+          }
+        }
+      }
+    },
+    "dependencies": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "skills",
+        "assets"
+      ],
+      "properties": {
+        "skills": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*(/[a-z0-9][a-z0-9-]*)?$"
+          }
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "requirement",
+              "business_rule",
+              "scenario",
+              "test_case",
+              "test_script",
+              "defect",
+              "evidence",
+              "test_data"
+            ]
+          }
+        }
+      }
+    },
+    "adapters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "description"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "kind": {
+            "enum": [
+              "api",
+              "browser",
+              "mobile",
+              "integration",
+              "data",
+              "runtime"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "minLength": 10
+          },
+          "entry": {
+            "type": "string",
+            "minLength": 3
+          },
+          "metadata_only": {
+            "type": "boolean",
+            "description": "True when the entry is a documentation pointer rather than an executable adapter implementation."
+          }
+        }
+      }
+    },
+    "traceability_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset_id_prefixes",
+        "require_provenance",
+        "required_relationships",
+        "evidence_required"
+      ],
+      "properties": {
+        "asset_id_prefixes": {
+          "type": "object",
+          "description": "Prefix each produced asset id must start with, keyed by asset type.",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          }
+        },
+        "require_provenance": {
+          "type": "boolean"
+        },
+        "required_relationships": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "asset_type",
+              "type",
+              "target_type"
+            ],
+            "properties": {
+              "asset_type": {
+                "enum": [
+                  "requirement",
+                  "business_rule",
+                  "scenario",
+                  "test_case",
+                  "test_script",
+                  "defect",
+                  "evidence",
+                  "test_data"
+                ]
+              },
+              "type": {
+                "type": "string",
+                "minLength": 3
+              },
+              "target_type": {
+                "enum": [
+                  "requirement",
+                  "business_rule",
+                  "scenario",
+                  "test_case",
+                  "test_script",
+                  "defect",
+                  "evidence",
+                  "test_data"
+                ]
+              },
+              "min_count": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "evidence_required": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

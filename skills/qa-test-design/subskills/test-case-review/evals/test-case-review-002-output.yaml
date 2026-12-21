@@ -1,0 +1,42 @@
+id: qa-test-design__test-case-review__002
+skill_id: qa-test-design/test-case-review
+title: Output traceability for test-case-review
+status: static
+oracle: static_only
+input:
+  kind: example_output
+  target: skills/qa-test-design/subskills/test-case-review/examples/test-case-review-output.json
+  description: The shipped sample output of qa-test-design/test-case-review.
+expected:
+  - the sample asset validates against contracts/asset-envelope.schema.json
+  - the sample payload validates against contracts/payloads/<asset_type>.schema.json
+  - the asset id prefix matches the declared id prefix for its asset type
+  - provenance and generation bind the skill id and skill version
+  - version_history ends at the asset version and records schema and skill version separately
+anti_patterns:
+  - an asset id whose prefix does not match its asset type
+  - provenance without a skill version, or a version history that disagrees with the asset version
+  - a sample output whose payload violates its payload contract
+  - claiming a live evaluation result that was never executed
+checks:
+  - id: example-matches-output-schema
+    type: json_schema
+    target: examples/test-case-review-output.json
+    schema: output.schema.json
+  - id: example-valid-envelope
+    type: asset_envelope
+    target: examples/test-case-review-output.json
+  - id: asset-id-prefix
+    type: asset_id_prefix
+    target: examples/test-case-review-output.json
+  - id: provenance-binds-skill
+    type: provenance_binding
+    target: examples/test-case-review-output.json
+  - id: version-triplet-independent
+    type: version_independence
+    target: examples/test-case-review-output.json
+  - id: no-live-claims
+    type: forbidden_regex
+    target: SKILL.md
+    pattern: "[Ll]ive[ -]eval[^\\n]*(passed|score|green)"
+notes: Static checks only. Runtime evidence for this asset is NOT_RUN until a real run binds evidence to run/build/commit/target.

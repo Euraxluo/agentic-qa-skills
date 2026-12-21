@@ -1,0 +1,115 @@
+{
+  "asset_id": "scn-mfa-challenge-expires-at-boundary",
+  "asset_type": "scenario",
+  "schema_version": "1.0.0",
+  "version": 1,
+  "lifecycle": "validated",
+  "maturity": "developing",
+  "title": "A challenge exactly at the 300 second boundary is rejected",
+  "summary": "Boundary scenario derived from the validity window rule.",
+  "scope": {
+    "components": [
+      "auth-service"
+    ],
+    "requirements": [
+      "AUTH-221"
+    ],
+    "environment": "staging"
+  },
+  "tags": [
+    "auth",
+    "mfa",
+    "boundary"
+  ],
+  "provenance": [
+    {
+      "source": "skill",
+      "reference": "skills/qa-scenario-engineering/subskills/edge-case-discovery/SKILL.md",
+      "captured_at": "2026-12-18T11:30:00.000Z",
+      "captured_by": "qa-scenario-engineering:edge-case-discovery",
+      "skill_id": "qa-scenario-engineering/edge-case-discovery",
+      "skill_version": "1.0.0"
+    }
+  ],
+  "generation": {
+    "origin": "skill",
+    "skill_id": "qa-scenario-engineering/edge-case-discovery",
+    "skill_version": "1.0.0",
+    "generated_at": "2026-12-18T11:30:00.000Z"
+  },
+  "relationships": [
+    {
+      "relationship_id": "rel-scn-boundary-derived",
+      "type": "derived_from",
+      "from": "scn-mfa-challenge-expires-at-boundary",
+      "to": "rule-mfa-challenge-window",
+      "target_type": "business_rule",
+      "schema_version": "1.0.0",
+      "created_at": "2026-12-18T11:30:00.000Z",
+      "confidence": "high",
+      "rationale": "Boundary technique applied to the age < 300s condition.",
+      "provenance": {
+        "source": "skill",
+        "reference": "qa-scenario-engineering/edge-case-discovery"
+      }
+    }
+  ],
+  "relationship_refs": [],
+  "validation_records": [
+    {
+      "record_id": "rec-scn-boundary-static-1",
+      "kind": "static",
+      "result": "pass",
+      "validator": "harness/run-evals.mjs",
+      "validator_version": "1.0.0",
+      "validated_at": "2026-12-18T11:35:00.000Z",
+      "skill_id": "qa-asset-governance/asset-validation",
+      "skill_version": "1.0.0",
+      "checks": [
+        {
+          "id": "envelope-structure",
+          "status": "pass"
+        },
+        {
+          "id": "payload-structure",
+          "status": "pass"
+        },
+        {
+          "id": "relationship-contract",
+          "status": "pass"
+        }
+      ]
+    }
+  ],
+  "evidence_refs": [],
+  "version_history": [
+    {
+      "version": 1,
+      "changed_at": "2026-12-18T11:30:00.000Z",
+      "changed_by": "qa-scenario-engineering:edge-case-discovery",
+      "skill_id": "qa-scenario-engineering/edge-case-discovery",
+      "skill_version": "1.0.0",
+      "schema_version": "1.0.0",
+      "summary": "Boundary scenario for the 300 second limit."
+    }
+  ],
+  "revalidation_required": false,
+  "revalidation_reasons": [],
+  "payload": {
+    "actor": "registered user completing a second factor",
+    "given": [
+      "a pending MFA challenge whose age is exactly 300 seconds"
+    ],
+    "when": [
+      "the user submits the correct one-time code"
+    ],
+    "then": [
+      "the API responds with challenge_expired and the challenge stays unconsumed"
+    ],
+    "type": "edge_case",
+    "risk_level": "high",
+    "data_needs": [
+      "a seeded challenge age of exactly 300 seconds"
+    ]
+  }
+}

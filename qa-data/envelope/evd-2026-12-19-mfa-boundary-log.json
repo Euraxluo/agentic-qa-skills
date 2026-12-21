@@ -1,0 +1,131 @@
+{
+  "asset_id": "evd-2026-12-19-mfa-boundary-log",
+  "asset_type": "evidence",
+  "schema_version": "1.0.0",
+  "version": 1,
+  "lifecycle": "reviewed",
+  "maturity": "developing",
+  "title": "Run log: boundary challenge accepted with HTTP 200",
+  "summary": "Bound log evidence for the boundary defect from run-2026-12-19-01.",
+  "scope": {
+    "components": [
+      "auth-service"
+    ],
+    "requirements": [
+      "AUTH-221"
+    ],
+    "environment": "staging"
+  },
+  "tags": [
+    "auth",
+    "mfa",
+    "evidence"
+  ],
+  "provenance": [
+    {
+      "source": "telemetry",
+      "reference": "run-2026-12-19-01",
+      "captured_at": "2026-12-19T18:30:00.000Z",
+      "captured_by": "ci-runner",
+      "skill_id": "qa-exploratory-testing/observability-driven-testing",
+      "skill_version": "1.0.0"
+    }
+  ],
+  "generation": {
+    "origin": "skill",
+    "skill_id": "qa-exploratory-testing/observability-driven-testing",
+    "skill_version": "1.0.0",
+    "generated_at": "2026-12-19T18:30:00.000Z"
+  },
+  "relationships": [
+    {
+      "relationship_id": "rel-evd-log-derived-script",
+      "type": "derived_from",
+      "from": "evd-2026-12-19-mfa-boundary-log",
+      "to": "script-mfa-challenge-expired-api",
+      "target_type": "test_script",
+      "schema_version": "1.0.0",
+      "created_at": "2026-12-19T18:30:00.000Z",
+      "confidence": "high",
+      "rationale": "Captured while executing the expired challenge script.",
+      "provenance": {
+        "source": "skill",
+        "reference": "qa-exploratory-testing/observability-driven-testing"
+      }
+    }
+  ],
+  "relationship_refs": [],
+  "validation_records": [
+    {
+      "record_id": "rec-evd-log-static-1",
+      "kind": "static",
+      "result": "pass",
+      "validator": "harness/run-evals.mjs",
+      "validator_version": "1.0.0",
+      "validated_at": "2026-12-19T18:35:00.000Z",
+      "skill_id": "qa-asset-governance/asset-validation",
+      "skill_version": "1.0.0",
+      "checks": [
+        {
+          "id": "envelope-structure",
+          "status": "pass"
+        },
+        {
+          "id": "payload-structure",
+          "status": "pass"
+        },
+        {
+          "id": "runtime-binding",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "record_id": "rec-evd-log-review-1",
+      "kind": "review",
+      "result": "pass",
+      "validator": "qa-test-design/test-case-review",
+      "validator_version": "1.0.0",
+      "validated_at": "2026-12-20T10:10:00.000Z",
+      "skill_id": "qa-test-design/test-case-review",
+      "skill_version": "1.0.0",
+      "review": {
+        "reviewer": "qa-critic",
+        "decision": "approved",
+        "notes": "Rubric tc-rubric-v1 applied."
+      },
+      "checks": [
+        {
+          "id": "rubric-tc-rubric-v1",
+          "status": "pass"
+        }
+      ]
+    }
+  ],
+  "evidence_refs": [],
+  "version_history": [
+    {
+      "version": 1,
+      "changed_at": "2026-12-19T18:30:00.000Z",
+      "changed_by": "qa-exploratory-testing:observability-driven-testing",
+      "skill_id": "qa-exploratory-testing/observability-driven-testing",
+      "skill_version": "1.0.0",
+      "schema_version": "1.0.0",
+      "summary": "Captured the failing run log with its runtime binding."
+    }
+  ],
+  "revalidation_required": false,
+  "revalidation_reasons": [],
+  "payload": {
+    "kind": "log",
+    "run_id": "run-2026-12-19-01",
+    "build_id": "build-20261219-1",
+    "commit": "c9e0f10",
+    "target": "staging/auth-service",
+    "uri": "artifacts/run-2026-12-19-01/mfa-boundary-log.txt",
+    "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "captured_at": "2026-12-19T18:30:00.000Z",
+    "summary": "Verify endpoint answered 200 for a challenge aged exactly 300 seconds.",
+    "status": "fail"
+  }
+}

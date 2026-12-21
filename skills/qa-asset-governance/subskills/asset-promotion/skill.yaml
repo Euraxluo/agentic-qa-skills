@@ -1,0 +1,167 @@
+identity:
+  skill_id: qa-asset-governance/asset-promotion
+  name: Asset Promotion
+  version: 1.0.0
+  kind: subskill
+  category: governance
+  description: Decides lifecycle promotion from validation, review and runtime evidence and refuses promotion when the chain is incomplete.
+  bundle: qa-asset-governance
+  status: active
+  license: MIT
+  source: original
+  owner: governance-squad
+objective: Move an asset up the lifecycle only when the required records exist and pass, and record the promotion decision with its reasons.
+non_goals:
+  - Do not promote an asset to proven without a bound runtime record and resolvable evidence.
+  - Do not promote on the strength of a verbal approval; reviews must be recorded.
+triggers:
+  - An asset is validated and its producer asks for promotion
+  - A release gate requires proven assets for critical coverage
+inputs:
+  asset_types:
+    - requirement
+    - business_rule
+    - scenario
+    - test_case
+    - test_script
+    - defect
+    - evidence
+    - test_data
+  context:
+    - asset with validation and review records
+    - target lifecycle level
+  parameters:
+    - name: target_level
+      description: Lifecycle level requested.
+      default: validated
+      enum:
+        - validated
+        - reviewed
+        - proven
+        - trusted
+outputs:
+  asset_types:
+    - requirement
+    - business_rule
+    - scenario
+    - test_case
+    - test_script
+    - defect
+    - evidence
+    - test_data
+  artifacts:
+    - promotion-decision.json
+procedure:
+  steps:
+    - id: check-chain
+      description: Check which required records exist for the target level.
+    - id: check-evidence
+      description: Resolve every evidence reference and confirm its runtime binding.
+    - id: check-provenance
+      description: For trusted, confirm at least two independent provenance sources.
+    - id: decide
+      description: Promote, hold, or demote with the reasons recorded.
+  decision_points:
+    - id: chain-incomplete
+      question: A required record is missing - promote or hold?
+      rule: Hold. Report the missing record kind and keep the current lifecycle level.
+    - id: evidence-unbound
+      question: Evidence exists but has no runtime binding - acceptable?
+      rule: "Not acceptable: an unbound evidence asset cannot support the proven level."
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - rewriting validation history
+constraints:
+  - Promotion decisions cite the record ids they rely on.
+  - A demotion is recorded with a reason, never silently applied.
+validation:
+  static_rules:
+    - proven requires a passing runtime record with run_id, build_id, commit and target
+    - reviewed requires a passing review record naming the reviewer
+    - trusted requires at least two independent provenance sources
+    - the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+  runtime_requirements:
+    - Static checks only; any runtime claim must come from an evidence asset bound to run_id, build_id, commit and target.
+  evidence_requirements:
+    - Evidence cited for promotion must resolve to an evidence asset with a complete runtime binding.
+evaluation:
+  datasets:
+    - evals/asset-promotion-001-contract.yaml
+    - evals/asset-promotion-002-output.yaml
+  metrics:
+    - static_check_pass_rate
+    - schema_conformance
+    - resource_link_coverage
+  minimums:
+    static_check_pass_rate: 1
+    schema_conformance: 1
+    resource_link_coverage: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose: []
+  write:
+    - requirement
+    - business_rule
+    - scenario
+    - test_case
+    - test_script
+    - defect
+    - evidence
+    - test_data
+  promote:
+    - requirement
+    - business_rule
+    - scenario
+    - test_case
+    - test_script
+    - defect
+    - evidence
+    - test_data
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - fabricated evidence or validation records
+    - silent promotion of assets
+dependencies:
+  skills:
+    - qa-asset-governance/asset-validation
+  assets:
+    - requirement
+    - business_rule
+    - scenario
+    - test_case
+    - test_script
+    - defect
+    - evidence
+    - test_data
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    requirement: req
+    business_rule: rule
+    scenario: scn
+    test_case: tc
+    test_script: script
+    defect: def
+    evidence: evd
+    test_data: data
+  require_provenance: true
+  required_relationships: []
+  evidence_required: true

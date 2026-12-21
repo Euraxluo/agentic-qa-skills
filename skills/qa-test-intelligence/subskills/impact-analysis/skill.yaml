@@ -1,0 +1,127 @@
+identity:
+  skill_id: qa-test-intelligence/impact-analysis
+  name: Impact Analysis
+  version: 1.0.0
+  kind: subskill
+  category: intelligence
+  description: Maps a change (pull request, commit, incident or component) to impacted components and QA assets using declared relationships and scope.
+  bundle: qa-test-intelligence
+  status: active
+  license: MIT
+  source: original
+  owner: intelligence-squad
+objective: Produce an impact report that lists impacted components, affected assets with reasons, and gaps where no asset covers the change.
+non_goals:
+  - Do not modify assets or write test cases; the report is read-only output.
+  - Do not claim impact without a stated path from the change to the asset.
+triggers:
+  - A pull request or commit lands and needs a regression scope
+  - An incident points at a component and the team needs to know what else could break
+inputs:
+  asset_types:
+    - requirement
+    - scenario
+    - test_case
+    - test_script
+  context:
+    - changed component or file list
+    - change description or incident summary
+  parameters:
+    - name: strategy
+      description: How impact is propagated.
+      default: relationships
+      enum:
+        - relationships
+        - component
+        - incident
+outputs:
+  asset_types:
+    - evidence
+  artifacts:
+    - impact-report.json
+procedure:
+  steps:
+    - id: normalise-change
+      description: Reduce the change to components, modules and behaviour keywords.
+    - id: walk-relationships
+      description: Walk declared relationships from impacted requirements and scenarios to assets.
+    - id: widen-by-scope
+      description: Add assets sharing the component scope and the same risk class.
+    - id: report-gaps
+      description: Report changed behaviour that no asset covers.
+  decision_points:
+    - id: indirect-impact
+      question: Does a shared component make this asset impacted?
+      rule: Count indirect impact only when a declared relationship or the same component scope creates the path; otherwise list it as a review candidate.
+    - id: gap-vs-impact
+      question: Is this an impacted asset or a coverage gap?
+      rule: If no asset exists for the changed behaviour, report a gap instead of stretching an unrelated asset.
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - rewriting validation history
+constraints:
+  - Every impacted asset entry names the path that produced it.
+  - Gaps are reported separately from impacts.
+validation:
+  static_rules:
+    - every impacted entry cites at least one requirement or relationship id as its reason
+    - the report lists changed components and the strategy used
+    - gaps are listed with the affected component and behaviour
+    - the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+  runtime_requirements:
+    - Static checks only; any runtime claim must come from an evidence asset bound to run_id, build_id, commit and target.
+  evidence_requirements:
+    - Cite evidence assets by id; never cite external reports as if they were produced here.
+evaluation:
+  datasets:
+    - evals/impact-analysis-001-contract.yaml
+    - evals/impact-analysis-002-output.yaml
+  metrics:
+    - static_check_pass_rate
+    - schema_conformance
+    - resource_link_coverage
+  minimums:
+    static_check_pass_rate: 1
+    schema_conformance: 1
+    resource_link_coverage: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose:
+    - evidence
+  write: []
+  promote: []
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - fabricated evidence or validation records
+    - silent promotion of assets
+dependencies:
+  skills:
+    - qa-asset-governance/relationship-discovery
+  assets:
+    - requirement
+    - test_case
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    evidence: evd
+  require_provenance: true
+  required_relationships: []
+  evidence_required: true

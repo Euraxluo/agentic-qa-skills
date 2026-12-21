@@ -1,0 +1,49 @@
+id: qa-failure-intelligence__regression-analysis__001
+skill_id: qa-failure-intelligence/regression-analysis
+title: Contract and resource integrity for regression-analysis
+status: static
+oracle: static_only
+input:
+  kind: skill_package
+  target: skills/qa-failure-intelligence/subskills/regression-analysis
+  description: The shipped package of qa-failure-intelligence/regression-analysis as committed in this repository.
+  sample:
+    request_id: req-sample-001
+    goal: concrete goal for the eval input sample
+    asset_refs: []
+    context:
+      defect_with_root_cause_and_evidence: concrete defect with root cause and evidence for the eval input sample
+      existing_cases_covering_the_component: concrete existing cases covering the component for the eval input sample
+    parameters:
+      scope: new_case
+expected:
+  - skill.yaml validates against contracts/skill-contract.schema.json
+  - SKILL.md frontmatter declares name, version, triggers, inputs and outputs
+  - input.schema.json and output.schema.json are valid JSON Schema documents
+  - validation.yaml declares at least one static rule
+  - every file under references/ and examples/ is linked from SKILL.md
+anti_patterns:
+  - a contract field present in Markdown but missing from skill.yaml
+  - an example or reference file that no document links to
+  - a validation rule declared in prose without a machine-readable counterpart
+checks:
+  - id: contract-valid
+    type: contract
+  - id: frontmatter-complete
+    type: frontmatter
+  - id: input-schema-document
+    type: json_schema_document
+    target: input.schema.json
+  - id: output-schema-document
+    type: json_schema_document
+    target: output.schema.json
+  - id: validation-rules-declared
+    type: yaml_field_non_empty
+    target: validation.yaml
+    field: static_rules
+  - id: resources-linked
+    type: resource_links
+  - id: input-conforms-to-schema
+    type: eval_input_schema
+    schema: input.schema.json
+notes: Static checks only. No model was invoked, so this case never claims live or behavioural results.

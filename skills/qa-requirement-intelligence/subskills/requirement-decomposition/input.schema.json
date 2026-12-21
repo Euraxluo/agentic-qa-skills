@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-qa-skills.local/skills/qa-requirement-intelligence/subskills/requirement-decomposition/input.schema.json",
+  "title": "Requirement Decomposition input",
+  "description": "Invocation envelope for qa-requirement-intelligence/requirement-decomposition. The caller supplies the goal, the asset ids in scope, the context keys this sub-skill needs and the declared parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "goal",
+    "asset_refs",
+    "context",
+    "parameters"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "pattern": "^req-[a-z0-9][a-z0-9._-]*$"
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 500
+    },
+    "asset_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._-]*$"
+      },
+      "description": "Asset ids in scope; empty only when the sub-skill creates the first asset of a chain."
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requirement_source_text_with_a_ticket_or_document_reference",
+        "target_component_and_owner"
+      ],
+      "properties": {
+        "requirement_source_text_with_a_ticket_or_document_reference": {
+          "type": "string",
+          "minLength": 1,
+          "description": "requirement source text with a ticket or document reference"
+        },
+        "target_component_and_owner": {
+          "type": "string",
+          "minLength": 1,
+          "description": "target component and owner"
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "granularity": {
+          "description": "How aggressively obligations are split.",
+          "enum": [
+            "atomic",
+            "coarse"
+          ],
+          "default": "atomic"
+        }
+      }
+    }
+  },
+  "x-skill-id": "qa-requirement-intelligence/requirement-decomposition",
+  "x-skill-version": "1.0.0",
+  "x-input-asset-types": [
+    "requirement"
+  ]
+}

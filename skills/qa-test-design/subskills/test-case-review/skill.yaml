@@ -1,0 +1,121 @@
+identity:
+  skill_id: qa-test-design/test-case-review
+  name: Test Case Review
+  version: 1.0.0
+  kind: subskill
+  category: design
+  description: Applies a fixed rubric to drafted test cases and returns approve or rework with the specific failing rule per case.
+  bundle: qa-test-design
+  status: active
+  license: MIT
+  source: original
+  owner: design-squad
+objective: Produce a review record per test case that names the rubric rule ids it fails, so rework is mechanical rather than opinionated.
+non_goals:
+  - Do not rewrite the test case inside the review; return findings and let generation rework them.
+  - Do not approve a case whose expected result is not observable.
+triggers:
+  - A batch of drafted test cases is ready for a quality gate
+  - A test case failed in review and needs a re-review after rework
+inputs:
+  asset_types:
+    - test_case
+  context:
+    - drafted test case with steps and expected result
+    - the review rubric version
+  parameters:
+    - name: rubric
+      description: Rubric identifier applied to the batch.
+      default: tc-rubric-v1
+outputs:
+  asset_types:
+    - evidence
+  artifacts:
+    - test-case-review.json
+procedure:
+  steps:
+    - id: load-rubric
+      description: Load the rubric rule ids and their acceptance thresholds.
+    - id: check-observability
+      description: Check each expectation is observable from outside the system.
+    - id: check-granularity
+      description: Check one action and one expectation per step.
+    - id: check-traceability
+      description: Check the case links to a scenario and names its data needs.
+    - id: decide
+      description: Approve, or return rework with the failing rule ids attached.
+  decision_points:
+    - id: approve-or-rework
+      question: Approve or request rework?
+      rule: Any failing rule with severity blocker means rework; warnings alone never block the batch.
+    - id: needs-human
+      question: Does this case need a human reviewer instead of the rubric?
+      rule: Escalate when the expected result depends on an unstated product decision, and record it as an ambiguity instead.
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - rewriting validation history
+constraints:
+  - Review findings cite a rubric rule id; free-form opinions are not findings.
+  - A review never edits the reviewed asset in place.
+validation:
+  static_rules:
+    - every finding references a rubric rule id and a severity of blocker or warning
+    - approve decisions carry zero blocker findings
+    - each review record names the reviewed asset id and its version
+    - the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+  runtime_requirements:
+    - Static checks only; any runtime claim must come from an evidence asset bound to run_id, build_id, commit and target.
+  evidence_requirements:
+    - Cite evidence assets by id; never cite external reports as if they were produced here.
+evaluation:
+  datasets:
+    - evals/test-case-review-001-contract.yaml
+    - evals/test-case-review-002-output.yaml
+  metrics:
+    - static_check_pass_rate
+    - schema_conformance
+    - resource_link_coverage
+  minimums:
+    static_check_pass_rate: 1
+    schema_conformance: 1
+    resource_link_coverage: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose:
+    - evidence
+  write: []
+  promote: []
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - fabricated evidence or validation records
+    - silent promotion of assets
+dependencies:
+  skills:
+    - qa-test-design/test-case-generation
+  assets:
+    - test_case
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    evidence: evd
+  require_provenance: true
+  required_relationships: []
+  evidence_required: true

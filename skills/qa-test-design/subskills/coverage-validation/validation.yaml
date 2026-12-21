@@ -1,0 +1,38 @@
+skill_id: qa-test-design/coverage-validation
+skill_version: 1.0.0
+contract_version: 1.0.0
+oracle_policy: static_only
+static_rules:
+  - id: COVERAGE_VALIDATION_V1
+    statement: the report lists covered and uncovered requirement ids explicitly
+    severity: error
+    enforcement: declaration_only
+    enforceable_by: []
+  - id: COVERAGE_VALIDATION_V2
+    statement: every uncovered entry names the gap class (no-scenario, no-case, no-assertion)
+    severity: error
+    enforcement: declaration_only
+    enforceable_by: []
+  - id: COVERAGE_VALIDATION_V3
+    statement: coverage percentage equals covered divided by in-scope requirements
+    severity: error
+    enforcement: static_check
+    enforceable_by:
+      - scripts/check.mjs
+      - harness/run-evals.mjs
+      - "evals/coverage-validation-002-output.yaml#coverage-profile"
+  - id: COVERAGE_VALIDATION_PACKAGE_INTEGRITY
+    statement: the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+    severity: error
+    enforcement: static_check
+    enforceable_by:
+      - scripts/check.mjs
+      - harness/run-evals.mjs
+      - "evals/coverage-validation-001-contract.yaml#contract-valid"
+      - "evals/coverage-validation-002-output.yaml#example-valid-envelope"
+      - "evals/coverage-validation-001-contract.yaml#input-conforms-to-schema"
+runtime_requirements:
+  - Static checks only; any runtime claim must come from an evidence asset bound to run_id, build_id, commit and target.
+evidence_requirements:
+  - Cite evidence assets by id; never cite external reports as if they were produced here.
+promotion_rule: Static checks may promote draft -> validated only. reviewed, proven and trusted require review, runtime and evidence records that a static harness cannot fabricate.

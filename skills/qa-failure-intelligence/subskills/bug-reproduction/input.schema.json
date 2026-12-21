@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-qa-skills.local/skills/qa-failure-intelligence/subskills/bug-reproduction/input.schema.json",
+  "title": "Bug Reproduction input",
+  "description": "Invocation envelope for qa-failure-intelligence/bug-reproduction. The caller supplies the goal, the asset ids in scope, the context keys this sub-skill needs and the declared parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "goal",
+    "asset_refs",
+    "context",
+    "parameters"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "pattern": "^req-[a-z0-9][a-z0-9._-]*$"
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 500
+    },
+    "asset_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._-]*$"
+      },
+      "description": "Asset ids in scope; empty only when the sub-skill creates the first asset of a chain."
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "triaged_category_with_evidence_refs",
+        "environment_where_the_failure_was_observed"
+      ],
+      "properties": {
+        "triaged_category_with_evidence_refs": {
+          "type": "string",
+          "minLength": 1,
+          "description": "triaged category with evidence refs"
+        },
+        "environment_where_the_failure_was_observed": {
+          "type": "string",
+          "minLength": 1,
+          "description": "environment where the failure was observed"
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "attempts": {
+          "description": "Maximum reproduction attempts before reporting not reproducible.",
+          "type": "string",
+          "default": "5"
+        }
+      }
+    }
+  },
+  "x-skill-id": "qa-failure-intelligence/bug-reproduction",
+  "x-skill-version": "1.0.0",
+  "x-input-asset-types": [
+    "defect",
+    "test_case"
+  ]
+}

@@ -1,0 +1,35 @@
+skill_id: qa-scenario-engineering/edge-case-discovery
+skill_version: 1.0.0
+contract_version: 1.0.0
+oracle_policy: static_only
+static_rules:
+  - id: EDGE_CASE_DISCOVERY_V1
+    statement: each scenario records a derivation technique in payload.type or its rationale
+    severity: error
+    enforcement: declaration_only
+    enforceable_by: []
+  - id: EDGE_CASE_DISCOVERY_V2
+    statement: boundary scenarios use concrete values that appear in the source rule
+    severity: error
+    enforcement: declaration_only
+    enforceable_by: []
+  - id: EDGE_CASE_DISCOVERY_V3
+    statement: no edge scenario duplicates an existing scenario asset_id or behaviour
+    severity: error
+    enforcement: declaration_only
+    enforceable_by: []
+  - id: EDGE_CASE_DISCOVERY_PACKAGE_INTEGRITY
+    statement: the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+    severity: error
+    enforcement: static_check
+    enforceable_by:
+      - scripts/check.mjs
+      - harness/run-evals.mjs
+      - "evals/edge-case-discovery-001-contract.yaml#contract-valid"
+      - "evals/edge-case-discovery-002-output.yaml#example-valid-envelope"
+      - "evals/edge-case-discovery-001-contract.yaml#input-conforms-to-schema"
+runtime_requirements:
+  - Static checks only; any runtime claim must come from an evidence asset bound to run_id, build_id, commit and target.
+evidence_requirements:
+  - Cite evidence assets by id; never cite external reports as if they were produced here.
+promotion_rule: Static checks may promote draft -> validated only. reviewed, proven and trusted require review, runtime and evidence records that a static harness cannot fabricate.

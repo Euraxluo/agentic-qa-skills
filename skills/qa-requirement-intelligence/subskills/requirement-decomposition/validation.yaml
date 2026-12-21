@@ -1,0 +1,35 @@
+skill_id: qa-requirement-intelligence/requirement-decomposition
+skill_version: 1.0.0
+contract_version: 1.0.0
+oracle_policy: static_only
+static_rules:
+  - id: REQUIREMENT_DECOMPOSITION_V1
+    statement: asset_id matches ^req-[a-z0-9][a-z0-9._-]*$ and is unique in the store
+    severity: error
+    enforcement: declaration_only
+    enforceable_by: []
+  - id: REQUIREMENT_DECOMPOSITION_V2
+    statement: payload.acceptance_criteria is non-empty and every criterion has an ac- id and text of at least 5 characters
+    severity: error
+    enforcement: declaration_only
+    enforceable_by: []
+  - id: REQUIREMENT_DECOMPOSITION_V3
+    statement: provenance[] contains at least one entry with an external reference (ticket, PR or document)
+    severity: error
+    enforcement: declaration_only
+    enforceable_by: []
+  - id: REQUIREMENT_DECOMPOSITION_PACKAGE_INTEGRITY
+    statement: the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+    severity: error
+    enforcement: static_check
+    enforceable_by:
+      - scripts/check.mjs
+      - harness/run-evals.mjs
+      - "evals/requirement-decomposition-001-contract.yaml#contract-valid"
+      - "evals/requirement-decomposition-002-output.yaml#example-valid-envelope"
+      - "evals/requirement-decomposition-001-contract.yaml#input-conforms-to-schema"
+runtime_requirements:
+  - Static checks only; any runtime claim must come from an evidence asset bound to run_id, build_id, commit and target.
+evidence_requirements:
+  - Cite the source document reference in provenance[].reference; no evidence asset is required at draft stage.
+promotion_rule: Static checks may promote draft -> validated only. reviewed, proven and trusted require review, runtime and evidence records that a static harness cannot fabricate.

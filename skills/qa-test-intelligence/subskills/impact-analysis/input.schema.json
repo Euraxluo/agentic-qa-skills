@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-qa-skills.local/skills/qa-test-intelligence/subskills/impact-analysis/input.schema.json",
+  "title": "Impact Analysis input",
+  "description": "Invocation envelope for qa-test-intelligence/impact-analysis. The caller supplies the goal, the asset ids in scope, the context keys this sub-skill needs and the declared parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "goal",
+    "asset_refs",
+    "context",
+    "parameters"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "pattern": "^req-[a-z0-9][a-z0-9._-]*$"
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 500
+    },
+    "asset_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._-]*$"
+      },
+      "description": "Asset ids in scope; empty only when the sub-skill creates the first asset of a chain."
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "changed_component_or_file_list",
+        "change_description_or_incident_summary"
+      ],
+      "properties": {
+        "changed_component_or_file_list": {
+          "type": "string",
+          "minLength": 1,
+          "description": "changed component or file list"
+        },
+        "change_description_or_incident_summary": {
+          "type": "string",
+          "minLength": 1,
+          "description": "change description or incident summary"
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "strategy": {
+          "description": "How impact is propagated.",
+          "enum": [
+            "relationships",
+            "component",
+            "incident"
+          ],
+          "default": "relationships"
+        }
+      }
+    }
+  },
+  "x-skill-id": "qa-test-intelligence/impact-analysis",
+  "x-skill-version": "1.0.0",
+  "x-input-asset-types": [
+    "requirement",
+    "scenario",
+    "test_case",
+    "test_script"
+  ]
+}

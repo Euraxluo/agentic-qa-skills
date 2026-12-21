@@ -1,0 +1,124 @@
+identity:
+  skill_id: qa-failure-intelligence/flaky-test-detection
+  name: Flaky Test Detection
+  version: 1.0.0
+  kind: subskill
+  category: failure
+  description: Detects non-deterministic tests by comparing outcomes across identical builds and commits and separates flakiness from real breakage.
+  bundle: qa-failure-intelligence
+  status: active
+  license: MIT
+  source: original
+  owner: failure-squad
+objective: Decide whether a test is flaky, with the paired pass and fail evidence for the same build and commit, or prove that it is consistently broken.
+non_goals:
+  - Do not quarantine a test that fails consistently; that is a defect.
+  - Do not infer flakiness from a single retry that passed.
+triggers:
+  - A test passed on retry with the same build and commit
+  - The same test result differs between two runs of one build
+inputs:
+  asset_types:
+    - evidence
+    - test_script
+  context:
+    - run history for the script with statuses
+    - build and commit identifiers for each result
+  parameters:
+    - name: min_samples
+      description: Minimum paired results needed to classify flakiness.
+      default: "2"
+outputs:
+  asset_types:
+    - evidence
+  artifacts:
+    - flakiness-report.json
+procedure:
+  steps:
+    - id: group-results
+      description: Group results by script, build and commit.
+    - id: find-disagreement
+      description: Find groups where the same build and commit produced both pass and fail.
+    - id: separate-breakage
+      description: Separate consistently failing scripts from flaky ones.
+    - id: name-suspected-cause
+      description: Record the suspected nondeterminism source from evidence (timing, ordering, shared state).
+  decision_points:
+    - id: flaky-threshold
+      question: How many paired outcomes are needed?
+      rule: At least one pass and one fail for the same build and commit, and at least min_samples results in total.
+    - id: quarantine-recommendation
+      question: Should the test be quarantined?
+      rule: Recommend quarantine only when the flakiness is proven and the case is not the only coverage for a critical behaviour; otherwise recommend a fix.
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - rewriting validation history
+constraints:
+  - Flakiness verdicts are based on paired outcomes, never on a single retry.
+  - A quarantine recommendation states which coverage is at risk.
+validation:
+  static_rules:
+    - each flaky verdict cites at least one pass and one fail record for the same build and commit
+    - consistently failing scripts are labelled broken, not flaky
+    - each recommendation states the coverage impact
+    - the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+  runtime_requirements:
+    - Static checks only; any runtime claim must come from an evidence asset bound to run_id, build_id, commit and target.
+  evidence_requirements:
+    - Paired evidence assets must share build_id and commit so the comparison is valid.
+evaluation:
+  datasets:
+    - evals/flaky-test-detection-001-contract.yaml
+    - evals/flaky-test-detection-002-output.yaml
+  metrics:
+    - static_check_pass_rate
+    - schema_conformance
+    - resource_link_coverage
+  minimums:
+    static_check_pass_rate: 1
+    schema_conformance: 1
+    resource_link_coverage: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose: []
+  write:
+    - evidence
+  promote: []
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - fabricated evidence or validation records
+    - silent promotion of assets
+dependencies:
+  skills:
+    - qa-failure-intelligence/failure-triage
+  assets:
+    - evidence
+    - test_script
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    evidence: evd
+  require_provenance: true
+  required_relationships:
+    - asset_type: evidence
+      type: derived_from
+      target_type: test_script
+  evidence_required: true

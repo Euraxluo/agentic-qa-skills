@@ -1,0 +1,27 @@
+{
+  "bundle": "qa-scenario-engineering",
+  "skill_id": "qa-scenario-engineering",
+  "skill_version": "1.0.0",
+  "request": "Design scenarios for req-mfa-challenge-timeout.",
+  "routed": [
+    {
+      "step": "scenario-generation",
+      "output": [
+        "scn-mfa-challenge-verifies-within-window"
+      ]
+    },
+    {
+      "step": "edge-case-discovery",
+      "output": [
+        "scn-mfa-challenge-expires-at-boundary"
+      ]
+    },
+    {
+      "step": "state-transition-analysis",
+      "output": [
+        "scn-mfa-challenge-expired-cannot-verify"
+      ]
+    }
+  ],
+  "handoff": "qa-test-design turns scenarios into executable test cases."
+}

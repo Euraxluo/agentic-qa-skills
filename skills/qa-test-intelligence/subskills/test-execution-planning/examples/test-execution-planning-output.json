@@ -1,0 +1,79 @@
+{
+  "skill_id": "qa-test-intelligence/test-execution-planning",
+  "skill_version": "1.0.0",
+  "generated_at": "2026-12-20T08:00:00.000Z",
+  "assets": [
+    {
+      "asset_id": "evd-plan-mfa-ttl",
+      "asset_type": "evidence",
+      "schema_version": "1.0.0",
+      "version": 1,
+      "lifecycle": "draft",
+      "maturity": "developing",
+      "title": "Execution plan: MFA challenge TTL change",
+      "summary": "Draft evidence produced by qa-test-intelligence/test-execution-planning.",
+      "scope": {
+        "components": [
+          "auth-service"
+        ],
+        "environment": "staging"
+      },
+      "tags": [
+        "auth",
+        "mfa",
+        "plan"
+      ],
+      "provenance": [
+        {
+          "source": "skill",
+          "reference": "skills/qa-test-intelligence/subskills/test-execution-planning/SKILL.md",
+          "captured_at": "2026-12-20T08:00:00.000Z",
+          "captured_by": "qa-test-intelligence:test-execution-planning",
+          "skill_id": "qa-test-intelligence/test-execution-planning",
+          "skill_version": "1.0.0"
+        }
+      ],
+      "generation": {
+        "origin": "skill",
+        "skill_id": "qa-test-intelligence/test-execution-planning",
+        "skill_version": "1.0.0",
+        "generated_at": "2026-12-20T08:00:00.000Z"
+      },
+      "relationships": [],
+      "relationship_refs": [],
+      "validation_records": [],
+      "evidence_refs": [],
+      "version_history": [
+        {
+          "version": 1,
+          "changed_at": "2026-12-20T08:00:00.000Z",
+          "changed_by": "qa-test-intelligence:test-execution-planning",
+          "skill_id": "qa-test-intelligence/test-execution-planning",
+          "skill_version": "1.0.0",
+          "schema_version": "1.0.0",
+          "summary": "Initial draft produced by test-execution-planning."
+        }
+      ],
+      "revalidation_required": false,
+      "revalidation_reasons": [],
+      "payload": {
+        "kind": "report",
+        "run_id": "plan-2026-12-20-01",
+        "build_id": "pr-4417",
+        "commit": "8f3c2ad",
+        "target": "staging",
+        "uri": "qa-data/envelope/reports/plan-mfa-ttl.json",
+        "captured_at": "2026-12-20T08:20:00.000Z",
+        "summary": "Ordered 2 items across 2 slots; exit gate requires bound evidence for both.",
+        "status": "pass"
+      }
+    }
+  ],
+  "artifacts": [
+    "execution-plan.json"
+  ],
+  "notes": [
+    "Static example: the asset is emitted as a draft for governance to validate and promote.",
+    "No runtime evidence is claimed here; runtime evidence stays NOT_RUN until a real run binds it."
+  ]
+}

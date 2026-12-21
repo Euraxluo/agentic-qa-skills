@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-qa-skills.local/skills/qa-asset-governance/subskills/provenance-management/input.schema.json",
+  "title": "Provenance Management input",
+  "description": "Invocation envelope for qa-asset-governance/provenance-management. The caller supplies the goal, the asset ids in scope, the context keys this sub-skill needs and the declared parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "goal",
+    "asset_refs",
+    "context",
+    "parameters"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "pattern": "^req-[a-z0-9][a-z0-9._-]*$"
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 500
+    },
+    "asset_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._-]*$"
+      },
+      "description": "Asset ids in scope; empty only when the sub-skill creates the first asset of a chain."
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asset_with_its_provenance_list",
+        "source_links_or_references_available"
+      ],
+      "properties": {
+        "asset_with_its_provenance_list": {
+          "type": "string",
+          "minLength": 1,
+          "description": "asset with its provenance list"
+        },
+        "source_links_or_references_available": {
+          "type": "string",
+          "minLength": 1,
+          "description": "source links or references available"
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "min_sources": {
+          "description": "Minimum provenance sources per asset.",
+          "type": "string",
+          "default": "1"
+        }
+      }
+    }
+  },
+  "x-skill-id": "qa-asset-governance/provenance-management",
+  "x-skill-version": "1.0.0",
+  "x-input-asset-types": [
+    "requirement",
+    "business_rule",
+    "scenario",
+    "test_case",
+    "test_script",
+    "defect",
+    "evidence",
+    "test_data"
+  ]
+}

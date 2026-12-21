@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-qa-skills.local/skills/qa-requirement-intelligence/subskills/business-rule-extraction/input.schema.json",
+  "title": "Business Rule Extraction input",
+  "description": "Invocation envelope for qa-requirement-intelligence/business-rule-extraction. The caller supplies the goal, the asset ids in scope, the context keys this sub-skill needs and the declared parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "goal",
+    "asset_refs",
+    "context",
+    "parameters"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "pattern": "^req-[a-z0-9][a-z0-9._-]*$"
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 500
+    },
+    "asset_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._-]*$"
+      },
+      "description": "Asset ids in scope; empty only when the sub-skill creates the first asset of a chain."
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule_text_or_code_reference",
+        "known_exception_list_from_support_or_policy"
+      ],
+      "properties": {
+        "rule_text_or_code_reference": {
+          "type": "string",
+          "minLength": 1,
+          "description": "rule text or code reference"
+        },
+        "known_exception_list_from_support_or_policy": {
+          "type": "string",
+          "minLength": 1,
+          "description": "known exception list from support or policy"
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "include_examples": {
+          "description": "Attach worked given/when/then examples to each rule.",
+          "type": "string",
+          "default": "true"
+        }
+      }
+    }
+  },
+  "x-skill-id": "qa-requirement-intelligence/business-rule-extraction",
+  "x-skill-version": "1.0.0",
+  "x-input-asset-types": [
+    "requirement"
+  ]
+}

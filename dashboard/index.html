@@ -87,6 +87,97 @@
         </section>
       </div>
 
+      <section class="panel" aria-labelledby="registry-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="registry-heading">Skill registry</h2>
+            <p class="panel-sub">
+              Bundles, sub-skills, versions, statuses, permissions, dependencies and eval counts from
+              <code>registry/skills.json</code>.
+            </p>
+          </div>
+          <span class="muted" id="registry-count"></span>
+        </div>
+        <div id="registry-content" class="panel-body">
+          <p class="empty">Loading…</p>
+        </div>
+      </section>
+
+      <div class="grid grid-2">
+        <section class="panel" aria-labelledby="contracts-heading">
+          <div class="panel-head">
+            <div>
+              <h2 id="contracts-heading">Contract health</h2>
+              <p class="panel-sub">
+                Asset contract version, payload schemas and envelope lifecycle distribution.
+              </p>
+            </div>
+          </div>
+          <div id="contracts-content" class="panel-body">
+            <p class="empty">Loading…</p>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="evals-heading">
+          <div class="panel-head">
+            <div>
+              <h2 id="evals-heading">Eval coverage</h2>
+              <p class="panel-sub">
+                Static eval checks only: PASS / FAIL / NOT_RUN / BLOCKED stay separate, and no live
+                model evaluation is claimed.
+              </p>
+            </div>
+          </div>
+          <div id="evals-content" class="panel-body">
+            <p class="empty">Loading…</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="grid grid-2">
+        <section class="panel" aria-labelledby="workflows-heading">
+          <div class="panel-head">
+            <div>
+              <h2 id="workflows-heading">Workflow stages and gates</h2>
+              <p class="panel-sub">
+                Every stage declares inputs, outputs, skills, a deterministic gate and a return path.
+              </p>
+            </div>
+          </div>
+          <div id="workflows-content" class="panel-body">
+            <p class="empty">Loading…</p>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="traceability-heading">
+          <div class="panel-head">
+            <div>
+              <h2 id="traceability-heading">Traceability coverage</h2>
+              <p class="panel-sub">
+                requirement → scenario → test case coverage derived from declared relationships.
+              </p>
+            </div>
+          </div>
+          <div id="traceability-content" class="panel-body">
+            <p class="empty">Loading…</p>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel" aria-labelledby="license-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="license-heading">License &amp; source boundary</h2>
+            <p class="panel-sub">
+              What this repository ships, where it came from, and what was deliberately not copied.
+            </p>
+          </div>
+        </div>
+        <div id="license-content" class="panel-body">
+          <p class="empty">Loading…</p>
+        </div>
+      </section>
+
       <section class="panel" aria-labelledby="test-sets-heading">
         <div class="panel-head">
           <div>
@@ -179,7 +270,9 @@
         JSON API: <code>/api/summary</code> · <code>/api/assets</code> · <code>/api/test-sets</code> ·
         <code>/api/test-sets/:id/resolve</code> · <code>/api/plans</code> · <code>/api/plans/:id/resolve</code> ·
         <code>/api/runs</code> · <code>/api/evidence</code> · <code>/api/snapshots</code> ·
-        <code>/api/validate</code> · <code>/api/health</code>
+        <code>/api/validate</code> · <code>/api/ecosystem</code> · <code>/api/skills</code> ·
+        <code>/api/contracts</code> · <code>/api/evals</code> · <code>/api/workflows</code> ·
+        <code>/api/traceability</code> · <code>/api/health</code>
       </p>
     </footer>
 

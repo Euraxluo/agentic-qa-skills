@@ -4,3 +4,8 @@ npm-debug.log*
 *.tgz
 coverage/
 .qa-tmp/
+
+# Third-party reference snapshots are local-only analysis material.
+# Reports, manifest.json and non-source API metadata stay trackable.
+research/sources/
+research/raw/tarballs/

@@ -1,0 +1,138 @@
+{
+  "asset_id": "req-mfa-challenge-timeout",
+  "asset_type": "requirement",
+  "schema_version": "1.0.0",
+  "version": 2,
+  "lifecycle": "reviewed",
+  "maturity": "stable",
+  "title": "MFA challenge must expire after five minutes of inactivity",
+  "summary": "Requirement anchor for the MFA challenge timeout and re-issue behaviour.",
+  "scope": {
+    "components": [
+      "auth-service"
+    ],
+    "requirements": [
+      "AUTH-221"
+    ],
+    "environment": "staging"
+  },
+  "tags": [
+    "auth",
+    "mfa",
+    "security"
+  ],
+  "provenance": [
+    {
+      "source": "requirement",
+      "reference": "AUTH-221",
+      "captured_at": "2026-12-18T09:00:00.000Z",
+      "captured_by": "requirement-analyst",
+      "skill_id": "qa-requirement-intelligence/requirement-decomposition",
+      "skill_version": "1.0.0"
+    },
+    {
+      "source": "review",
+      "reference": "review-board/2026-12-18",
+      "captured_at": "2026-12-18T15:00:00.000Z",
+      "captured_by": "identity-team"
+    }
+  ],
+  "generation": {
+    "origin": "skill",
+    "skill_id": "qa-requirement-intelligence/requirement-decomposition",
+    "skill_version": "1.0.0",
+    "generated_at": "2026-12-18T09:00:00.000Z"
+  },
+  "relationships": [],
+  "relationship_refs": [],
+  "validation_records": [
+    {
+      "record_id": "rec-req-mfa-static-1",
+      "kind": "static",
+      "result": "pass",
+      "validator": "harness/run-evals.mjs",
+      "validator_version": "1.0.0",
+      "validated_at": "2026-12-18T09:05:00.000Z",
+      "skill_id": "qa-asset-governance/asset-validation",
+      "skill_version": "1.0.0",
+      "checks": [
+        {
+          "id": "envelope-structure",
+          "status": "pass"
+        },
+        {
+          "id": "payload-structure",
+          "status": "pass"
+        },
+        {
+          "id": "provenance-binding",
+          "status": "pass"
+        }
+      ]
+    },
+    {
+      "record_id": "rec-req-mfa-review-1",
+      "kind": "review",
+      "result": "pass",
+      "validator": "qa-test-design/test-case-review",
+      "validator_version": "1.0.0",
+      "validated_at": "2026-12-18T15:05:00.000Z",
+      "skill_id": "qa-test-design/test-case-review",
+      "skill_version": "1.0.0",
+      "review": {
+        "reviewer": "identity-team-lead",
+        "decision": "approved",
+        "notes": "Rubric tc-rubric-v1 applied."
+      },
+      "checks": [
+        {
+          "id": "rubric-tc-rubric-v1",
+          "status": "pass"
+        }
+      ]
+    }
+  ],
+  "evidence_refs": [],
+  "version_history": [
+    {
+      "version": 1,
+      "changed_at": "2026-12-18T09:00:00.000Z",
+      "changed_by": "qa-requirement-intelligence:requirement-decomposition",
+      "skill_id": "qa-requirement-intelligence/requirement-decomposition",
+      "skill_version": "1.0.0",
+      "schema_version": "1.0.0",
+      "summary": "Initial decomposition of AUTH-221."
+    },
+    {
+      "version": 2,
+      "changed_at": "2026-12-19T10:00:00.000Z",
+      "changed_by": "qa-asset-governance:asset-versioning",
+      "skill_id": "qa-asset-governance/asset-versioning",
+      "skill_version": "1.0.0",
+      "schema_version": "1.0.0",
+      "summary": "Named the server clock as the timeout source after the ambiguity was decided."
+    }
+  ],
+  "revalidation_required": false,
+  "revalidation_reasons": [],
+  "payload": {
+    "statement": "An MFA challenge that receives no response within five minutes is expired and cannot be completed.",
+    "acceptance_criteria": [
+      {
+        "id": "ac-1",
+        "text": "A challenge older than 300 seconds is rejected with an expiration error.",
+        "kind": "functional"
+      },
+      {
+        "id": "ac-2",
+        "text": "An expired challenge can be re-issued for the same login attempt.",
+        "kind": "functional"
+      }
+    ],
+    "priority": "critical",
+    "constraints": [
+      "The timeout is measured on the server clock from challenge creation."
+    ],
+    "source_statement": "MFA challenge must time out after five minutes (AUTH-221)."
+  }
+}

@@ -1,0 +1,229 @@
+id: change-to-test-execution
+name: Change to Test Execution
+version: 1.0.0
+description: Takes a change from impact analysis through curated test set, execution plan, execution, failure analysis and asset evolution.
+entry_criteria:
+  - a change exists with a commit or pull request reference
+  - the asset store validates clean before the run starts
+exit_criteria:
+  - every planned item has bound evidence or an explicit non-pass outcome
+  - every failure is triaged, and every triaged defect has a reproduction or an insufficient_evidence note
+  - regression assets are proposed with a red-to-green trail
+artifact_contracts:
+  - contracts/asset-envelope.schema.json
+  - contracts/asset-relationship.schema.json
+  - contracts/payloads/evidence.schema.json
+stages:
+  - id: impact-analysis
+    name: Impact Analysis
+    actor: Impact Analyst
+    skills:
+      - qa-test-intelligence/impact-analysis
+    inputs:
+      asset_types:
+        - requirement
+        - scenario
+        - test_case
+        - test_script
+        - test_data
+      artifacts:
+        - change-metadata.json
+    outputs:
+      asset_types:
+        - evidence
+      artifacts:
+        - impact-report.json
+    gate:
+      id: gate-impact-analysis
+      type: deterministic
+      enforced_by: harness/check-traceability.mjs
+      checks:
+        - every impacted asset entry names the path that produced it
+        - gaps are reported separately from impacts
+        - the report names the changed components and the strategy used
+      on_violation: hold the impact report and require paths for each entry
+    on_fail:
+      return_to: null
+      conditions:
+        - the change cannot be mapped to any component or asset
+        - the asset store does not validate, so impact would be computed on broken data
+      rework_actions:
+        - map the change to a component before continuing
+        - fix the store with qa validate before re-running impact analysis
+  - id: test-set-curation
+    name: Test Set Curation
+    actor: Test Set Curator
+    skills:
+      - qa-test-intelligence/test-set-curation
+    inputs:
+      asset_types:
+        - test_case
+        - scenario
+      artifacts:
+        - impact-report.json
+    outputs:
+      asset_types:
+        - evidence
+      artifacts:
+        - curated-test-set.json
+    gate:
+      id: gate-test-set-curation
+      type: deterministic
+      enforced_by: harness/validate-contracts.mjs
+      checks:
+        - every included asset id exists in the store
+        - every exclusion records a reason and a risk owner
+        - the curated set is reproducible from the same inputs
+      on_violation: hold the curated set and list the invalid asset ids
+    on_fail:
+      return_to: impact-analysis
+      conditions:
+        - the impact report lists an asset id that does not exist
+        - a critical impacted asset cannot be included for lack of an automation path
+      rework_actions:
+        - re-run impact analysis without the missing asset id
+        - record the automation gap as an owned exclusion instead of dropping it
+  - id: execution-planning
+    name: Execution Planning
+    actor: Planner
+    skills:
+      - qa-test-intelligence/test-execution-planning
+      - qa-test-automation/test-automation-generation
+    inputs:
+      asset_types:
+        - test_case
+        - test_script
+        - test_data
+      artifacts:
+        - curated-test-set.json
+    outputs:
+      asset_types:
+        - test_script
+        - evidence
+      artifacts:
+        - execution-plan.json
+    gate:
+      id: gate-execution-planning
+      type: deterministic
+      enforced_by: harness/check-evidence.mjs
+      checks:
+        - the plan lists every curated asset exactly once
+        - every planned item names the evidence kinds it must produce
+        - every script assertion maps one to one onto a test case step
+      on_violation: hold the plan and refuse execution
+    on_fail:
+      return_to: test-set-curation
+      conditions:
+        - a curated asset has no automation path and no script
+        - an adapter cannot assert a step without weakening it
+      rework_actions:
+        - return the asset to curation as an owned exclusion
+        - block the script instead of relaxing its assertion
+  - id: execution
+    name: Execution and Observation
+    actor: Test Runner
+    skills:
+      - qa-exploratory-testing/observability-driven-testing
+      - qa-exploratory-testing/agentic-browser-testing
+    inputs:
+      asset_types:
+        - test_script
+        - test_case
+      artifacts:
+        - execution-plan.json
+    outputs:
+      asset_types:
+        - evidence
+      artifacts:
+        - run-record.json
+    gate:
+      id: gate-execution
+      type: deterministic
+      enforced_by: harness/check-evidence.mjs
+      checks:
+        - every evidence asset carries run_id, build_id, commit and target
+        - not_run, blocked and insufficient_evidence outcomes are recorded as non-pass
+        - a missing required evidence kind fails the run gate closed
+      on_violation: fail the run gate closed and record insufficient_evidence
+    on_fail:
+      return_to: execution-planning
+      conditions:
+        - the environment is unavailable or the build id does not match the plan
+        - a required evidence kind was not captured
+      rework_actions:
+        - return the plan item with the missing environment or build binding
+        - re-plan the item once the evidence capture path is fixed
+  - id: failure-analysis
+    name: Failure Analysis
+    actor: Failure Analyst
+    skills:
+      - qa-failure-intelligence/failure-triage
+      - qa-failure-intelligence/bug-reproduction
+      - qa-failure-intelligence/root-cause-analysis
+      - qa-failure-intelligence/flaky-test-detection
+    inputs:
+      asset_types:
+        - evidence
+        - test_case
+      artifacts:
+        - run-record.json
+    outputs:
+      asset_types:
+        - defect
+        - evidence
+      artifacts:
+        - triage-report.md
+    gate:
+      id: gate-failure-analysis
+      type: deterministic
+      enforced_by: harness/check-evidence.mjs
+      checks:
+        - every conclusion cites evidence bound to run, build, commit and target
+        - insufficient_evidence is reported as such, never as a category or a pass
+        - flaky verdicts cite one pass and one fail for the same build and commit
+      on_violation: hold the finding as insufficient_evidence and request evidence
+    on_fail:
+      return_to: execution
+      conditions:
+        - the cited evidence has no runtime binding
+        - the failure cannot be classified without another capture
+      rework_actions:
+        - return to execution with the missing evidence kinds named
+        - re-run only the affected plan items
+  - id: asset-evolution
+    name: Asset Evolution
+    actor: Asset Governor
+    skills:
+      - qa-failure-intelligence/regression-analysis
+      - qa-asset-governance/asset-validation
+      - qa-asset-governance/asset-promotion
+      - qa-asset-governance/asset-versioning
+    inputs:
+      asset_types:
+        - defect
+        - test_case
+        - evidence
+      artifacts:
+        - triage-report.md
+    outputs:
+      asset_types:
+        - test_case
+      artifacts:
+        - regression-matrix.md
+    gate:
+      id: gate-asset-evolution
+      type: deterministic
+      enforced_by: harness/check-evidence.mjs
+      checks:
+        - every regression case cites a failing pre-fix run and a passing post-fix run
+        - every version bump has a matching version_history entry
+        - promotion cites the records its target level requires
+      on_violation: hold the asset at draft and list the missing red-to-green evidence
+    on_fail:
+      return_to: failure-analysis
+      conditions:
+        - a regression case already passed before the fix
+        - the defect has no root cause to assert
+      rework_actions:
+        - return to failure analysis with the missing pre-fix evidence
+        - re-derive the regression assertion from the recorded root cause

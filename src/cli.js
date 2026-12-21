@@ -7,6 +7,8 @@ import { runAssets } from './commands/assets.js';
 import { runPlans } from './commands/plans.js';
 import { runSnapshot } from './commands/snapshot.js';
 import { runServe } from './commands/serve.js';
+import { runSkills } from './commands/skills.js';
+import { runWorkflow } from './commands/workflow.js';
 
 export { getVersion };
 
@@ -107,6 +109,27 @@ Commands:
   assets list [--type <t>] [--tag <tag>] [--lifecycle <s>] [--risk <r>] [--maturity <m>] [--component <c>] [--q <text>] [--json]
       List QA assets. Repeat flags or use comma-separated values; multiple tags must all match.
 
+  assets validate-contracts [--json]
+      Validate asset envelopes and payloads against contracts/asset-envelope.schema.json and contracts/payloads/.
+
+  skills list [--bundle <id>] [--status <status>] [--json]
+      List registered sub-skills with version, category, outputs and eval counts.
+
+  skills show <skill-id> [--json]
+      Show one bundle or sub-skill: contract summary, permissions, dependencies and eval verdicts.
+
+  skills validate [--json]
+      Validate contracts, bundles, sub-skills, registry, workflows, asset contracts and eval cases. Exits 1 on errors.
+
+  skills eval --skill <skill-id> | --all [--json]
+      Run the deterministic static checks of every eval case. Reports pass, fail, not_run and blocked separately.
+
+  workflow show <workflow-id> [--json]
+      Print a workflow: stages, inputs/outputs, gates and failure return paths.
+
+  workflow validate [--json]
+      Validate workflow structure, skill references, gates and return paths. Exits 1 on errors.
+
   plans list [--json]
       List test plans with their targets and gates.
 
@@ -138,6 +161,9 @@ Examples:
   qa plans resolve plan-checkout-hotfix --param component=checkout-web
   qa snapshot create
   qa serve --port 4317
+  qa skills list --bundle qa-requirement-intelligence
+  qa skills eval --all
+  qa workflow show requirement-to-qa-assets
 `;
 
 export function printHelp(command, stdout = process.stdout) {
@@ -190,6 +216,10 @@ export async function main(argv = process.argv.slice(2), options = {}) {
       return runSnapshot(rest, flags, ctx);
     case 'serve':
       return runServe(rest, flags, ctx);
+    case 'skills':
+      return runSkills(rest, flags, ctx);
+    case 'workflow':
+      return runWorkflow(rest, flags, ctx);
     default:
       throw new QaError(`Unknown command "${command}". Run "qa --help" for usage.`, {
         code: 'unknown-command',

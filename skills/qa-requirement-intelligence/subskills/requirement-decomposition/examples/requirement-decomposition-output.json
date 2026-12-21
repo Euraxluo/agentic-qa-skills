@@ -1,0 +1,88 @@
+{
+  "skill_id": "qa-requirement-intelligence/requirement-decomposition",
+  "skill_version": "1.0.0",
+  "generated_at": "2026-12-20T08:00:00.000Z",
+  "assets": [
+    {
+      "asset_id": "req-mfa-challenge-timeout",
+      "asset_type": "requirement",
+      "schema_version": "1.0.0",
+      "version": 1,
+      "lifecycle": "draft",
+      "maturity": "developing",
+      "title": "MFA challenge must expire after five minutes of inactivity",
+      "summary": "Draft requirement produced by qa-requirement-intelligence/requirement-decomposition.",
+      "scope": {
+        "components": [
+          "auth-service"
+        ],
+        "environment": "staging"
+      },
+      "tags": [
+        "auth",
+        "mfa",
+        "security"
+      ],
+      "provenance": [
+        {
+          "source": "skill",
+          "reference": "skills/qa-requirement-intelligence/subskills/requirement-decomposition/SKILL.md",
+          "captured_at": "2026-12-20T08:00:00.000Z",
+          "captured_by": "qa-requirement-intelligence:requirement-decomposition",
+          "skill_id": "qa-requirement-intelligence/requirement-decomposition",
+          "skill_version": "1.0.0"
+        }
+      ],
+      "generation": {
+        "origin": "skill",
+        "skill_id": "qa-requirement-intelligence/requirement-decomposition",
+        "skill_version": "1.0.0",
+        "generated_at": "2026-12-20T08:00:00.000Z"
+      },
+      "relationships": [],
+      "relationship_refs": [],
+      "validation_records": [],
+      "evidence_refs": [],
+      "version_history": [
+        {
+          "version": 1,
+          "changed_at": "2026-12-20T08:00:00.000Z",
+          "changed_by": "qa-requirement-intelligence:requirement-decomposition",
+          "skill_id": "qa-requirement-intelligence/requirement-decomposition",
+          "skill_version": "1.0.0",
+          "schema_version": "1.0.0",
+          "summary": "Initial draft produced by requirement-decomposition."
+        }
+      ],
+      "revalidation_required": false,
+      "revalidation_reasons": [],
+      "payload": {
+        "statement": "An MFA challenge that receives no response within five minutes is expired and cannot be completed.",
+        "acceptance_criteria": [
+          {
+            "id": "ac-1",
+            "text": "A challenge older than 300 seconds is rejected with an expiration error.",
+            "kind": "functional"
+          },
+          {
+            "id": "ac-2",
+            "text": "An expired challenge can be re-issued for the same login attempt.",
+            "kind": "functional"
+          }
+        ],
+        "priority": "critical",
+        "constraints": [
+          "The timeout is measured from challenge creation, not from the last user interaction."
+        ],
+        "source_statement": "MFA challenge must time out after five minutes (AUTH-221)."
+      }
+    }
+  ],
+  "artifacts": [
+    "decomposition-matrix.md"
+  ],
+  "notes": [
+    "Static example: the asset is emitted as a draft for governance to validate and promote.",
+    "No runtime evidence is claimed here; runtime evidence stays NOT_RUN until a real run binds it."
+  ]
+}

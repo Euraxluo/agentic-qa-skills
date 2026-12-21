@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-qa-skills.local/skills/qa-test-design/subskills/coverage-validation/input.schema.json",
+  "title": "Coverage Validation input",
+  "description": "Invocation envelope for qa-test-design/coverage-validation. The caller supplies the goal, the asset ids in scope, the context keys this sub-skill needs and the declared parameters.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "goal",
+    "asset_refs",
+    "context",
+    "parameters"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "pattern": "^req-[a-z0-9][a-z0-9._-]*$"
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 500
+    },
+    "asset_refs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._-]*$"
+      },
+      "description": "Asset ids in scope; empty only when the sub-skill creates the first asset of a chain."
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "the_requirement_scope_under_review",
+        "accepted_relationship_graph"
+      ],
+      "properties": {
+        "the_requirement_scope_under_review": {
+          "type": "string",
+          "minLength": 1,
+          "description": "the requirement scope under review"
+        },
+        "accepted_relationship_graph": {
+          "type": "string",
+          "minLength": 1,
+          "description": "accepted relationship graph"
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope": {
+          "description": "Coverage scope to compute.",
+          "enum": [
+            "requirement",
+            "scenario",
+            "component"
+          ],
+          "default": "requirement"
+        }
+      }
+    }
+  },
+  "x-skill-id": "qa-test-design/coverage-validation",
+  "x-skill-version": "1.0.0",
+  "x-input-asset-types": [
+    "requirement",
+    "scenario",
+    "test_case"
+  ]
+}

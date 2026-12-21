@@ -1,0 +1,79 @@
+{
+  "skill_id": "qa-asset-governance/asset-versioning",
+  "skill_version": "1.0.0",
+  "generated_at": "2026-12-20T08:00:00.000Z",
+  "assets": [
+    {
+      "asset_id": "evd-versioning-mfa-requirement",
+      "asset_type": "evidence",
+      "schema_version": "1.0.0",
+      "version": 1,
+      "lifecycle": "draft",
+      "maturity": "developing",
+      "title": "Version history entry for req-mfa-challenge-timeout v2",
+      "summary": "Draft evidence produced by qa-asset-governance/asset-versioning.",
+      "scope": {
+        "components": [
+          "auth-service"
+        ],
+        "environment": "staging"
+      },
+      "tags": [
+        "auth",
+        "mfa",
+        "versioning"
+      ],
+      "provenance": [
+        {
+          "source": "skill",
+          "reference": "skills/qa-asset-governance/subskills/asset-versioning/SKILL.md",
+          "captured_at": "2026-12-20T08:00:00.000Z",
+          "captured_by": "qa-asset-governance:asset-versioning",
+          "skill_id": "qa-asset-governance/asset-versioning",
+          "skill_version": "1.0.0"
+        }
+      ],
+      "generation": {
+        "origin": "skill",
+        "skill_id": "qa-asset-governance/asset-versioning",
+        "skill_version": "1.0.0",
+        "generated_at": "2026-12-20T08:00:00.000Z"
+      },
+      "relationships": [],
+      "relationship_refs": [],
+      "validation_records": [],
+      "evidence_refs": [],
+      "version_history": [
+        {
+          "version": 1,
+          "changed_at": "2026-12-20T08:00:00.000Z",
+          "changed_by": "qa-asset-governance:asset-versioning",
+          "skill_id": "qa-asset-governance/asset-versioning",
+          "skill_version": "1.0.0",
+          "schema_version": "1.0.0",
+          "summary": "Initial draft produced by asset-versioning."
+        }
+      ],
+      "revalidation_required": false,
+      "revalidation_reasons": [],
+      "payload": {
+        "kind": "report",
+        "run_id": "versioning-2026-12-20-01",
+        "build_id": "governance-1.0.0",
+        "commit": "envelope-corpus-1",
+        "target": "qa-asset-governance/asset-versioning",
+        "uri": "qa-data/envelope/reports/versioning-mfa-requirement.json",
+        "captured_at": "2026-12-20T12:25:00.000Z",
+        "summary": "Asset version 2 records the clock source decision; schema and skill versions unchanged.",
+        "status": "pass"
+      }
+    }
+  ],
+  "artifacts": [
+    "version-history-diff.md"
+  ],
+  "notes": [
+    "Static example: the asset is emitted as a draft for governance to validate and promote.",
+    "No runtime evidence is claimed here; runtime evidence stays NOT_RUN until a real run binds it."
+  ]
+}

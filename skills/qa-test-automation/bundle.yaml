@@ -1,0 +1,143 @@
+identity:
+  skill_id: qa-test-automation
+  name: Test Automation
+  version: 1.0.0
+  kind: bundle
+  category: automation
+  description: Generates deterministic automation artefacts from reviewed test cases through explicit api, browser, mobile and integration adapters.
+  status: active
+  license: MIT
+  source: original
+  owner: automation-squad
+objective: Turn reviewed test cases into deterministic, reproducible test scripts whose assertions map one to one onto test case steps.
+non_goals:
+  - Do not invent test cases or scenarios that were not reviewed upstream.
+  - Do not run against production; execution requires an explicitly named target.
+triggers:
+  - Reviewed test cases need automation scripts
+  - An adapter (api, browser, mobile, integration) needs a new script or a repaired one
+inputs:
+  asset_types:
+    - test_case
+    - test_data
+  context:
+    - the request that triggered the bundle with its source reference
+    - the asset store slice relevant to that request
+  parameters:
+    - name: emit_artifacts
+      description: Emit the bundle level markdown artifacts alongside the assets.
+      default: "true"
+      enum:
+        - "true"
+        - "false"
+outputs:
+  asset_types:
+    - test_script
+  artifacts:
+    - qa-test-automation-bundle-report.md
+procedure:
+  steps:
+    - id: select-adapter
+      description: Choose the adapter for the case layer and record why.
+    - id: map-steps
+      description: Map each test case step to one action and one assertion.
+    - id: add-flake-controls
+      description: Add waits, seeds and idempotent setup so reruns are deterministic.
+    - id: declare-binding
+      description: Declare the script to case link and the evidence it must produce.
+    - id: gate-determinism
+      description: Reject the script if any assertion has no matching test case step.
+      gate: assertion count equals mapped step count and every assertion cites a step
+  decision_points:
+    - id: adapter-choice
+      question: Which adapter should generate the script?
+      rule: api for HTTP/contract behaviour, browser for rendered UI, mobile for device builds, integration for cross-service flows.
+    - id: wait-strategy
+      question: How should the script wait for asynchronous state?
+      rule: Wait on an observable condition or telemetry signal; never on a fixed sleep longer than one second.
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - skipping a sub-skill gate
+constraints:
+  - A bundle orchestrates its sub-skills; it never reimplements their logic inline.
+  - A bundle hands off only when the sub-skill invoked last passed its static gate.
+validation:
+  static_rules:
+    - every sub-skill directory resolves and is registered in registry/skills.json
+    - every sub-skill contract validates against contracts/skill-contract.schema.json
+    - the bundle declares at least one deterministic gate on the handoff path
+  runtime_requirements:
+    - Runtime behaviour is out of scope for the bundle gate; runtime claims require bound evidence assets.
+  evidence_requirements:
+    - Hand off evidence ids, never free-form claims, so the next bundle can resolve them.
+evaluation:
+  datasets:
+    - evals/qa-test-automation-bundle.yaml
+  metrics:
+    - static_check_pass_rate
+    - subskill_gate_pass_rate
+  minimums:
+    static_check_pass_rate: 1
+    subskill_gate_pass_rate: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose:
+    - test_script
+  write:
+    - test_script
+  promote: []
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - bypassing sub-skill validation gates
+    - fabricated validation or review records
+dependencies:
+  skills:
+    - qa-test-design/test-case-generation
+  assets:
+    - test_case
+    - test_data
+adapters:
+  - id: api
+    kind: api
+    description: Generates HTTP/contract scripts that assert status, schema and payload semantics per step.
+    entry: subskills/test-automation-generation/SKILL.md
+    metadata_only: true
+  - id: browser
+    kind: browser
+    description: Generates UI scripts with accessible role-based locators and condition-based waits.
+    entry: subskills/test-automation-generation/SKILL.md
+    metadata_only: true
+  - id: mobile
+    kind: mobile
+    description: Generates device-build scripts with app state resets and deterministic fixtures.
+    entry: subskills/test-automation-generation/SKILL.md
+    metadata_only: true
+  - id: integration
+    kind: integration
+    description: Generates cross-service scripts with service startup, readiness polling and teardown.
+    entry: subskills/test-automation-generation/SKILL.md
+    metadata_only: true
+traceability_policy:
+  asset_id_prefixes:
+    test_script: script
+  require_provenance: true
+  required_relationships: []
+  evidence_required: false

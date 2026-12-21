@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentic-qa-skills.local/contracts/payloads/evidence.schema.json",
+  "x-schema-version": "1.0.0",
+  "title": "Evidence payload",
+  "description": "A captured observation bound to a run, build, commit and target. Evidence without a runtime binding cannot promote an asset.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "run_id",
+    "build_id",
+    "commit",
+    "target",
+    "uri",
+    "captured_at"
+  ],
+  "properties": {
+    "kind": {
+      "enum": [
+        "log",
+        "screenshot",
+        "trace",
+        "report",
+        "metric",
+        "video",
+        "artifact"
+      ]
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "build_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "commit": {
+      "type": "string",
+      "minLength": 3
+    },
+    "target": {
+      "type": "string",
+      "minLength": 1
+    },
+    "uri": {
+      "type": "string",
+      "minLength": 3
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "captured_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 500
+    },
+    "status": {
+      "enum": [
+        "pass",
+        "fail",
+        "blocked",
+        "not_run",
+        "insufficient_evidence"
+      ]
+    }
+  }
+}

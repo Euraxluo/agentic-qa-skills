@@ -1,0 +1,126 @@
+# QA Skill Contract — the machine-checkable contract every bundle and
+# sub-skill in this repository must satisfy.
+#
+# This file is the human-readable companion of `skill-contract.schema.json`.
+# It is not decoration: `harness/validate-contracts.mjs` and `qa validate`
+# compare `required_top_level` and `required_nested` below against the JSON
+# Schema and fail when the two drift apart.
+contract: qa-skill-contract
+contract_version: 1.0.0
+schema: skill-contract.schema.json
+applies_to:
+  - skills/<bundle>/bundle.yaml
+  - skills/<bundle>/subskills/<sub-skill>/skill.yaml
+purpose: >-
+  One contract for bundles and sub-skills, so an agent, a reviewer or a
+  deterministic harness can reason about a skill without reading prose.
+required_top_level:
+  - identity
+  - objective
+  - non_goals
+  - triggers
+  - inputs
+  - outputs
+  - procedure
+  - tools
+  - constraints
+  - validation
+  - evaluation
+  - permissions
+  - dependencies
+  - adapters
+  - traceability_policy
+required_nested:
+  identity:
+    - skill_id
+    - name
+    - version
+    - kind
+    - category
+    - description
+    - status
+    - license
+    - source
+  inputs:
+    - asset_types
+    - context
+    - parameters
+  outputs:
+    - asset_types
+    - artifacts
+  procedure:
+    - steps
+    - decision_points
+  tools:
+    - allowed
+    - required
+    - forbidden
+  validation:
+    - static_rules
+    - runtime_requirements
+    - evidence_requirements
+  evaluation:
+    - datasets
+    - metrics
+    - minimums
+    - oracle_policy
+  permissions:
+    - read
+    - propose
+    - write
+    - promote
+    - forbidden_side_effects
+  dependencies:
+    - skills
+    - assets
+  adapters:
+    - id
+    - kind
+    - description
+  traceability_policy:
+    - asset_id_prefixes
+    - require_provenance
+    - required_relationships
+    - evidence_required
+field_semantics:
+  identity.skill_id: "<bundle> for kind=bundle, <bundle>/<sub-skill> for kind=subskill; must match the directory path."
+  identity.version: "Semver of the skill text. Independent from the asset version it produces."
+  identity.kind: "bundle or subskill; a bundle orchestrates, a sub-skill produces assets."
+  identity.category: "One of requirement, scenario, design, automation, intelligence, failure, governance, exploration, console."
+  identity.source: "original for content authored here; anything else requires recorded attribution."
+  objective: "What the skill must achieve, in one verifiable sentence."
+  non_goals: "What the skill must not do. Anti-patterns belong here, not in prose."
+  triggers: "Situations that should invoke the skill."
+  inputs.asset_types: "Asset types the skill reads, validated against contracts/asset-envelope.schema.json."
+  inputs.parameters: "Named parameters with an optional default and enum."
+  outputs.asset_types: "Asset types the skill produces; each must have the matching id prefix."
+  outputs.artifacts: "Markdown or JSON artifacts a human reads; they are not promoted as assets."
+  procedure.steps: "Ordered steps with optional gate text. A gate is a deterministic check, not advice."
+  procedure.decision_points: "Decisions the skill must make explicitly, with the rule that settles them."
+  tools.allowed: "Tools and commands the skill may use."
+  tools.forbidden: "Tools and side effects that are never allowed."
+  validation.static_rules: "Rules the deterministic harness can enforce on the skill output."
+  validation.runtime_requirements: "What a runtime claim would need; static validation reports these as NOT_RUN."
+  validation.evidence_requirements: "What evidence must be attached before a claim counts."
+  evaluation.datasets: "Eval case files; every case must declare executable static checks."
+  evaluation.metrics: "Metric names the eval cases contribute to."
+  evaluation.minimums: "Minimum value per metric; keys must exist in metrics."
+  evaluation.oracle_policy: "What may be claimed as verified. This repository ships static_only: live and model oracles stay NOT_RUN."
+  permissions.read: "Globs the skill may read."
+  permissions.propose: "Asset types the skill may write as drafts only."
+  permissions.write: "Asset types the skill may update; must be a subset of inputs and outputs."
+  permissions.promote: "Asset types the skill may advance in lifecycle; only governance bundles hold this."
+  permissions.forbidden_side_effects: "Effects that are always forbidden, regardless of capability."
+  dependencies.skills: "Other skills that must run before this one; every id must resolve."
+  dependencies.assets: "Asset types that must exist before this one runs."
+  adapters: "Optional runtime adapters (api, browser, mobile, integration, data, runtime). An adapter entry must exist on disk; metadata_only=true marks documentation pointers rather than executable adapters."
+  traceability_policy: "Id prefixes, provenance requirement, required relationships and evidence requirement per produced asset type."
+versioning:
+  skill_version: "identity.version; recorded on every asset the skill produces and on each validation record."
+  schema_version: "contracts/asset-envelope.schema.json accepted version; a migration never bumps an asset version."
+  asset_version: "Integer content version on the asset itself; every change appends one version_history entry."
+promotion_rule: >-
+  Static records may support draft -> validated. reviewed needs a review record,
+  proven needs a runtime record bound to run_id/build_id/commit/target plus
+  resolvable evidence, and trusted needs two independent provenance sources.
+  not_run, blocked and insufficient_evidence never promote an asset.

@@ -1,0 +1,129 @@
+identity:
+  skill_id: qa-test-design
+  name: Test Design
+  version: 1.0.0
+  kind: bundle
+  category: design
+  description: Turns scenarios into executable-ready test cases, reviews them against a fixed rubric and validates that the resulting coverage map has no holes.
+  status: active
+  license: MIT
+  source: original
+  owner: design-squad
+objective: Deliver test cases that a human or an automation adapter can execute without re-reading the requirement, plus a coverage verdict per requirement.
+non_goals:
+  - Do not write framework code or selectors; automation belongs to qa-test-automation.
+  - Do not accept a test case whose expected result is not observable from outside the system.
+triggers:
+  - Scenarios exist and someone needs executable steps with expected results
+  - A reviewer asks whether the test set actually covers every requirement
+inputs:
+  asset_types:
+    - scenario
+    - test_case
+    - requirement
+  context:
+    - the request that triggered the bundle with its source reference
+    - the asset store slice relevant to that request
+  parameters:
+    - name: emit_artifacts
+      description: Emit the bundle level markdown artifacts alongside the assets.
+      default: "true"
+      enum:
+        - "true"
+        - "false"
+outputs:
+  asset_types:
+    - test_case
+    - evidence
+  artifacts:
+    - qa-test-design-bundle-report.md
+procedure:
+  steps:
+    - id: select-scenarios
+      description: Pick scenarios to realise and fix their execution layer.
+    - id: write-cases
+      description: Write steps with one action and one observable expectation each.
+    - id: review-cases
+      description: Run the review rubric on every drafted case.
+    - id: validate-coverage
+      description: Confirm every requirement obligation maps to at least one test case.
+    - id: gate-coverage
+      description: Block handoff while any critical requirement has no covering test case.
+      gate: coverage-validation reports zero uncovered critical requirements
+  decision_points:
+    - id: layer-choice
+      question: Which test layer should this scenario run at?
+      rule: Choose the lowest layer that can observe the expected result; move up only when the behaviour is only visible end to end.
+    - id: automatable
+      question: Is the case automatable today?
+      rule: Mark automatable=false only when a human judgement or an unavailable environment is required, and say which.
+tools:
+  allowed:
+    - Read
+    - Grep
+    - Glob
+    - Write
+    - qa CLI
+    - node harness/*.mjs
+  required:
+    - Read
+    - qa CLI
+  forbidden:
+    - network access without an approved target
+    - production system writes
+    - credential access
+    - skipping a sub-skill gate
+constraints:
+  - A bundle orchestrates its sub-skills; it never reimplements their logic inline.
+  - A bundle hands off only when the sub-skill invoked last passed its static gate.
+validation:
+  static_rules:
+    - every sub-skill directory resolves and is registered in registry/skills.json
+    - every sub-skill contract validates against contracts/skill-contract.schema.json
+    - the bundle declares at least one deterministic gate on the handoff path
+  runtime_requirements:
+    - Runtime behaviour is out of scope for the bundle gate; runtime claims require bound evidence assets.
+  evidence_requirements:
+    - Hand off evidence ids, never free-form claims, so the next bundle can resolve them.
+evaluation:
+  datasets:
+    - evals/qa-test-design-bundle.yaml
+  metrics:
+    - static_check_pass_rate
+    - subskill_gate_pass_rate
+  minimums:
+    static_check_pass_rate: 1
+    subskill_gate_pass_rate: 1
+  oracle_policy: static_only
+permissions:
+  read:
+    - qa-data/**
+    - contracts/**
+    - registry/skills.json
+  propose:
+    - test_case
+    - evidence
+  write: []
+  promote: []
+  forbidden_side_effects:
+    - network access without an approved target
+    - production data writes
+    - bypassing sub-skill validation gates
+    - fabricated validation or review records
+dependencies:
+  skills:
+    - qa-scenario-engineering/scenario-generation
+    - qa-asset-governance/relationship-discovery
+  assets:
+    - scenario
+    - test_data
+    - test_case
+    - requirement
+adapters: []
+traceability_policy:
+  asset_id_prefixes:
+    test_case: tc
+    evidence: evd
+  require_provenance: true
+  required_relationships: []
+  evidence_required: true

@@ -25,7 +25,7 @@ test('repository qa-data validates cleanly with skills and reproducible snapshot
   assert.equal(report.checked.test_runs, 5);
   assert.equal(report.checked.evidence, 20);
   assert.equal(report.checked.snapshots, 1);
-  assert.equal(report.checked.skills, 6);
+  assert.equal(report.checked.skills, 9);
   assert.deepEqual(report.snapshot.stale, []);
 
   const summary = computeSummary(store);
@@ -43,7 +43,7 @@ test('repository metadata and required files are present', () => {
   assert.equal(pkg.type, 'module');
   assert.equal(pkg.bin.qa, './bin/qa.js');
   assert.match(pkg.engines.node, />=20/);
-  assert.equal(pkg.scripts.test, 'node --test');
+  assert.equal(pkg.scripts.test, 'node --test test/');
   assert.equal(pkg.dependencies, undefined);
 
   for (const file of [
@@ -69,11 +69,14 @@ test('repository metadata and required files are present', () => {
     .map((entry) => entry.name)
     .sort();
   assert.deepEqual(skillDirs, [
-    'qa-asset-curation',
+    'qa-asset-governance',
     'qa-dashboard',
-    'qa-failure-diagnosis',
-    'qa-impact-analysis',
-    'qa-intent-mining',
-    'qa-test-planning',
+    'qa-exploratory-testing',
+    'qa-failure-intelligence',
+    'qa-requirement-intelligence',
+    'qa-scenario-engineering',
+    'qa-test-automation',
+    'qa-test-design',
+    'qa-test-intelligence',
   ]);
 });

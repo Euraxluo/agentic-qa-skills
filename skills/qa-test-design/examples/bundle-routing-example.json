@@ -1,0 +1,27 @@
+{
+  "bundle": "qa-test-design",
+  "skill_id": "qa-test-design",
+  "skill_version": "1.0.0",
+  "request": "Design test cases for the MFA timeout scenarios.",
+  "routed": [
+    {
+      "step": "test-case-generation",
+      "output": [
+        "tc-mfa-challenge-expired-api"
+      ]
+    },
+    {
+      "step": "test-case-review",
+      "output": [
+        "review: steps 3 and 4 merged, rework requested"
+      ]
+    },
+    {
+      "step": "coverage-validation",
+      "output": [
+        "req-mfa-challenge-timeout covered by 2 cases"
+      ]
+    }
+  ],
+  "handoff": "qa-test-automation generates the API adapter script for the reviewed case."
+}

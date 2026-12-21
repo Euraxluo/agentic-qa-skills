@@ -1,0 +1,35 @@
+skill_id: qa-failure-intelligence/failure-triage
+skill_version: 1.0.0
+contract_version: 1.0.0
+oracle_policy: static_only
+static_rules:
+  - id: FAILURE_TRIAGE_V1
+    statement: each triage entry names a category from product, test, environment, flaky, insufficient_evidence
+    severity: error
+    enforcement: declaration_only
+    enforceable_by: []
+  - id: FAILURE_TRIAGE_V2
+    statement: each entry cites at least one evidence id that exists in the store
+    severity: error
+    enforcement: declaration_only
+    enforceable_by: []
+  - id: FAILURE_TRIAGE_V3
+    statement: insufficient_evidence entries state what evidence is missing
+    severity: error
+    enforcement: declaration_only
+    enforceable_by: []
+  - id: FAILURE_TRIAGE_PACKAGE_INTEGRITY
+    statement: the shipped contract, schemas, resource links, eval input sample and example output pass the deterministic static harness
+    severity: error
+    enforcement: static_check
+    enforceable_by:
+      - scripts/check.mjs
+      - harness/run-evals.mjs
+      - "evals/failure-triage-001-contract.yaml#contract-valid"
+      - "evals/failure-triage-002-output.yaml#example-valid-envelope"
+      - "evals/failure-triage-001-contract.yaml#input-conforms-to-schema"
+runtime_requirements:
+  - Static checks only; any runtime claim must come from an evidence asset bound to run_id, build_id, commit and target.
+evidence_requirements:
+  - Cite only evidence assets that carry run_id, build_id, commit and target.
+promotion_rule: Static checks may promote draft -> validated only. reviewed, proven and trusted require review, runtime and evidence records that a static harness cannot fabricate.

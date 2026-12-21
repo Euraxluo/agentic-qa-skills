@@ -1,0 +1,79 @@
+{
+  "skill_id": "qa-test-design/coverage-validation",
+  "skill_version": "1.0.0",
+  "generated_at": "2026-12-20T08:00:00.000Z",
+  "assets": [
+    {
+      "asset_id": "evd-coverage-mfa-timeout",
+      "asset_type": "evidence",
+      "schema_version": "1.0.0",
+      "version": 1,
+      "lifecycle": "draft",
+      "maturity": "developing",
+      "title": "Coverage verdict for req-mfa-challenge-timeout",
+      "summary": "Draft evidence produced by qa-test-design/coverage-validation.",
+      "scope": {
+        "components": [
+          "auth-service"
+        ],
+        "environment": "staging"
+      },
+      "tags": [
+        "auth",
+        "mfa",
+        "coverage"
+      ],
+      "provenance": [
+        {
+          "source": "skill",
+          "reference": "skills/qa-test-design/subskills/coverage-validation/SKILL.md",
+          "captured_at": "2026-12-20T08:00:00.000Z",
+          "captured_by": "qa-test-design:coverage-validation",
+          "skill_id": "qa-test-design/coverage-validation",
+          "skill_version": "1.0.0"
+        }
+      ],
+      "generation": {
+        "origin": "skill",
+        "skill_id": "qa-test-design/coverage-validation",
+        "skill_version": "1.0.0",
+        "generated_at": "2026-12-20T08:00:00.000Z"
+      },
+      "relationships": [],
+      "relationship_refs": [],
+      "validation_records": [],
+      "evidence_refs": [],
+      "version_history": [
+        {
+          "version": 1,
+          "changed_at": "2026-12-20T08:00:00.000Z",
+          "changed_by": "qa-test-design:coverage-validation",
+          "skill_id": "qa-test-design/coverage-validation",
+          "skill_version": "1.0.0",
+          "schema_version": "1.0.0",
+          "summary": "Initial draft produced by coverage-validation."
+        }
+      ],
+      "revalidation_required": false,
+      "revalidation_reasons": [],
+      "payload": {
+        "kind": "report",
+        "run_id": "coverage-2026-12-20-01",
+        "build_id": "coverage-engine-1",
+        "commit": "envelope-corpus-1",
+        "target": "qa-test-design/coverage-validation",
+        "uri": "qa-data/envelope/reports/coverage-mfa-timeout.json",
+        "captured_at": "2026-12-20T09:30:00.000Z",
+        "summary": "1 of 1 in-scope requirement covered; 0 blocking gaps.",
+        "status": "pass"
+      }
+    }
+  ],
+  "artifacts": [
+    "coverage-report.json"
+  ],
+  "notes": [
+    "Static example: the asset is emitted as a draft for governance to validate and promote.",
+    "No runtime evidence is claimed here; runtime evidence stays NOT_RUN until a real run binds it."
+  ]
+}

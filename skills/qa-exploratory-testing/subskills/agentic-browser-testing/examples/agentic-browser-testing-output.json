@@ -1,0 +1,79 @@
+{
+  "skill_id": "qa-exploratory-testing/agentic-browser-testing",
+  "skill_version": "1.0.0",
+  "generated_at": "2026-12-20T08:00:00.000Z",
+  "assets": [
+    {
+      "asset_id": "evd-mfa-reissue-button-enabled",
+      "asset_type": "evidence",
+      "schema_version": "1.0.0",
+      "version": 1,
+      "lifecycle": "draft",
+      "maturity": "developing",
+      "title": "Browser evidence: re-issue enabled on an expired challenge",
+      "summary": "Draft evidence produced by qa-exploratory-testing/agentic-browser-testing.",
+      "scope": {
+        "components": [
+          "auth-service"
+        ],
+        "environment": "staging"
+      },
+      "tags": [
+        "auth",
+        "mfa",
+        "browser"
+      ],
+      "provenance": [
+        {
+          "source": "skill",
+          "reference": "skills/qa-exploratory-testing/subskills/agentic-browser-testing/SKILL.md",
+          "captured_at": "2026-12-20T08:00:00.000Z",
+          "captured_by": "qa-exploratory-testing:agentic-browser-testing",
+          "skill_id": "qa-exploratory-testing/agentic-browser-testing",
+          "skill_version": "1.0.0"
+        }
+      ],
+      "generation": {
+        "origin": "skill",
+        "skill_id": "qa-exploratory-testing/agentic-browser-testing",
+        "skill_version": "1.0.0",
+        "generated_at": "2026-12-20T08:00:00.000Z"
+      },
+      "relationships": [],
+      "relationship_refs": [],
+      "validation_records": [],
+      "evidence_refs": [],
+      "version_history": [
+        {
+          "version": 1,
+          "changed_at": "2026-12-20T08:00:00.000Z",
+          "changed_by": "qa-exploratory-testing:agentic-browser-testing",
+          "skill_id": "qa-exploratory-testing/agentic-browser-testing",
+          "skill_version": "1.0.0",
+          "schema_version": "1.0.0",
+          "summary": "Initial draft produced by agentic-browser-testing."
+        }
+      ],
+      "revalidation_required": false,
+      "revalidation_reasons": [],
+      "payload": {
+        "kind": "screenshot",
+        "run_id": "explore-2026-12-20-01",
+        "build_id": "build-20261220-2",
+        "commit": "8f3c2ad",
+        "target": "staging-web",
+        "uri": "artifacts/explore-2026-12-20-01/mfa-reissue-enabled.png",
+        "captured_at": "2026-12-20T13:05:00.000Z",
+        "summary": "Re-issue action is enabled for an expired challenge even though the charter says it should be blocked.",
+        "status": "fail"
+      }
+    }
+  ],
+  "artifacts": [
+    "browser-session-notes.md"
+  ],
+  "notes": [
+    "Static example: the asset is emitted as a draft for governance to validate and promote.",
+    "No runtime evidence is claimed here; runtime evidence stays NOT_RUN until a real run binds it."
+  ]
+}
