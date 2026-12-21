@@ -1,0 +1,28 @@
+{
+  "id": "ts-dynamic-tagged",
+  "name": "Tag intersection set ({{requiredTags}})",
+  "description": "Dynamic tag intersection driven by the `requiredTags` array parameter; defaults to contract + smoke.",
+  "selector": {
+    "all": [
+      {
+        "tags": "{{requiredTags}}"
+      },
+      {
+        "lifecycle_status": "active"
+      }
+    ]
+  },
+  "params": {
+    "requiredTags": [
+      "contract",
+      "smoke"
+    ]
+  },
+  "tags": [
+    "dynamic",
+    "tags"
+  ],
+  "owner": "qa-platform",
+  "created_at": "2026-12-06T09:00:00.000Z",
+  "updated_at": "2026-12-16T09:00:00.000Z"
+}

@@ -1,0 +1,47 @@
+{
+  "id": "run-2026-12-16-01",
+  "name": "Checkout hotfix verification",
+  "plan_id": "plan-checkout-hotfix",
+  "status": "passed",
+  "environment": "staging",
+  "commit": "a71be44",
+  "triggered_by": "ci/pull_request",
+  "started_at": "2026-12-16T11:02:00.000Z",
+  "finished_at": "2026-12-16T11:15:00.000Z",
+  "results": [
+    {
+      "asset_id": "asset-checkout-cart-totals",
+      "status": "passed",
+      "duration_ms": 640,
+      "evidence": [
+        "ev-2026-12-16-01-checkout-cart-totals-report"
+      ]
+    },
+    {
+      "asset_id": "asset-checkout-order-api",
+      "status": "passed",
+      "duration_ms": 1210,
+      "evidence": [
+        "ev-2026-12-16-01-checkout-order-api-report"
+      ]
+    },
+    {
+      "asset_id": "asset-checkout-payment-sheet",
+      "status": "passed",
+      "duration_ms": 8300,
+      "evidence": [
+        "ev-2026-12-16-01-checkout-payment-sheet-screenshot",
+        "ev-2026-12-16-01-checkout-payment-sheet-trace"
+      ]
+    },
+    {
+      "asset_id": "asset-auth-login-api",
+      "status": "passed",
+      "duration_ms": 1500,
+      "evidence": [
+        "ev-2026-12-16-01-auth-login-api-report"
+      ]
+    }
+  ],
+  "notes": "Hotfix scope covered by component regression and contract smoke selectors."
+}

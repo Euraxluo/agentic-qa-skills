@@ -1,0 +1,30 @@
+{
+  "id": "asset-auth-mfa-challenge",
+  "name": "MFA challenge flow",
+  "description": "End-to-end MFA challenge UI flow: code dispatch, verification, retry limits and timeout regression coverage.",
+  "asset_type": "ui-flow",
+  "tags": [
+    "auth",
+    "mfa",
+    "smoke",
+    "security"
+  ],
+  "lifecycle_status": "active",
+  "maturity_level": "stable",
+  "related_component": "auth-service",
+  "risk_level": "critical",
+  "owner": "identity-team",
+  "provenance": {
+    "source": "intent-mining",
+    "reference": "JIRA-AUTH-221",
+    "created_at": "2026-11-18T08:30:00.000Z",
+    "created_by": "qa-intent-miner"
+  },
+  "requirements": [
+    "AUTH-221",
+    "SEC-032"
+  ],
+  "created_at": "2026-11-18T08:30:00.000Z",
+  "updated_at": "2026-12-18T15:00:00.000Z",
+  "last_reviewed_at": "2026-12-18T15:00:00.000Z"
+}

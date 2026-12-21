@@ -1,0 +1,45 @@
+{
+  "name": "agentic-qa-skills",
+  "version": "0.1.0",
+  "description": "Agentic QA Skills Suite: repository-level QA skills, a zero-dependency QA data model, deterministic dynamic test-set resolution, validation/snapshots, and a local dashboard.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "qa": "./bin/qa.js"
+  },
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "skills",
+    "dashboard",
+    "qa-data",
+    "README.md",
+    "ARCHITECTURE.md",
+    "CONTRIBUTING.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "validate": "node bin/qa.js validate",
+    "summary": "node bin/qa.js summary",
+    "snapshot": "node bin/qa.js snapshot create",
+    "snapshot:verify": "node bin/qa.js snapshot verify",
+    "dashboard": "node bin/qa.js serve",
+    "check": "npm run validate && npm test"
+  },
+  "keywords": [
+    "qa",
+    "testing",
+    "agent-skills",
+    "test-planning",
+    "impact-analysis",
+    "dashboard",
+    "zero-dependency"
+  ]
+}

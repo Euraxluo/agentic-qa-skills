@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Agentic QA Dashboard</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">QA</span>
+        <div class="brand-text">
+          <h1 id="dashboard-title">Agentic QA Dashboard</h1>
+          <p class="brand-sub" id="dashboard-subtitle">Loading QA data…</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="pill" id="validation-pill" data-tone="neutral">Validating…</span>
+        <span class="updated" id="updated-at" aria-live="polite"></span>
+        <label class="auto-toggle" for="auto-refresh">
+          <input type="checkbox" id="auto-refresh" checked />
+          Auto refresh
+        </label>
+        <button type="button" class="btn" id="refresh-button">Refresh</button>
+        <button type="button" class="btn btn-ghost" id="theme-button" aria-label="Toggle color theme">Theme</button>
+      </div>
+    </header>
+
+    <main id="main" class="layout" tabindex="-1">
+      <div id="error-banner" class="banner banner-error" role="alert" hidden></div>
+
+      <section class="kpi-grid" id="kpi-grid" aria-label="Key metrics"></section>
+
+      <div class="grid grid-2">
+        <section class="panel" aria-labelledby="risk-heading">
+          <div class="panel-head">
+            <div>
+              <h2 id="risk-heading">Risk &amp; exposure</h2>
+              <p class="panel-sub">Risk distribution and critical/high assets without a passing latest result.</p>
+            </div>
+          </div>
+          <div id="risk-content" class="panel-body">
+            <p class="empty">Loading…</p>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="coverage-heading">
+          <div class="panel-head">
+            <div>
+              <h2 id="coverage-heading">Coverage</h2>
+              <p class="panel-sub">Latest result per asset, excluding archived assets.</p>
+            </div>
+          </div>
+          <div id="coverage-content" class="panel-body">
+            <p class="empty">Loading…</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="grid grid-2">
+        <section class="panel" aria-labelledby="runs-heading">
+          <div class="panel-head">
+            <div>
+              <h2 id="runs-heading">Run status</h2>
+              <p class="panel-sub">Latest run health, status distribution and recent runs.</p>
+            </div>
+          </div>
+          <div id="runs-content" class="panel-body">
+            <p class="empty">Loading…</p>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="snapshots-heading">
+          <div class="panel-head">
+            <div>
+              <h2 id="snapshots-heading">Snapshots</h2>
+              <p class="panel-sub">Reproducibility of the QA dataset against saved snapshots.</p>
+            </div>
+          </div>
+          <div id="snapshots-content" class="panel-body">
+            <p class="empty">Loading…</p>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel" aria-labelledby="test-sets-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="test-sets-heading">Dynamic test sets</h2>
+            <p class="panel-sub">Deterministic selector resolution (all / any / none, tags, components, provenance, params).</p>
+          </div>
+        </div>
+        <div id="test-sets-content" class="panel-body">
+          <p class="empty">Loading…</p>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="plans-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="plans-heading">Test plans</h2>
+            <p class="panel-sub">Resolved plan targets, union size and gate results.</p>
+          </div>
+        </div>
+        <div id="plans-content" class="panel-body">
+          <p class="empty">Loading…</p>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="failures-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="failures-heading">Recent failures</h2>
+            <p class="panel-sub">Failed, flaky and blocked results, newest run first, with evidence counts.</p>
+          </div>
+        </div>
+        <div id="failures-content" class="panel-body">
+          <p class="empty">Loading…</p>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="validation-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="validation-heading">Validation</h2>
+            <p class="panel-sub">Schema, relationships, selector resolution, snapshot reproducibility and skills.</p>
+          </div>
+        </div>
+        <div id="validation-content" class="panel-body">
+          <p class="empty">Loading…</p>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="assets-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="assets-heading">QA assets</h2>
+            <p class="panel-sub">Searchable inventory loaded from qa-data/assets.</p>
+          </div>
+          <span class="muted" id="assets-count"></span>
+        </div>
+        <div class="filters" role="search" aria-label="Filter QA assets">
+          <label class="filter" for="asset-search">
+            <span>Search</span>
+            <input type="search" id="asset-search" placeholder="Name, id, tag, component…" autocomplete="off" />
+          </label>
+          <label class="filter" for="asset-type">
+            <span>Type</span>
+            <select id="asset-type">
+              <option value="">All types</option>
+            </select>
+          </label>
+          <label class="filter" for="asset-lifecycle">
+            <span>Lifecycle</span>
+            <select id="asset-lifecycle">
+              <option value="">All lifecycles</option>
+            </select>
+          </label>
+          <label class="filter" for="asset-risk">
+            <span>Risk</span>
+            <select id="asset-risk">
+              <option value="">All risk levels</option>
+            </select>
+          </label>
+          <button type="button" class="btn btn-ghost" id="asset-clear">Clear filters</button>
+        </div>
+        <div id="assets-table-wrap" class="panel-body">
+          <p class="empty">Loading…</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        JSON API: <code>/api/summary</code> · <code>/api/assets</code> · <code>/api/test-sets</code> ·
+        <code>/api/test-sets/:id/resolve</code> · <code>/api/plans</code> · <code>/api/plans/:id/resolve</code> ·
+        <code>/api/runs</code> · <code>/api/evidence</code> · <code>/api/snapshots</code> ·
+        <code>/api/validate</code> · <code>/api/health</code>
+      </p>
+    </footer>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

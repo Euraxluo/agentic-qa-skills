@@ -1,0 +1,24 @@
+{
+  "id": "ts-incident-regressions",
+  "name": "Incident regression set",
+  "description": "Assets created from production incidents that are active regression guards.",
+  "selector": {
+    "all": [
+      {
+        "provenance": {
+          "source": "incident"
+        }
+      },
+      {
+        "lifecycle_status": "active"
+      }
+    ]
+  },
+  "tags": [
+    "incident",
+    "regression"
+  ],
+  "owner": "qa-platform",
+  "created_at": "2026-12-04T09:00:00.000Z",
+  "updated_at": "2026-12-17T22:30:00.000Z"
+}

@@ -1,0 +1,29 @@
+{
+  "id": "run-2026-12-19-01",
+  "name": "Full regression sweep (in progress)",
+  "plan_id": "plan-full-regression",
+  "status": "running",
+  "environment": "staging",
+  "commit": "d14a9c7",
+  "triggered_by": "ci/schedule",
+  "started_at": "2026-12-19T08:00:00.000Z",
+  "results": [
+    {
+      "asset_id": "asset-web-design-tokens",
+      "status": "passed",
+      "duration_ms": 310,
+      "evidence": [
+        "ev-2026-12-19-01-web-design-tokens-report"
+      ]
+    },
+    {
+      "asset_id": "asset-auth-login-api",
+      "status": "passed",
+      "duration_ms": 1380,
+      "evidence": [
+        "ev-2026-12-19-01-auth-login-api-report"
+      ]
+    }
+  ],
+  "notes": "Full sweep is still executing; only partial results are available."
+}

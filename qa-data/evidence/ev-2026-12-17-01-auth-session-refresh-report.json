@@ -1,0 +1,10 @@
+{
+  "id": "ev-2026-12-17-01-auth-session-refresh-report",
+  "run_id": "run-2026-12-17-01",
+  "asset_id": "asset-auth-session-refresh",
+  "kind": "report",
+  "uri": "artifacts/run-2026-12-17-01/auth-session-refresh/report.html",
+  "captured_at": "2026-12-17T22:06:00.000Z",
+  "digest": "sha256:52beca68e9b6cdf99aaed2ccac541344edc8df8c2e570e4fbad60623e4768ed5",
+  "summary": "Session rotation under canary load passed."
+}

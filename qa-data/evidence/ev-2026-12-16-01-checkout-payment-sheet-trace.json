@@ -1,0 +1,10 @@
+{
+  "id": "ev-2026-12-16-01-checkout-payment-sheet-trace",
+  "run_id": "run-2026-12-16-01",
+  "asset_id": "asset-checkout-payment-sheet",
+  "kind": "trace",
+  "uri": "artifacts/run-2026-12-16-01/checkout-payment-sheet/trace.json",
+  "captured_at": "2026-12-16T11:05:15.000Z",
+  "digest": "sha256:8df33b2c2450b44dfae7d40572cc770ff0eb5ef94fe6bf81c1ac8c68bde3bae7",
+  "summary": "Interaction trace shows no dropped frames."
+}

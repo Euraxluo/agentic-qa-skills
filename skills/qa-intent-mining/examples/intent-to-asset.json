@@ -1,0 +1,45 @@
+{
+  "title": "Intent mining example: PR-204 promo code rules become a proposed QA asset",
+  "source": {
+    "type": "pull_request",
+    "reference": "PR-204",
+    "summary": "Add promo code stacking rules and explicit rejection reasons for checkout."
+  },
+  "intent_statements": [
+    "在购物车结算时，checkout-web 必须只应用一个互斥促销码；过期、叠加或不存在的促销码返回明确的拒绝原因。",
+    "促销码拒绝时，订单总额必须与未使用促销码时完全一致。"
+  ],
+  "dedupe_check": {
+    "searched": "assets list --component checkout-web --tag pricing",
+    "existing_overlaps": ["asset-checkout-cart-totals"],
+    "decision": "new_asset",
+    "reason": "cart-totals 只覆盖金额矩阵，未覆盖促销码拒绝分支与拒绝原因。"
+  },
+  "candidate_assets": [
+    {
+      "id": "asset-checkout-promo-codes",
+      "name": "Promo code validation",
+      "description": "Promo-code stacking rules, expiry handling and rejection reasons for checkout.",
+      "asset_type": "api",
+      "tags": ["checkout", "pricing"],
+      "lifecycle_status": "proposed",
+      "maturity_level": "experimental",
+      "related_component": "checkout-web",
+      "risk_level": "medium",
+      "owner": "checkout-team",
+      "provenance": {
+        "source": "intent-mining",
+        "reference": "PR-204",
+        "created_at": "2026-12-14T17:20:00.000Z",
+        "created_by": "qa-intent-miner"
+      },
+      "requirements": ["CHK-030"],
+      "risk_rationale": "影响结算金额展示，但不直接记账；拒绝分支缺失会导致用户看到错误总价。"
+    }
+  ],
+  "follow_up": [
+    "Run: node bin/qa.js validate",
+    "Hand off to qa-asset-curation for lifecycle/maturity review",
+    "Ask qa-test-planning whether the promo-code asset should join the checkout hotfix plan"
+  ]
+}

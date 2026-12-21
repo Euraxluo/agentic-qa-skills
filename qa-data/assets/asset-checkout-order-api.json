@@ -1,0 +1,29 @@
+{
+  "id": "asset-checkout-order-api",
+  "name": "Order creation API contract",
+  "description": "Contract coverage for POST /orders: idempotency keys, validation errors and downstream reservation calls.",
+  "asset_type": "contract",
+  "tags": [
+    "checkout",
+    "contract",
+    "smoke",
+    "regression"
+  ],
+  "lifecycle_status": "active",
+  "maturity_level": "stable",
+  "related_component": "checkout-web",
+  "risk_level": "high",
+  "owner": "checkout-team",
+  "provenance": {
+    "source": "manual",
+    "reference": "REQ-CHK-004",
+    "created_at": "2026-10-02T08:45:00.000Z",
+    "created_by": "qa-lead"
+  },
+  "requirements": [
+    "CHK-004",
+    "CHK-017"
+  ],
+  "created_at": "2026-10-02T08:45:00.000Z",
+  "updated_at": "2026-12-16T11:18:00.000Z"
+}

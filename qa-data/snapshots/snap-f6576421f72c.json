@@ -1,0 +1,381 @@
+{
+  "id": "snap-f6576421f72c",
+  "schema_version": 1,
+  "created_at": "2026-12-19T08:30:00.000Z",
+  "data_digest": "sha256:f6576421f72cc6607cb1a238d4c1c4a89c908a3254b2d0b8c38707f82b28a5e5",
+  "counts": {
+    "assets": 16,
+    "test_sets": 5,
+    "test_plans": 4,
+    "test_runs": 5,
+    "evidence": 20
+  },
+  "assets": [
+    {
+      "id": "asset-accessibility-checkout",
+      "asset_type": "accessibility",
+      "lifecycle_status": "proposed",
+      "maturity_level": "experimental",
+      "risk_level": "medium",
+      "related_component": "checkout-web",
+      "tags": [
+        "accessibility",
+        "checkout",
+        "ui"
+      ]
+    },
+    {
+      "id": "asset-auth-login-api",
+      "asset_type": "api",
+      "lifecycle_status": "active",
+      "maturity_level": "stable",
+      "risk_level": "high",
+      "related_component": "auth-service",
+      "tags": [
+        "auth",
+        "contract",
+        "regression",
+        "smoke"
+      ]
+    },
+    {
+      "id": "asset-auth-mfa-challenge",
+      "asset_type": "ui-flow",
+      "lifecycle_status": "active",
+      "maturity_level": "stable",
+      "risk_level": "critical",
+      "related_component": "auth-service",
+      "tags": [
+        "auth",
+        "mfa",
+        "security",
+        "smoke"
+      ]
+    },
+    {
+      "id": "asset-auth-password-reset",
+      "asset_type": "e2e",
+      "lifecycle_status": "active",
+      "maturity_level": "stable",
+      "risk_level": "medium",
+      "related_component": "auth-service",
+      "tags": [
+        "auth",
+        "regression"
+      ]
+    },
+    {
+      "id": "asset-auth-session-refresh",
+      "asset_type": "api",
+      "lifecycle_status": "active",
+      "maturity_level": "developing",
+      "risk_level": "high",
+      "related_component": "auth-service",
+      "tags": [
+        "auth",
+        "regression",
+        "security"
+      ]
+    },
+    {
+      "id": "asset-checkout-cart-totals",
+      "asset_type": "unit",
+      "lifecycle_status": "active",
+      "maturity_level": "hardened",
+      "risk_level": "high",
+      "related_component": "checkout-web",
+      "tags": [
+        "checkout",
+        "pricing",
+        "regression"
+      ]
+    },
+    {
+      "id": "asset-checkout-order-api",
+      "asset_type": "contract",
+      "lifecycle_status": "active",
+      "maturity_level": "stable",
+      "risk_level": "high",
+      "related_component": "checkout-web",
+      "tags": [
+        "checkout",
+        "contract",
+        "regression",
+        "smoke"
+      ]
+    },
+    {
+      "id": "asset-checkout-payment-sheet",
+      "asset_type": "ui-flow",
+      "lifecycle_status": "active",
+      "maturity_level": "stable",
+      "risk_level": "critical",
+      "related_component": "checkout-web",
+      "tags": [
+        "checkout",
+        "smoke",
+        "ui"
+      ]
+    },
+    {
+      "id": "asset-checkout-promo-codes",
+      "asset_type": "api",
+      "lifecycle_status": "proposed",
+      "maturity_level": "experimental",
+      "risk_level": "medium",
+      "related_component": "checkout-web",
+      "tags": [
+        "checkout",
+        "pricing"
+      ]
+    },
+    {
+      "id": "asset-notify-email-templates",
+      "asset_type": "contract",
+      "lifecycle_status": "active",
+      "maturity_level": "stable",
+      "risk_level": "low",
+      "related_component": "notification-service",
+      "tags": [
+        "contract",
+        "notifications"
+      ]
+    },
+    {
+      "id": "asset-notify-push-optout",
+      "asset_type": "api",
+      "lifecycle_status": "deprecated",
+      "maturity_level": "stable",
+      "risk_level": "low",
+      "related_component": "notification-service",
+      "tags": [
+        "notifications",
+        "regression"
+      ]
+    },
+    {
+      "id": "asset-payments-refund-ledger",
+      "asset_type": "data",
+      "lifecycle_status": "active",
+      "maturity_level": "stable",
+      "risk_level": "critical",
+      "related_component": "payments-api",
+      "tags": [
+        "finance",
+        "payments",
+        "regression"
+      ]
+    },
+    {
+      "id": "asset-payments-webhook-retry",
+      "asset_type": "api",
+      "lifecycle_status": "active",
+      "maturity_level": "developing",
+      "risk_level": "high",
+      "related_component": "payments-api",
+      "tags": [
+        "contract",
+        "payments",
+        "regression"
+      ]
+    },
+    {
+      "id": "asset-search-autocomplete",
+      "asset_type": "performance",
+      "lifecycle_status": "active",
+      "maturity_level": "experimental",
+      "risk_level": "medium",
+      "related_component": "search-service",
+      "tags": [
+        "performance",
+        "search"
+      ]
+    },
+    {
+      "id": "asset-search-ranking",
+      "asset_type": "e2e",
+      "lifecycle_status": "active",
+      "maturity_level": "stable",
+      "risk_level": "medium",
+      "related_component": "search-service",
+      "tags": [
+        "quality",
+        "regression",
+        "search"
+      ]
+    },
+    {
+      "id": "asset-web-design-tokens",
+      "asset_type": "unit",
+      "lifecycle_status": "active",
+      "maturity_level": "stable",
+      "risk_level": "low",
+      "related_component": "design-system",
+      "tags": [
+        "ui",
+        "visual"
+      ]
+    }
+  ],
+  "resolved_test_sets": {
+    "ts-component-regression": {
+      "ids": [
+        "asset-checkout-cart-totals",
+        "asset-checkout-order-api"
+      ],
+      "count": 2,
+      "selector_digest": "sha256:043f286712aaa8c51f7038a2daa6e606703226020b12e9c6ec3aea2a4dd04e8e",
+      "error": null
+    },
+    "ts-dynamic-tagged": {
+      "ids": [
+        "asset-auth-login-api",
+        "asset-checkout-order-api"
+      ],
+      "count": 2,
+      "selector_digest": "sha256:45e13a531cdb0f88004d9d123f7407598efbad19fa28e6b293d02c450e71e3c5",
+      "error": null
+    },
+    "ts-high-risk-production": {
+      "ids": [
+        "asset-auth-mfa-challenge",
+        "asset-auth-session-refresh",
+        "asset-checkout-cart-totals",
+        "asset-checkout-payment-sheet",
+        "asset-payments-refund-ledger",
+        "asset-payments-webhook-retry"
+      ],
+      "count": 6,
+      "selector_digest": "sha256:de1a18032bfa6cebfd9b5d1e4e626c5fe64d6ff33f6e9491da885cabbd3cfc31",
+      "error": null
+    },
+    "ts-incident-regressions": {
+      "ids": [
+        "asset-auth-session-refresh",
+        "asset-payments-refund-ledger",
+        "asset-payments-webhook-retry"
+      ],
+      "count": 3,
+      "selector_digest": "sha256:5e8b3011fdf221b20cc53e9ef520765935b7cd0ce392ac90dab0c7b1848ee869",
+      "error": null
+    },
+    "ts-smoke": {
+      "ids": [
+        "asset-auth-login-api",
+        "asset-auth-mfa-challenge",
+        "asset-checkout-order-api",
+        "asset-checkout-payment-sheet"
+      ],
+      "count": 4,
+      "selector_digest": "sha256:e2390cad41fd6d9566be64b1a18b94f82ddc0ad1beb22698b7664114284058cf",
+      "error": null
+    }
+  },
+  "resolved_plans": {
+    "plan-auth-release": {
+      "ids": [
+        "asset-auth-login-api",
+        "asset-auth-mfa-challenge",
+        "asset-auth-password-reset",
+        "asset-auth-session-refresh",
+        "asset-checkout-order-api",
+        "asset-checkout-payment-sheet",
+        "asset-payments-refund-ledger",
+        "asset-payments-webhook-retry"
+      ],
+      "count": 8,
+      "ok": true,
+      "gates": [
+        {
+          "type": "min_asset_count",
+          "passed": true
+        },
+        {
+          "type": "require_risk_coverage",
+          "passed": true
+        },
+        {
+          "type": "require_evidence",
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    "plan-checkout-hotfix": {
+      "ids": [
+        "asset-auth-login-api",
+        "asset-checkout-cart-totals",
+        "asset-checkout-order-api",
+        "asset-checkout-payment-sheet"
+      ],
+      "count": 4,
+      "ok": true,
+      "gates": [
+        {
+          "type": "min_asset_count",
+          "passed": true
+        },
+        {
+          "type": "require_asset",
+          "passed": true
+        },
+        {
+          "type": "require_evidence",
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    "plan-full-regression": {
+      "ids": [
+        "asset-auth-login-api",
+        "asset-auth-mfa-challenge",
+        "asset-auth-password-reset",
+        "asset-checkout-cart-totals",
+        "asset-checkout-order-api",
+        "asset-checkout-payment-sheet",
+        "asset-notify-email-templates",
+        "asset-payments-refund-ledger",
+        "asset-search-ranking",
+        "asset-web-design-tokens"
+      ],
+      "count": 10,
+      "ok": true,
+      "gates": [
+        {
+          "type": "min_asset_count",
+          "passed": true
+        },
+        {
+          "type": "require_risk_coverage",
+          "passed": true
+        }
+      ],
+      "errors": []
+    },
+    "plan-payments-canary": {
+      "ids": [
+        "asset-auth-session-refresh",
+        "asset-payments-refund-ledger",
+        "asset-payments-webhook-retry"
+      ],
+      "count": 3,
+      "ok": true,
+      "gates": [
+        {
+          "type": "min_asset_count",
+          "passed": true
+        },
+        {
+          "type": "require_risk_coverage",
+          "passed": true
+        },
+        {
+          "type": "require_evidence",
+          "passed": true
+        }
+      ],
+      "errors": []
+    }
+  }
+}

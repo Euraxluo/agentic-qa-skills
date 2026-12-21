@@ -1,0 +1,27 @@
+{
+  "id": "asset-payments-webhook-retry",
+  "name": "Webhook retry idempotency",
+  "description": "Idempotent webhook delivery under retries, manual replays and out-of-order provider callbacks.",
+  "asset_type": "api",
+  "tags": [
+    "payments",
+    "contract",
+    "regression"
+  ],
+  "lifecycle_status": "active",
+  "maturity_level": "developing",
+  "related_component": "payments-api",
+  "risk_level": "high",
+  "owner": "payments-team",
+  "provenance": {
+    "source": "incident",
+    "reference": "INC-2091",
+    "created_at": "2026-12-08T07:40:00.000Z",
+    "created_by": "incident-bot"
+  },
+  "requirements": [
+    "PAY-121"
+  ],
+  "created_at": "2026-12-08T07:40:00.000Z",
+  "updated_at": "2026-12-17T22:20:00.000Z"
+}

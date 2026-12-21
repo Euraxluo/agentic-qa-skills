@@ -1,0 +1,32 @@
+{
+  "id": "ts-high-risk-production",
+  "name": "High-risk production assets",
+  "description": "Critical and high risk assets that were not hand-authored and are not deprecated. Used for risk burndown views.",
+  "selector": {
+    "any": [
+      {
+        "risk_level": "critical"
+      },
+      {
+        "risk_level": "high"
+      }
+    ],
+    "none": [
+      {
+        "provenance": {
+          "source": "manual"
+        }
+      },
+      {
+        "lifecycle_status": "deprecated"
+      }
+    ]
+  },
+  "tags": [
+    "risk",
+    "production"
+  ],
+  "owner": "qa-platform",
+  "created_at": "2026-11-10T09:00:00.000Z",
+  "updated_at": "2026-12-17T22:30:00.000Z"
+}

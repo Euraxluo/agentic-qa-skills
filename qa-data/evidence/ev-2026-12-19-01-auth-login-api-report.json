@@ -1,0 +1,10 @@
+{
+  "id": "ev-2026-12-19-01-auth-login-api-report",
+  "run_id": "run-2026-12-19-01",
+  "asset_id": "asset-auth-login-api",
+  "kind": "report",
+  "uri": "artifacts/run-2026-12-19-01/auth-login-api/report.html",
+  "captured_at": "2026-12-19T08:02:00.000Z",
+  "digest": "sha256:3e3bc1e3ce0841e0d486a12da4333a1d839f304b4b7ad9f631cd6632f9e76a26",
+  "summary": "Login contract passed in full sweep."
+}

@@ -1,0 +1,32 @@
+{
+  "id": "asset-payments-refund-ledger",
+  "name": "Refund ledger consistency",
+  "description": "Reconciliation checks that refunds post exactly once to the ledger for full, partial and duplicate refund attempts.",
+  "asset_type": "data",
+  "tags": [
+    "payments",
+    "regression",
+    "finance"
+  ],
+  "lifecycle_status": "active",
+  "maturity_level": "stable",
+  "related_component": "payments-api",
+  "risk_level": "critical",
+  "owner": "payments-team",
+  "provenance": {
+    "source": "incident",
+    "reference": "INC-2087",
+    "created_at": "2026-12-03T19:05:00.000Z",
+    "created_by": "incident-bot"
+  },
+  "requirements": [
+    "PAY-118"
+  ],
+  "links": {
+    "issues": [
+      "PAY-412"
+    ]
+  },
+  "created_at": "2026-12-03T19:05:00.000Z",
+  "updated_at": "2026-12-17T22:20:00.000Z"
+}

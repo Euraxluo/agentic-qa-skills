@@ -1,0 +1,10 @@
+{
+  "id": "ev-2026-12-15-01-auth-mfa-challenge-trace",
+  "run_id": "run-2026-12-15-01",
+  "asset_id": "asset-auth-mfa-challenge",
+  "kind": "trace",
+  "uri": "artifacts/run-2026-12-15-01/auth-mfa-challenge/trace.json",
+  "captured_at": "2026-12-15T09:14:15.000Z",
+  "digest": "sha256:80009dd169548916dd26b0a4133151e6c639e6da4ebbc0c71c3a90ecc36418b8",
+  "summary": "Trace shows duplicate /mfa/verify call timing out after 5s."
+}

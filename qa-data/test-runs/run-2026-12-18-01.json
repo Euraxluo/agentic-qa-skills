@@ -1,0 +1,47 @@
+{
+  "id": "run-2026-12-18-01",
+  "name": "Auth release gate — retry after MFA fix",
+  "plan_id": "plan-auth-release",
+  "test_set_id": "ts-smoke",
+  "status": "passed",
+  "environment": "staging",
+  "commit": "b2d4f5a",
+  "triggered_by": "ci/nightly",
+  "started_at": "2026-12-18T14:30:00.000Z",
+  "finished_at": "2026-12-18T14:41:00.000Z",
+  "results": [
+    {
+      "asset_id": "asset-auth-login-api",
+      "status": "passed",
+      "duration_ms": 1420,
+      "evidence": [
+        "ev-2026-12-18-01-auth-login-api-report"
+      ]
+    },
+    {
+      "asset_id": "asset-auth-mfa-challenge",
+      "status": "passed",
+      "duration_ms": 4900,
+      "evidence": [
+        "ev-2026-12-18-01-auth-mfa-challenge-report"
+      ]
+    },
+    {
+      "asset_id": "asset-checkout-payment-sheet",
+      "status": "passed",
+      "duration_ms": 8100,
+      "evidence": [
+        "ev-2026-12-18-01-checkout-payment-sheet-report"
+      ]
+    },
+    {
+      "asset_id": "asset-checkout-order-api",
+      "status": "passed",
+      "duration_ms": 1180,
+      "evidence": [
+        "ev-2026-12-18-01-checkout-order-api-report"
+      ]
+    }
+  ],
+  "notes": "MFA timeout fix verified across the smoke set."
+}

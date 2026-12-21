@@ -1,0 +1,47 @@
+{
+  "id": "run-2026-12-15-01",
+  "name": "Auth release gate — attempt 1",
+  "plan_id": "plan-auth-release",
+  "status": "failed",
+  "environment": "staging",
+  "commit": "9f3c2ab",
+  "triggered_by": "ci/nightly",
+  "started_at": "2026-12-15T09:12:00.000Z",
+  "finished_at": "2026-12-15T09:24:00.000Z",
+  "results": [
+    {
+      "asset_id": "asset-auth-login-api",
+      "status": "passed",
+      "duration_ms": 1840,
+      "evidence": [
+        "ev-2026-12-15-01-auth-login-api-report"
+      ]
+    },
+    {
+      "asset_id": "asset-auth-mfa-challenge",
+      "status": "failed",
+      "duration_ms": 5320,
+      "evidence": [
+        "ev-2026-12-15-01-auth-mfa-challenge-screenshot",
+        "ev-2026-12-15-01-auth-mfa-challenge-trace"
+      ]
+    },
+    {
+      "asset_id": "asset-auth-session-refresh",
+      "status": "passed",
+      "duration_ms": 920,
+      "evidence": [
+        "ev-2026-12-15-01-auth-session-refresh-report"
+      ]
+    },
+    {
+      "asset_id": "asset-auth-password-reset",
+      "status": "passed",
+      "duration_ms": 4100,
+      "evidence": [
+        "ev-2026-12-15-01-auth-password-reset-report"
+      ]
+    }
+  ],
+  "notes": "MFA challenge failure blocks the release gate."
+}

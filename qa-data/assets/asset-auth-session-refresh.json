@@ -1,0 +1,27 @@
+{
+  "id": "asset-auth-session-refresh",
+  "name": "Session refresh token rotation",
+  "description": "Refresh-token rotation, replay rejection and concurrent-refresh safety for authenticated sessions.",
+  "asset_type": "api",
+  "tags": [
+    "auth",
+    "regression",
+    "security"
+  ],
+  "lifecycle_status": "active",
+  "maturity_level": "developing",
+  "related_component": "auth-service",
+  "risk_level": "high",
+  "owner": "identity-team",
+  "provenance": {
+    "source": "incident",
+    "reference": "INC-1042",
+    "created_at": "2026-11-29T16:45:00.000Z",
+    "created_by": "incident-bot"
+  },
+  "requirements": [
+    "AUTH-230"
+  ],
+  "created_at": "2026-11-29T16:45:00.000Z",
+  "updated_at": "2026-12-15T09:30:00.000Z"
+}

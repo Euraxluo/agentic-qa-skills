@@ -1,0 +1,10 @@
+{
+  "id": "ev-2026-12-16-01-checkout-cart-totals-report",
+  "run_id": "run-2026-12-16-01",
+  "asset_id": "asset-checkout-cart-totals",
+  "kind": "report",
+  "uri": "artifacts/run-2026-12-16-01/checkout-cart-totals/report.html",
+  "captured_at": "2026-12-16T11:03:00.000Z",
+  "digest": "sha256:6c26f2f170f4e565b6dec83020f522f47af1dcd1b6c08bca32f8c09d9a21c4d2",
+  "summary": "240 pricing matrix rows matched."
+}

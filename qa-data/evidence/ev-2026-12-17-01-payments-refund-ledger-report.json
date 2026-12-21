@@ -1,0 +1,10 @@
+{
+  "id": "ev-2026-12-17-01-payments-refund-ledger-report",
+  "run_id": "run-2026-12-17-01",
+  "asset_id": "asset-payments-refund-ledger",
+  "kind": "report",
+  "uri": "artifacts/run-2026-12-17-01/payments-refund-ledger/report.html",
+  "captured_at": "2026-12-17T22:07:15.000Z",
+  "digest": "sha256:6397e286bd71732a48174b37dea39d56696ebbcaa7db349c840f062607341d9d",
+  "summary": "Reconciliation diff shows 3 mismatched ledger rows."
+}

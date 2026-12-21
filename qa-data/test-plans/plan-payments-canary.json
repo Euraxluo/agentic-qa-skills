@@ -1,0 +1,45 @@
+{
+  "id": "plan-payments-canary",
+  "name": "Payments canary gate",
+  "objective": "Guard canary deploys of the payments API with incident regressions and payments regression assets.",
+  "risk_level": "critical",
+  "owner": "payments-team",
+  "targets": [
+    {
+      "test_set": "ts-incident-regressions"
+    },
+    {
+      "selector": {
+        "all": [
+          {
+            "related_component": "payments-api"
+          },
+          {
+            "tags": [
+              "regression"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "gates": [
+    {
+      "type": "min_asset_count",
+      "value": 3
+    },
+    {
+      "type": "require_risk_coverage",
+      "value": [
+        "critical",
+        "high"
+      ]
+    },
+    {
+      "type": "require_evidence",
+      "value": true
+    }
+  ],
+  "created_at": "2026-12-08T09:00:00.000Z",
+  "updated_at": "2026-12-17T22:30:00.000Z"
+}

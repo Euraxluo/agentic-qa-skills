@@ -1,0 +1,26 @@
+{
+  "id": "asset-checkout-promo-codes",
+  "name": "Promo code validation",
+  "description": "Promo-code stacking rules, expiry handling and rejection reasons. Newly proposed from a PR description.",
+  "asset_type": "api",
+  "tags": [
+    "checkout",
+    "pricing"
+  ],
+  "lifecycle_status": "proposed",
+  "maturity_level": "experimental",
+  "related_component": "checkout-web",
+  "risk_level": "medium",
+  "owner": "checkout-team",
+  "provenance": {
+    "source": "intent-mining",
+    "reference": "PR-204",
+    "created_at": "2026-12-14T17:20:00.000Z",
+    "created_by": "qa-intent-miner"
+  },
+  "requirements": [
+    "CHK-030"
+  ],
+  "created_at": "2026-12-14T17:20:00.000Z",
+  "updated_at": "2026-12-14T17:20:00.000Z"
+}

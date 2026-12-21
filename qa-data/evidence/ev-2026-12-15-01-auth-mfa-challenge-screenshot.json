@@ -1,0 +1,10 @@
+{
+  "id": "ev-2026-12-15-01-auth-mfa-challenge-screenshot",
+  "run_id": "run-2026-12-15-01",
+  "asset_id": "asset-auth-mfa-challenge",
+  "kind": "screenshot",
+  "uri": "artifacts/run-2026-12-15-01/auth-mfa-challenge/screenshot.png",
+  "captured_at": "2026-12-15T09:14:00.000Z",
+  "digest": "sha256:7c1aa54c2f192c578221218a1ee186adb52616e396cf5bc26fed113f00b00cd7",
+  "summary": "Challenge screen remains on spinner after SMS submit."
+}

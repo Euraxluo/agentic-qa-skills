@@ -1,0 +1,10 @@
+{
+  "id": "ev-2026-12-15-01-auth-login-api-report",
+  "run_id": "run-2026-12-15-01",
+  "asset_id": "asset-auth-login-api",
+  "kind": "report",
+  "uri": "artifacts/run-2026-12-15-01/auth-login-api/report.html",
+  "captured_at": "2026-12-15T09:13:00.000Z",
+  "digest": "sha256:6af3bad3c22f12ba176f6ee569d7be4aa10a4e57098dfe327425dc5284582f90",
+  "summary": "All 12 contract cases passed."
+}

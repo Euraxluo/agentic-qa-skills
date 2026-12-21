@@ -1,0 +1,29 @@
+{
+  "id": "asset-checkout-cart-totals",
+  "name": "Cart totals calculation",
+  "description": "Unit-level pricing matrix for cart totals: taxes, discounts, currency rounding and free-shipping thresholds.",
+  "asset_type": "unit",
+  "tags": [
+    "checkout",
+    "pricing",
+    "regression"
+  ],
+  "lifecycle_status": "active",
+  "maturity_level": "hardened",
+  "related_component": "checkout-web",
+  "risk_level": "high",
+  "owner": "checkout-team",
+  "provenance": {
+    "source": "automation",
+    "reference": "PR-142",
+    "created_at": "2026-09-12T14:00:00.000Z",
+    "created_by": "qa-automation"
+  },
+  "requirements": [
+    "CHK-010",
+    "CHK-021"
+  ],
+  "created_at": "2026-09-12T14:00:00.000Z",
+  "updated_at": "2026-12-16T11:20:00.000Z",
+  "last_reviewed_at": "2026-12-16T11:20:00.000Z"
+}

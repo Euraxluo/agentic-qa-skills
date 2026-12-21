@@ -1,0 +1,10 @@
+{
+  "id": "ev-2026-12-17-01-payments-webhook-retry-trace",
+  "run_id": "run-2026-12-17-01",
+  "asset_id": "asset-payments-webhook-retry",
+  "kind": "trace",
+  "uri": "artifacts/run-2026-12-17-01/payments-webhook-retry/trace.json",
+  "captured_at": "2026-12-17T22:08:00.000Z",
+  "digest": "sha256:7053f06eff6c56cb115a9c84167c95e7faeea5f05300b79b1621f44f62172c82",
+  "summary": "Retry overlapped with manual replay; idempotency held but timing varied."
+}

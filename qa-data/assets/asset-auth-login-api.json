@@ -1,0 +1,38 @@
+{
+  "id": "asset-auth-login-api",
+  "name": "Login API contract",
+  "description": "Request/response contract and negative-path coverage for POST /auth/login, including lockout and error envelopes.",
+  "asset_type": "api",
+  "tags": [
+    "auth",
+    "smoke",
+    "contract",
+    "regression"
+  ],
+  "lifecycle_status": "active",
+  "maturity_level": "stable",
+  "related_component": "auth-service",
+  "risk_level": "high",
+  "owner": "identity-team",
+  "provenance": {
+    "source": "manual",
+    "reference": "REQ-AUTH-001",
+    "created_at": "2026-11-04T10:00:00.000Z",
+    "created_by": "qa-lead"
+  },
+  "requirements": [
+    "AUTH-001",
+    "AUTH-014"
+  ],
+  "links": {
+    "issues": [
+      "AUTH-221"
+    ],
+    "pull_requests": [
+      "1198"
+    ]
+  },
+  "created_at": "2026-11-04T10:00:00.000Z",
+  "updated_at": "2026-12-12T09:20:00.000Z",
+  "last_reviewed_at": "2026-12-12T09:20:00.000Z"
+}

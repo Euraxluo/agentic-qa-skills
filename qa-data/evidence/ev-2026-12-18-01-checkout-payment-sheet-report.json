@@ -1,0 +1,10 @@
+{
+  "id": "ev-2026-12-18-01-checkout-payment-sheet-report",
+  "run_id": "run-2026-12-18-01",
+  "asset_id": "asset-checkout-payment-sheet",
+  "kind": "report",
+  "uri": "artifacts/run-2026-12-18-01/checkout-payment-sheet/report.html",
+  "captured_at": "2026-12-18T14:33:00.000Z",
+  "digest": "sha256:e77b3637f7de1d3f86996e33a2ef6a657b83b73473008c5775e407f58aceaf69",
+  "summary": "Payment sheet states passed in smoke rerun."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "ev-2026-12-18-01-checkout-order-api-report",
+  "run_id": "run-2026-12-18-01",
+  "asset_id": "asset-checkout-order-api",
+  "kind": "report",
+  "uri": "artifacts/run-2026-12-18-01/checkout-order-api/report.html",
+  "captured_at": "2026-12-18T14:34:00.000Z",
+  "digest": "sha256:7cb80553b22d0f477ee1b736d102ae983836b5a4003c746004e5b903e4151984",
+  "summary": "Order creation contract passed."
+}

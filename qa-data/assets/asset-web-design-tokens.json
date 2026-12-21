@@ -1,0 +1,26 @@
+{
+  "id": "asset-web-design-tokens",
+  "name": "Design token snapshot",
+  "description": "Snapshot test guarding color, spacing and typography tokens shared between design and checkout surfaces.",
+  "asset_type": "unit",
+  "tags": [
+    "ui",
+    "visual"
+  ],
+  "lifecycle_status": "active",
+  "maturity_level": "stable",
+  "related_component": "design-system",
+  "risk_level": "low",
+  "owner": "design-systems-team",
+  "provenance": {
+    "source": "automation",
+    "reference": "PR-188",
+    "created_at": "2026-09-30T15:45:00.000Z",
+    "created_by": "qa-automation"
+  },
+  "requirements": [
+    "DS-007"
+  ],
+  "created_at": "2026-09-30T15:45:00.000Z",
+  "updated_at": "2026-12-19T08:05:00.000Z"
+}

@@ -1,0 +1,10 @@
+{
+  "id": "ev-2026-12-16-01-checkout-order-api-report",
+  "run_id": "run-2026-12-16-01",
+  "asset_id": "asset-checkout-order-api",
+  "kind": "report",
+  "uri": "artifacts/run-2026-12-16-01/checkout-order-api/report.html",
+  "captured_at": "2026-12-16T11:04:00.000Z",
+  "digest": "sha256:560e2c5ff3091be34de2b368caae28243fe4a9e0c738ee8f3740581a3ec757e0",
+  "summary": "Order contract passed including idempotency key."
+}

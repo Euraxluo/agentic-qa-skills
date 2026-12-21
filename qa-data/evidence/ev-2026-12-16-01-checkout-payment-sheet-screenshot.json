@@ -1,0 +1,10 @@
+{
+  "id": "ev-2026-12-16-01-checkout-payment-sheet-screenshot",
+  "run_id": "run-2026-12-16-01",
+  "asset_id": "asset-checkout-payment-sheet",
+  "kind": "screenshot",
+  "uri": "artifacts/run-2026-12-16-01/checkout-payment-sheet/screenshot.png",
+  "captured_at": "2026-12-16T11:05:00.000Z",
+  "digest": "sha256:c8a359cb8fe3f964bfe3aa63f2948b05a5f93091fd55acae86a12b45fd95f09e",
+  "summary": "All payment sheet states rendered as expected."
+}

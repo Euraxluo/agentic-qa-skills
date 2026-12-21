@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node ${{ matrix.node-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20, 22, 24]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Validate QA data, snapshots and skills
+        run: node bin/qa.js validate
+
+      - name: Run test suite
+        run: npm test
+
+      - name: CLI smoke checks
+        run: |
+          node bin/qa.js summary --json > /dev/null
+          node bin/qa.js assets list --tag smoke --json > /dev/null
+          node bin/qa.js plans resolve plan-auth-release --json > /dev/null
+          node bin/qa.js snapshot verify --json > /dev/null
+
+      - name: Dashboard HTTP smoke test
+        run: |
+          node bin/qa.js serve --port 4399 --quiet &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+          for _ in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4399/api/health > /dev/null 2>&1; then
+              break
+            fi
+            sleep 0.5
+          done
+          curl -fsS http://127.0.0.1:4399/api/health > /dev/null
+          curl -fsS http://127.0.0.1:4399/api/summary > /dev/null
+          curl -fsS http://127.0.0.1:4399/api/validate > /dev/null
+          curl -fsS 'http://127.0.0.1:4399/api/plans/plan-auth-release/resolve' > /dev/null
+          curl -fsS -o /dev/null http://127.0.0.1:4399/
+          kill "$SERVER_PID"
+          wait "$SERVER_PID" 2>/dev/null || true

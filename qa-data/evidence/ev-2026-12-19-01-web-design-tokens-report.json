@@ -1,0 +1,10 @@
+{
+  "id": "ev-2026-12-19-01-web-design-tokens-report",
+  "run_id": "run-2026-12-19-01",
+  "asset_id": "asset-web-design-tokens",
+  "kind": "report",
+  "uri": "artifacts/run-2026-12-19-01/web-design-tokens/report.html",
+  "captured_at": "2026-12-19T08:01:00.000Z",
+  "digest": "sha256:735e5c15f0297e2b957563a204449933e879e2800c2cda36ccf80ea3dc8bee9c",
+  "summary": "Token snapshot matches design source."
+}

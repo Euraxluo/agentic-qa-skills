@@ -1,0 +1,26 @@
+{
+  "id": "asset-notify-email-templates",
+  "name": "Transactional email templates",
+  "description": "Contract snapshot for transactional email templates: subject, required fields and localisation keys.",
+  "asset_type": "contract",
+  "tags": [
+    "notifications",
+    "contract"
+  ],
+  "lifecycle_status": "active",
+  "maturity_level": "stable",
+  "related_component": "notification-service",
+  "risk_level": "low",
+  "owner": "messaging-team",
+  "provenance": {
+    "source": "migration",
+    "reference": "MIG-77",
+    "created_at": "2026-08-19T11:00:00.000Z",
+    "created_by": "migration-bot"
+  },
+  "requirements": [
+    "NTF-011"
+  ],
+  "created_at": "2026-08-19T11:00:00.000Z",
+  "updated_at": "2026-11-28T11:00:00.000Z"
+}

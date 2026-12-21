@@ -1,0 +1,69 @@
+{
+  "title": "Checkout hotfix verification plan example",
+  "file": "qa-data/test-plans/plan-checkout-hotfix.json",
+  "plan": {
+    "id": "plan-checkout-hotfix",
+    "name": "Checkout hotfix verification",
+    "objective": "Verify checkout hotfix scope with component regression, tag-intersection contracts and critical-path selectors.",
+    "risk_level": "high",
+    "owner": "checkout-team",
+    "params": { "component": "checkout-web" },
+    "targets": [
+      { "test_set": "ts-component-regression" },
+      { "test_set": "ts-dynamic-tagged" },
+      {
+        "selector": {
+          "all": [{ "related_component": "{{component}}" }],
+          "any": [{ "tags": ["smoke"] }, { "risk_level": "critical" }]
+        }
+      }
+    ],
+    "gates": [
+      { "type": "min_asset_count", "value": 3, "description": "Hotfix scope must cover at least 3 assets." },
+      { "type": "require_asset", "value": "asset-checkout-payment-sheet" },
+      { "type": "require_evidence", "value": true }
+    ]
+  },
+  "resolution": {
+    "command": "node bin/qa.js plans resolve plan-checkout-hotfix --json",
+    "targets": [
+      {
+        "kind": "test_set",
+        "ref": "ts-component-regression",
+        "params": { "component": "checkout-web" },
+        "count": 2,
+        "ids": ["asset-checkout-cart-totals", "asset-checkout-order-api"]
+      },
+      {
+        "kind": "test_set",
+        "ref": "ts-dynamic-tagged",
+        "params": { "component": "checkout-web", "requiredTags": ["contract", "smoke"] },
+        "count": 2,
+        "ids": ["asset-auth-login-api", "asset-checkout-order-api"]
+      },
+      {
+        "kind": "selector",
+        "ref": "inline",
+        "count": 2,
+        "ids": ["asset-checkout-order-api", "asset-checkout-payment-sheet"]
+      }
+    ],
+    "ids": [
+      "asset-auth-login-api",
+      "asset-checkout-cart-totals",
+      "asset-checkout-order-api",
+      "asset-checkout-payment-sheet"
+    ],
+    "count": 4,
+    "gates": [
+      { "type": "min_asset_count", "passed": true },
+      { "type": "require_asset", "passed": true },
+      { "type": "require_evidence", "passed": true }
+    ],
+    "ok": true
+  },
+  "override_example": {
+    "command": "node bin/qa.js plans resolve plan-checkout-hotfix --param component=checkout-web --strict --json",
+    "note": "CLI --param 覆盖 plan/test-set 默认值；--strict 在门禁失败时以非零退出。"
+  }
+}

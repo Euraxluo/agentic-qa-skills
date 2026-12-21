@@ -1,0 +1,10 @@
+{
+  "id": "ev-2026-12-16-01-auth-login-api-report",
+  "run_id": "run-2026-12-16-01",
+  "asset_id": "asset-auth-login-api",
+  "kind": "report",
+  "uri": "artifacts/run-2026-12-16-01/auth-login-api/report.html",
+  "captured_at": "2026-12-16T11:06:00.000Z",
+  "digest": "sha256:54d32d0d1807b38e9ead577c55827a3fde7bf8c56b1eafa5f919fe5a1ec8195f",
+  "summary": "Smoke login contract passed."
+}

@@ -1,0 +1,26 @@
+{
+  "id": "asset-search-autocomplete",
+  "name": "Autocomplete latency budget",
+  "description": "Performance budget check for autocomplete: p95 latency, payload size and cache-hit ratio.",
+  "asset_type": "performance",
+  "tags": [
+    "search",
+    "performance"
+  ],
+  "lifecycle_status": "active",
+  "maturity_level": "experimental",
+  "related_component": "search-service",
+  "risk_level": "medium",
+  "owner": "discovery-team",
+  "provenance": {
+    "source": "automation",
+    "reference": "PERF-12",
+    "created_at": "2026-12-01T10:15:00.000Z",
+    "created_by": "qa-automation"
+  },
+  "requirements": [
+    "SRCH-019"
+  ],
+  "created_at": "2026-12-01T10:15:00.000Z",
+  "updated_at": "2026-12-11T10:15:00.000Z"
+}

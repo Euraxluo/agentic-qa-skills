@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "project": "agentic-qa-skills",
+  "description": "Sample QA knowledge base for the Agentic QA Skills Suite. Replace with your own assets, test sets, plans, runs and evidence.",
+  "dashboard": {
+    "title": "Agentic QA Dashboard",
+    "subtitle": "Deterministic QA assets, dynamic sets, plans and run health from qa-data/"
+  }
+}

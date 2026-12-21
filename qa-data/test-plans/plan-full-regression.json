@@ -1,0 +1,39 @@
+{
+  "id": "plan-full-regression",
+  "name": "Full regression sweep",
+  "objective": "Broad scheduled regression sweep across active stable and hardened assets.",
+  "risk_level": "medium",
+  "owner": "qa-platform",
+  "targets": [
+    {
+      "selector": {
+        "all": [
+          {
+            "lifecycle_status": "active"
+          },
+          {
+            "maturity_level": [
+              "stable",
+              "hardened"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "gates": [
+    {
+      "type": "min_asset_count",
+      "value": 5
+    },
+    {
+      "type": "require_risk_coverage",
+      "value": [
+        "critical",
+        "high"
+      ]
+    }
+  ],
+  "created_at": "2026-11-20T09:00:00.000Z",
+  "updated_at": "2026-12-19T08:00:00.000Z"
+}

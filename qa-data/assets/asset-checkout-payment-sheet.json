@@ -1,0 +1,33 @@
+{
+  "id": "asset-checkout-payment-sheet",
+  "name": "Payment sheet UI states",
+  "description": "Payment sheet states for card, wallet and failure paths, including accessibility annotations and render stability.",
+  "asset_type": "ui-flow",
+  "tags": [
+    "checkout",
+    "ui",
+    "smoke"
+  ],
+  "lifecycle_status": "active",
+  "maturity_level": "stable",
+  "related_component": "checkout-web",
+  "risk_level": "critical",
+  "owner": "checkout-team",
+  "provenance": {
+    "source": "intent-mining",
+    "reference": "REQ-CHK-009",
+    "created_at": "2026-11-06T09:10:00.000Z",
+    "created_by": "qa-intent-miner"
+  },
+  "requirements": [
+    "CHK-009",
+    "CHK-018"
+  ],
+  "links": {
+    "issues": [
+      "CHK-312"
+    ]
+  },
+  "created_at": "2026-11-06T09:10:00.000Z",
+  "updated_at": "2026-12-16T11:25:00.000Z"
+}

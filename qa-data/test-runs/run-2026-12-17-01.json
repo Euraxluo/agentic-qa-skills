@@ -1,0 +1,39 @@
+{
+  "id": "run-2026-12-17-01",
+  "name": "Payments canary gate",
+  "plan_id": "plan-payments-canary",
+  "status": "failed",
+  "environment": "production-canary",
+  "commit": "c9e0f10",
+  "triggered_by": "deploy/canary",
+  "started_at": "2026-12-17T22:05:00.000Z",
+  "finished_at": "2026-12-17T22:19:00.000Z",
+  "results": [
+    {
+      "asset_id": "asset-auth-session-refresh",
+      "status": "passed",
+      "duration_ms": 990,
+      "evidence": [
+        "ev-2026-12-17-01-auth-session-refresh-report"
+      ]
+    },
+    {
+      "asset_id": "asset-payments-refund-ledger",
+      "status": "failed",
+      "duration_ms": 7400,
+      "evidence": [
+        "ev-2026-12-17-01-payments-refund-ledger-log",
+        "ev-2026-12-17-01-payments-refund-ledger-report"
+      ]
+    },
+    {
+      "asset_id": "asset-payments-webhook-retry",
+      "status": "flaky",
+      "duration_ms": 3300,
+      "evidence": [
+        "ev-2026-12-17-01-payments-webhook-retry-trace"
+      ]
+    }
+  ],
+  "notes": "Refund ledger inconsistency is the top follow-up incident (PAY-412)."
+}

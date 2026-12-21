@@ -1,0 +1,75 @@
+{
+  "title": "Impact analysis example: payments ledger regression detected in canary",
+  "change": {
+    "kind": "incident",
+    "reference": "INC-2087",
+    "description": "Refund ledger mismatch reported during payments canary deploy.",
+    "mapped_components": ["payments-api"],
+    "mapping_confidence": "high",
+    "mapping_evidence": "INC-2087 matches provenance.reference on asset-payments-refund-ledger"
+  },
+  "layers": {
+    "direct": [
+      {
+        "asset_id": "asset-payments-refund-ledger",
+        "reason": "provenance.reference = INC-2087; related_component = payments-api; risk_level = critical"
+      },
+      {
+        "asset_id": "asset-payments-webhook-retry",
+        "reason": "related_component = payments-api; tags = [payments, contract, regression]"
+      }
+    ],
+    "contract_adjacent": [
+      {
+        "asset_id": "asset-auth-session-refresh",
+        "reason": "命中 ts-incident-regressions（provenance.source = incident）"
+      }
+    ],
+    "incident_friends": [
+      {
+        "asset_id": "asset-payments-refund-ledger",
+        "reason": "provenance.source = incident 且 lifecycle_status = active"
+      }
+    ]
+  },
+  "dynamic_sets": [
+    { "id": "ts-incident-regressions", "count": 3, "ids": ["asset-auth-session-refresh", "asset-payments-refund-ledger", "asset-payments-webhook-retry"] },
+    { "id": "ts-component-regression", "params": { "component": "payments-api" }, "count": 0, "note": "当前无 payments-api 的 regression 标签资产命中该参数；用组件参数核查标签覆盖" }
+  ],
+  "plans": [
+    {
+      "id": "plan-payments-canary",
+      "count": 3,
+      "ok": true,
+      "gates": [
+        { "type": "min_asset_count", "passed": true, "detail": "3 resolved assets (minimum 3)" },
+        { "type": "require_risk_coverage", "passed": true, "detail": "risk coverage satisfied: critical, high" },
+        { "type": "require_evidence", "passed": true, "detail": "every resolved asset has evidence" }
+      ]
+    },
+    {
+      "id": "plan-full-regression",
+      "count": 10,
+      "ok": true,
+      "note": "受影响资产都在全量回归范围内"
+    }
+  ],
+  "latest_results": [
+    { "asset_id": "asset-payments-refund-ledger", "status": "failed", "run_id": "run-2026-12-17-01", "risk_level": "critical" },
+    { "asset_id": "asset-payments-webhook-retry", "status": "flaky", "run_id": "run-2026-12-17-01", "risk_level": "high" }
+  ],
+  "gaps": [
+    {
+      "kind": "risk_exposure",
+      "asset_id": "asset-payments-refund-ledger",
+      "detail": "critical 资产最新结果为 failed，未被任何 passing 结果覆盖",
+      "owner": "qa-failure-diagnosis"
+    }
+  ],
+  "suggested_commands": [
+    "node bin/qa.js assets list --component payments-api --json",
+    "node bin/qa.js plans resolve plan-payments-canary --json",
+    "node bin/qa.js plans resolve plan-payments-canary --param component=payments-api --json",
+    "node bin/qa.js summary"
+  ]
+}
