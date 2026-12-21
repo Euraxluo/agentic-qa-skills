@@ -26,25 +26,40 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
 
-      - name: Validate QA data, contracts, skills, registry, workflows and evals
+      - name: Validate QA data, asset contracts and the internal ecosystem
         run: |
           node bin/qa.js validate
+          node bin/qa.js assets validate-contracts
           node bin/qa.js skills validate
           node bin/qa.js skills eval --all
           node bin/qa.js workflow validate
-          node bin/qa.js assets validate-contracts
           node harness/run-all.mjs
           node harness/sync-registry.mjs
 
       - name: Run test suite
         run: npm test
 
-      - name: CLI smoke checks
+      - name: QA CLI smoke checks
         run: |
-          node bin/qa.js summary --json > /dev/null
+          node bin/qa.js overview --json > /dev/null
+          node bin/qa.js risk report --json > /dev/null
+          # The sample dataset deliberately has open failures, so the gate is
+          # blocked: assert that it reports instead of assuming a green gate.
+          node bin/qa.js gate check --json > /dev/null
+          node bin/qa.js requirements list --json > /dev/null
+          node bin/qa.js scenarios list --json > /dev/null
+          node bin/qa.js cases list --json > /dev/null
+          node bin/qa.js sets list --json > /dev/null
+          node bin/qa.js sets resolve ts-smoke --json > /dev/null
+          node bin/qa.js runs list --json > /dev/null
+          node bin/qa.js failures list --open --json > /dev/null
+          node bin/qa.js evidence list --kind log --json > /dev/null
           node bin/qa.js assets list --tag smoke --json > /dev/null
           node bin/qa.js plans resolve plan-auth-release --json > /dev/null
           node bin/qa.js snapshot verify --json > /dev/null
+
+      - name: Internal (developer) CLI smoke checks
+        run: |
           node bin/qa.js skills list --json > /dev/null
           node bin/qa.js workflow show requirement-to-qa-assets --json > /dev/null
 
@@ -60,13 +75,24 @@ jobs:
             sleep 0.5
           done
           curl -fsS http://127.0.0.1:4399/api/health > /dev/null
-          curl -fsS http://127.0.0.1:4399/api/summary > /dev/null
+          # QA domain endpoints the dashboard home reads
+          curl -fsS http://127.0.0.1:4399/api/overview > /dev/null
+          curl -fsS http://127.0.0.1:4399/api/requirements > /dev/null
+          curl -fsS http://127.0.0.1:4399/api/scenarios > /dev/null
+          curl -fsS http://127.0.0.1:4399/api/cases > /dev/null
+          curl -fsS http://127.0.0.1:4399/api/sets > /dev/null
+          curl -fsS http://127.0.0.1:4399/api/plans > /dev/null
+          curl -fsS http://127.0.0.1:4399/api/runs > /dev/null
+          curl -fsS http://127.0.0.1:4399/api/failures > /dev/null
+          curl -fsS http://127.0.0.1:4399/api/evidence > /dev/null
+          curl -fsS http://127.0.0.1:4399/api/risk > /dev/null
+          curl -fsS http://127.0.0.1:4399/api/gate > /dev/null
           curl -fsS http://127.0.0.1:4399/api/validate > /dev/null
-          curl -fsS http://127.0.0.1:4399/api/ecosystem > /dev/null
-          curl -fsS http://127.0.0.1:4399/api/skills > /dev/null
-          curl -fsS http://127.0.0.1:4399/api/evals > /dev/null
-          curl -fsS http://127.0.0.1:4399/api/traceability > /dev/null
           curl -fsS 'http://127.0.0.1:4399/api/plans/plan-auth-release/resolve' > /dev/null
+          # Internal namespace (collapsed developer area)
+          curl -fsS http://127.0.0.1:4399/api/internal/skills > /dev/null
+          curl -fsS http://127.0.0.1:4399/api/internal/ecosystem > /dev/null
           curl -fsS -o /dev/null http://127.0.0.1:4399/
+          curl -fsS -o /dev/null http://127.0.0.1:4399/app.js
           kill "$SERVER_PID"
           wait "$SERVER_PID" 2>/dev/null || true

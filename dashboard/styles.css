@@ -302,11 +302,76 @@ code {
   }
 }
 
+/* Section navigation */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px clamp(16px, 3vw, 32px);
+  background: var(--bg-elevated);
+  border-bottom: 1px solid var(--border);
+}
+
+.tab {
+  padding: 7px 13px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.tab:hover {
+  background: var(--bg-inset);
+  color: var(--text);
+}
+
+.tab-active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+/* One tab panel per QA object group */
+.view {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Internal / developer area: collapsed by default, out of the way */
+.internal-details {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 0;
+  padding: 14px 16px;
+  background: var(--bg-subtle);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+}
+
+.internal-details > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.internal-details > summary:hover {
+  color: var(--text);
+}
+
+.internal-details .panel {
+  box-shadow: none;
+}
+
 /* KPI cards */
 .kpi-grid {
   display: grid;
   gap: 14px;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
 }
 
 .kpi {

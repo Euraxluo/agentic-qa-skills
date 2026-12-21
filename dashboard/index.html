@@ -1,278 +1,392 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>Agentic QA Dashboard</title>
+    <title>QA 质量看板</title>
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to main content</a>
+    <a class="skip-link" id="skip-link" href="#main" data-i18n="skipToMain">跳到主要内容</a>
 
     <header class="topbar">
       <div class="brand">
         <span class="brand-mark" aria-hidden="true">QA</span>
         <div class="brand-text">
-          <h1 id="dashboard-title">Agentic QA Dashboard</h1>
-          <p class="brand-sub" id="dashboard-subtitle">Loading QA data…</p>
+          <h1 id="dashboard-title" data-i18n="appTitle">QA 质量看板</h1>
+          <p class="brand-sub" id="dashboard-subtitle" data-i18n="loadingSubtitle">正在加载 QA 数据…</p>
         </div>
       </div>
       <div class="topbar-actions">
-        <span class="pill" id="validation-pill" data-tone="neutral">Validating…</span>
+        <span class="pill" id="validation-pill" data-tone="neutral" data-i18n="validating">正在校验…</span>
         <span class="updated" id="updated-at" aria-live="polite"></span>
+        <button
+          type="button"
+          class="btn btn-ghost"
+          id="lang-button"
+          data-i18n-aria="langButtonAria"
+          aria-label="切换语言 / Switch language"
+        >
+          EN
+        </button>
         <label class="auto-toggle" for="auto-refresh">
           <input type="checkbox" id="auto-refresh" checked />
-          Auto refresh
+          <span id="auto-refresh-label" data-i18n="autoRefresh">自动刷新</span>
         </label>
-        <button type="button" class="btn" id="refresh-button">Refresh</button>
-        <button type="button" class="btn btn-ghost" id="theme-button" aria-label="Toggle color theme">Theme</button>
+        <button type="button" class="btn" id="refresh-button" data-i18n="refresh">刷新</button>
+        <button
+          type="button"
+          class="btn btn-ghost"
+          id="theme-button"
+          data-i18n-aria="themeButtonAria"
+          aria-label="切换主题"
+        >
+          主题
+        </button>
       </div>
     </header>
+
+    <nav class="tabs" id="nav" aria-label="QA views" data-i18n-aria="navAria"></nav>
 
     <main id="main" class="layout" tabindex="-1">
       <div id="error-banner" class="banner banner-error" role="alert" hidden></div>
 
-      <section class="kpi-grid" id="kpi-grid" aria-label="Key metrics"></section>
+      <div class="view" id="view-overview">
+        <section class="kpi-grid" id="kpi-grid" aria-label="Key QA metrics"></section>
 
-      <div class="grid grid-2">
-        <section class="panel" aria-labelledby="risk-heading">
+        <div class="grid grid-2">
+          <section class="panel" aria-labelledby="title-validation">
+            <div class="panel-head">
+              <div>
+                <h2 id="title-validation">校验</h2>
+                <p class="panel-sub" id="sub-validation"></p>
+              </div>
+            </div>
+            <div id="validation-content" class="panel-body">
+              <p class="empty">正在加载…</p>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="title-snapshots">
+            <div class="panel-head">
+              <div>
+                <h2 id="title-snapshots">快照</h2>
+                <p class="panel-sub" id="sub-snapshots"></p>
+              </div>
+            </div>
+            <div id="snapshots-content" class="panel-body">
+              <p class="empty">正在加载…</p>
+            </div>
+          </section>
+        </div>
+
+        <section class="panel" aria-labelledby="title-assets">
           <div class="panel-head">
             <div>
-              <h2 id="risk-heading">Risk &amp; exposure</h2>
-              <p class="panel-sub">Risk distribution and critical/high assets without a passing latest result.</p>
+              <h2 id="title-assets">测试资产</h2>
+              <p class="panel-sub" id="sub-assets"></p>
             </div>
+            <span class="muted" id="assets-count"></span>
           </div>
-          <div id="risk-content" class="panel-body">
-            <p class="empty">Loading…</p>
+          <div class="filters" role="search" aria-label="Filter test assets">
+            <label class="filter" for="asset-search">
+              <span id="label-asset-search">搜索</span>
+              <input type="search" id="asset-search" placeholder="名称、ID、标签、组件…" autocomplete="off" />
+            </label>
+            <label class="filter" for="asset-type">
+              <span id="label-asset-type">类型</span>
+              <select id="asset-type">
+                <option value="">全部类型</option>
+              </select>
+            </label>
+            <label class="filter" for="asset-lifecycle">
+              <span id="label-asset-lifecycle">生命周期</span>
+              <select id="asset-lifecycle">
+                <option value="">全部生命周期</option>
+              </select>
+            </label>
+            <label class="filter" for="asset-risk">
+              <span id="label-asset-risk">风险</span>
+              <select id="asset-risk">
+                <option value="">全部风险等级</option>
+              </select>
+            </label>
+            <button type="button" class="btn btn-ghost" id="asset-clear">清除筛选</button>
           </div>
-        </section>
-
-        <section class="panel" aria-labelledby="coverage-heading">
-          <div class="panel-head">
-            <div>
-              <h2 id="coverage-heading">Coverage</h2>
-              <p class="panel-sub">Latest result per asset, excluding archived assets.</p>
-            </div>
-          </div>
-          <div id="coverage-content" class="panel-body">
-            <p class="empty">Loading…</p>
+          <div id="assets-table-wrap" class="panel-body">
+            <p class="empty">正在加载…</p>
           </div>
         </section>
       </div>
 
-      <div class="grid grid-2">
-        <section class="panel" aria-labelledby="runs-heading">
+      <div class="view" id="view-requirements" hidden>
+        <section class="panel" aria-labelledby="title-requirements">
           <div class="panel-head">
             <div>
-              <h2 id="runs-heading">Run status</h2>
-              <p class="panel-sub">Latest run health, status distribution and recent runs.</p>
+              <h2 id="title-requirements">需求与规则</h2>
+              <p class="panel-sub" id="sub-requirements"></p>
             </div>
+            <span class="muted" id="requirements-count"></span>
+          </div>
+          <div id="requirements-content" class="panel-body">
+            <p class="empty">正在加载…</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="view" id="view-scenarios" hidden>
+        <section class="panel" aria-labelledby="title-scenarios">
+          <div class="panel-head">
+            <div>
+              <h2 id="title-scenarios">场景</h2>
+              <p class="panel-sub" id="sub-scenarios"></p>
+            </div>
+            <span class="muted" id="scenarios-count"></span>
+          </div>
+          <div id="scenarios-content" class="panel-body">
+            <p class="empty">正在加载…</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="view" id="view-cases" hidden>
+        <section class="panel" aria-labelledby="title-cases">
+          <div class="panel-head">
+            <div>
+              <h2 id="title-cases">测试用例</h2>
+              <p class="panel-sub" id="sub-cases"></p>
+            </div>
+            <span class="muted" id="cases-count"></span>
+          </div>
+          <div id="cases-content" class="panel-body">
+            <p class="empty">正在加载…</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="view" id="view-sets" hidden>
+        <section class="panel" aria-labelledby="title-sets">
+          <div class="panel-head">
+            <div>
+              <h2 id="title-sets">测试集合</h2>
+              <p class="panel-sub" id="sub-sets"></p>
+            </div>
+            <span class="muted" id="sets-count"></span>
+          </div>
+          <div id="sets-content" class="panel-body">
+            <p class="empty">正在加载…</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="view" id="view-plans" hidden>
+        <section class="panel" aria-labelledby="title-plans">
+          <div class="panel-head">
+            <div>
+              <h2 id="title-plans">测试计划</h2>
+              <p class="panel-sub" id="sub-plans"></p>
+            </div>
+            <span class="muted" id="plans-count"></span>
+          </div>
+          <div id="plans-content" class="panel-body">
+            <p class="empty">正在加载…</p>
+          </div>
+        </section>
+      </div>
+
+      <div class="view" id="view-runs" hidden>
+        <section class="panel" aria-labelledby="title-runs">
+          <div class="panel-head">
+            <div>
+              <h2 id="title-runs">测试运行</h2>
+              <p class="panel-sub" id="sub-runs"></p>
+            </div>
+            <span class="muted" id="runs-count"></span>
           </div>
           <div id="runs-content" class="panel-body">
-            <p class="empty">Loading…</p>
-          </div>
-        </section>
-
-        <section class="panel" aria-labelledby="snapshots-heading">
-          <div class="panel-head">
-            <div>
-              <h2 id="snapshots-heading">Snapshots</h2>
-              <p class="panel-sub">Reproducibility of the QA dataset against saved snapshots.</p>
-            </div>
-          </div>
-          <div id="snapshots-content" class="panel-body">
-            <p class="empty">Loading…</p>
+            <p class="empty">正在加载…</p>
           </div>
         </section>
       </div>
 
-      <section class="panel" aria-labelledby="registry-heading">
-        <div class="panel-head">
-          <div>
-            <h2 id="registry-heading">Skill registry</h2>
-            <p class="panel-sub">
-              Bundles, sub-skills, versions, statuses, permissions, dependencies and eval counts from
-              <code>registry/skills.json</code>.
-            </p>
-          </div>
-          <span class="muted" id="registry-count"></span>
-        </div>
-        <div id="registry-content" class="panel-body">
-          <p class="empty">Loading…</p>
-        </div>
-      </section>
+      <div class="view" id="view-failures" hidden>
+        <div class="grid grid-2">
+          <section class="panel" aria-labelledby="title-failures">
+            <div class="panel-head">
+              <div>
+                <h2 id="title-failures">失败</h2>
+                <p class="panel-sub" id="sub-failures"></p>
+              </div>
+            </div>
+            <div id="failures-content" class="panel-body">
+              <p class="empty">正在加载…</p>
+            </div>
+          </section>
 
-      <div class="grid grid-2">
-        <section class="panel" aria-labelledby="contracts-heading">
+          <section class="panel" aria-labelledby="title-defects">
+            <div class="panel-head">
+              <div>
+                <h2 id="title-defects">缺陷</h2>
+                <p class="panel-sub" id="sub-defects"></p>
+              </div>
+            </div>
+            <div id="defects-content" class="panel-body">
+              <p class="empty">正在加载…</p>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="view" id="view-evidence" hidden>
+        <section class="panel" aria-labelledby="title-evidence">
           <div class="panel-head">
             <div>
-              <h2 id="contracts-heading">Contract health</h2>
-              <p class="panel-sub">
-                Asset contract version, payload schemas and envelope lifecycle distribution.
-              </p>
+              <h2 id="title-evidence">证据</h2>
+              <p class="panel-sub" id="sub-evidence"></p>
             </div>
+            <span class="muted" id="evidence-count"></span>
           </div>
-          <div id="contracts-content" class="panel-body">
-            <p class="empty">Loading…</p>
-          </div>
-        </section>
-
-        <section class="panel" aria-labelledby="evals-heading">
-          <div class="panel-head">
-            <div>
-              <h2 id="evals-heading">Eval coverage</h2>
-              <p class="panel-sub">
-                Static eval checks only: PASS / FAIL / NOT_RUN / BLOCKED stay separate, and no live
-                model evaluation is claimed.
-              </p>
-            </div>
-          </div>
-          <div id="evals-content" class="panel-body">
-            <p class="empty">Loading…</p>
+          <div id="evidence-content" class="panel-body">
+            <p class="empty">正在加载…</p>
           </div>
         </section>
       </div>
 
-      <div class="grid grid-2">
-        <section class="panel" aria-labelledby="workflows-heading">
-          <div class="panel-head">
-            <div>
-              <h2 id="workflows-heading">Workflow stages and gates</h2>
-              <p class="panel-sub">
-                Every stage declares inputs, outputs, skills, a deterministic gate and a return path.
-              </p>
+      <div class="view" id="view-risk" hidden>
+        <div class="grid grid-2">
+          <section class="panel" aria-labelledby="title-risk">
+            <div class="panel-head">
+              <div>
+                <h2 id="title-risk">风险敞口</h2>
+                <p class="panel-sub" id="sub-risk"></p>
+              </div>
             </div>
-          </div>
-          <div id="workflows-content" class="panel-body">
-            <p class="empty">Loading…</p>
-          </div>
-        </section>
+            <div id="risk-content" class="panel-body">
+              <p class="empty">正在加载…</p>
+            </div>
+          </section>
 
-        <section class="panel" aria-labelledby="traceability-heading">
+          <section class="panel" aria-labelledby="title-coverage">
+            <div class="panel-head">
+              <div>
+                <h2 id="title-coverage">覆盖率</h2>
+                <p class="panel-sub" id="sub-coverage"></p>
+              </div>
+            </div>
+            <div id="coverage-content" class="panel-body">
+              <p class="empty">正在加载…</p>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="view" id="view-gate" hidden>
+        <section class="panel" aria-labelledby="title-gate">
           <div class="panel-head">
             <div>
-              <h2 id="traceability-heading">Traceability coverage</h2>
-              <p class="panel-sub">
-                requirement → scenario → test case coverage derived from declared relationships.
-              </p>
+              <h2 id="title-gate">发布门禁</h2>
+              <p class="panel-sub" id="sub-gate"></p>
             </div>
           </div>
-          <div id="traceability-content" class="panel-body">
-            <p class="empty">Loading…</p>
+          <div id="gate-content" class="panel-body">
+            <p class="empty">正在加载…</p>
           </div>
         </section>
       </div>
 
-      <section class="panel" aria-labelledby="license-heading">
-        <div class="panel-head">
-          <div>
-            <h2 id="license-heading">License &amp; source boundary</h2>
-            <p class="panel-sub">
-              What this repository ships, where it came from, and what was deliberately not copied.
-            </p>
-          </div>
-        </div>
-        <div id="license-content" class="panel-body">
-          <p class="empty">Loading…</p>
-        </div>
-      </section>
+      <div class="view" id="view-system" hidden>
+        <details class="internal-details" id="internal-panel">
+          <summary id="internal-summary">系统 / 开发者</summary>
+          <p class="panel-note" id="internal-note"></p>
 
-      <section class="panel" aria-labelledby="test-sets-heading">
-        <div class="panel-head">
-          <div>
-            <h2 id="test-sets-heading">Dynamic test sets</h2>
-            <p class="panel-sub">Deterministic selector resolution (all / any / none, tags, components, provenance, params).</p>
-          </div>
-        </div>
-        <div id="test-sets-content" class="panel-body">
-          <p class="empty">Loading…</p>
-        </div>
-      </section>
+          <section class="panel" aria-labelledby="title-registry">
+            <div class="panel-head">
+              <div>
+                <h2 id="title-registry">技能注册表</h2>
+                <p class="panel-sub" id="sub-registry"></p>
+              </div>
+              <span class="muted" id="registry-count"></span>
+            </div>
+            <div id="registry-content" class="panel-body">
+              <p class="empty">展开后加载…</p>
+            </div>
+          </section>
 
-      <section class="panel" aria-labelledby="plans-heading">
-        <div class="panel-head">
-          <div>
-            <h2 id="plans-heading">Test plans</h2>
-            <p class="panel-sub">Resolved plan targets, union size and gate results.</p>
-          </div>
-        </div>
-        <div id="plans-content" class="panel-body">
-          <p class="empty">Loading…</p>
-        </div>
-      </section>
+          <div class="grid grid-2">
+            <section class="panel" aria-labelledby="title-contracts">
+              <div class="panel-head">
+                <div>
+                  <h2 id="title-contracts">契约健康度</h2>
+                  <p class="panel-sub" id="sub-contracts"></p>
+                </div>
+              </div>
+              <div id="contracts-content" class="panel-body">
+                <p class="empty">展开后加载…</p>
+              </div>
+            </section>
 
-      <section class="panel" aria-labelledby="failures-heading">
-        <div class="panel-head">
-          <div>
-            <h2 id="failures-heading">Recent failures</h2>
-            <p class="panel-sub">Failed, flaky and blocked results, newest run first, with evidence counts.</p>
+            <section class="panel" aria-labelledby="title-evals">
+              <div class="panel-head">
+                <div>
+                  <h2 id="title-evals">Eval 覆盖</h2>
+                  <p class="panel-sub" id="sub-evals"></p>
+                </div>
+              </div>
+              <div id="evals-content" class="panel-body">
+                <p class="empty">展开后加载…</p>
+              </div>
+            </section>
           </div>
-        </div>
-        <div id="failures-content" class="panel-body">
-          <p class="empty">Loading…</p>
-        </div>
-      </section>
 
-      <section class="panel" aria-labelledby="validation-heading">
-        <div class="panel-head">
-          <div>
-            <h2 id="validation-heading">Validation</h2>
-            <p class="panel-sub">Schema, relationships, selector resolution, snapshot reproducibility and skills.</p>
-          </div>
-        </div>
-        <div id="validation-content" class="panel-body">
-          <p class="empty">Loading…</p>
-        </div>
-      </section>
+          <div class="grid grid-2">
+            <section class="panel" aria-labelledby="title-workflows">
+              <div class="panel-head">
+                <div>
+                  <h2 id="title-workflows">工作流阶段与门禁</h2>
+                  <p class="panel-sub" id="sub-workflows"></p>
+                </div>
+              </div>
+              <div id="workflows-content" class="panel-body">
+                <p class="empty">展开后加载…</p>
+              </div>
+            </section>
 
-      <section class="panel" aria-labelledby="assets-heading">
-        <div class="panel-head">
-          <div>
-            <h2 id="assets-heading">QA assets</h2>
-            <p class="panel-sub">Searchable inventory loaded from qa-data/assets.</p>
+            <section class="panel" aria-labelledby="title-traceability">
+              <div class="panel-head">
+                <div>
+                  <h2 id="title-traceability">追溯覆盖率</h2>
+                  <p class="panel-sub" id="sub-traceability"></p>
+                </div>
+              </div>
+              <div id="traceability-content" class="panel-body">
+                <p class="empty">展开后加载…</p>
+              </div>
+            </section>
           </div>
-          <span class="muted" id="assets-count"></span>
-        </div>
-        <div class="filters" role="search" aria-label="Filter QA assets">
-          <label class="filter" for="asset-search">
-            <span>Search</span>
-            <input type="search" id="asset-search" placeholder="Name, id, tag, component…" autocomplete="off" />
-          </label>
-          <label class="filter" for="asset-type">
-            <span>Type</span>
-            <select id="asset-type">
-              <option value="">All types</option>
-            </select>
-          </label>
-          <label class="filter" for="asset-lifecycle">
-            <span>Lifecycle</span>
-            <select id="asset-lifecycle">
-              <option value="">All lifecycles</option>
-            </select>
-          </label>
-          <label class="filter" for="asset-risk">
-            <span>Risk</span>
-            <select id="asset-risk">
-              <option value="">All risk levels</option>
-            </select>
-          </label>
-          <button type="button" class="btn btn-ghost" id="asset-clear">Clear filters</button>
-        </div>
-        <div id="assets-table-wrap" class="panel-body">
-          <p class="empty">Loading…</p>
-        </div>
-      </section>
+
+          <section class="panel" aria-labelledby="title-license">
+            <div class="panel-head">
+              <div>
+                <h2 id="title-license">许可与来源边界</h2>
+                <p class="panel-sub" id="sub-license"></p>
+              </div>
+            </div>
+            <div id="license-content" class="panel-body">
+              <p class="empty">展开后加载…</p>
+            </div>
+          </section>
+        </details>
+      </div>
     </main>
 
     <footer class="footer">
       <p>
-        JSON API: <code>/api/summary</code> · <code>/api/assets</code> · <code>/api/test-sets</code> ·
-        <code>/api/test-sets/:id/resolve</code> · <code>/api/plans</code> · <code>/api/plans/:id/resolve</code> ·
-        <code>/api/runs</code> · <code>/api/evidence</code> · <code>/api/snapshots</code> ·
-        <code>/api/validate</code> · <code>/api/ecosystem</code> · <code>/api/skills</code> ·
-        <code>/api/contracts</code> · <code>/api/evals</code> · <code>/api/workflows</code> ·
-        <code>/api/traceability</code> · <code>/api/health</code>
+        JSON API: <code>/api/overview</code> · <code>/api/requirements</code> · <code>/api/scenarios</code> ·
+        <code>/api/cases</code> · <code>/api/sets</code> · <code>/api/plans</code> · <code>/api/runs</code> ·
+        <code>/api/failures</code> · <code>/api/evidence</code> · <code>/api/risk</code> ·
+        <code>/api/gate</code> · <code>/api/validate</code> · <code>/api/internal/skills</code> ·
+        <code>/api/internal/ecosystem</code> · <code>/api/health</code>
       </p>
     </footer>
 

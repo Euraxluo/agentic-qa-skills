@@ -4,211 +4,214 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createDashboardServer } from '../src/lib/dashboard-server.js';
+import { installFakeDom } from './support/fake-dom.js';
 
 /**
  * Renders the dashboard's app.js against a live server with a minimal DOM shim.
  * It is not a browser, but it does exercise every render function against the
- * real API payloads, which is where the ecosystem panels actually break.
+ * real API payloads, which is where the panels actually break.
  */
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-class FakeNode {
-  constructor(tag) {
-    this.tagName = tag;
-    this.children = [];
-    this.attributes = {};
-    this.dataset = {};
-    this.style = {
-      setProperty: (key, value) => {
-        this.style[key] = value;
-      },
-      removeProperty: (key) => {
-        delete this.style[key];
-      },
-    };
-    this.listeners = {};
-    this.textContent = '';
-    this.className = '';
-    this.hidden = false;
-    this.checked = true;
-    this.value = '';
-    this.title = '';
-    this.classList = { add: () => {}, remove: () => {}, contains: () => false };
-  }
-
-  append(...nodes) {
-    for (const node of nodes.flat(Infinity)) {
-      if (node === null || node === undefined) continue;
-      this.children.push(node);
-    }
-  }
-
-  replaceChildren(...nodes) {
-    this.children = [];
-    this.append(...nodes);
-  }
-
-  setAttribute(key, value) {
-    this.attributes[key] = String(value);
-  }
-
-  getAttribute(key) {
-    return this.attributes[key] ?? null;
-  }
-
-  removeAttribute(key) {
-    delete this.attributes[key];
-  }
-
-  addEventListener(type, handler) {
-    this.listeners[type] = [...(this.listeners[type] ?? []), handler];
-  }
-
-  focus() {}
-
-  text() {
-    if (this.textContent) return this.textContent;
-    return this.children
-      .map((child) => (typeof child === 'string' ? child : child.text()))
-      .join(' ');
-  }
+/**
+ * Import the dashboard app as a fresh module instance (the query string is a
+ * distinct module URL) so each test gets its own DOM and its own state.
+ */
+let importCounter = 0;
+async function loadDashboardApp() {
+  importCounter += 1;
+  await import(`../dashboard/app.js?case=${importCounter}`);
 }
 
-class FakeText extends FakeNode {
-  constructor(text) {
-    super('#text');
-    this.textContent = String(text);
-  }
-}
-
-function createDocument() {
-  const nodes = new Map();
-  const document = {
-    title: '',
-    visibilityState: 'visible',
-    documentElement: new FakeNode('html'),
-    listeners: {},
-    createElement: (tag) => new FakeNode(tag),
-    createTextNode: (text) => new FakeText(text),
-    getElementById: (id) => {
-      if (!nodes.has(id)) nodes.set(id, new FakeNode('div'));
-      return nodes.get(id);
-    },
-    addEventListener: (type, handler) => {
-      document.listeners[type] = [...(document.listeners[type] ?? []), handler];
-    },
-  };
-  return { document, nodes };
-}
-
-test('the dashboard renders the skill ecosystem panels from the live API', async () => {
-  const server = createDashboardServer({ dataDir: path.join(ROOT, 'qa-data'), version: '0.0.0-test' });
+test('the dashboard home renders the QA domain panels and no skill panel', async (t) => {
+  const server = createDashboardServer({
+    dataDir: path.join(ROOT, 'qa-data'),
+    projectRoot: ROOT,
+    version: '0.0.0-test',
+  });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
-
-  const { document } = createDocument();
-  const storage = new Map();
-  const previous = {
-    document: globalThis.document,
-    window: globalThis.window,
-    Node: globalThis.Node,
-    fetch: globalThis.fetch,
-  };
-  globalThis.Node = FakeNode;
-  globalThis.document = document;
-  globalThis.window = {
-    setTimeout,
-    clearTimeout,
-    setInterval: () => 0,
-    localStorage: {
-      getItem: (key) => storage.get(key) ?? null,
-      setItem: (key, value) => storage.set(key, value),
-    },
-    matchMedia: () => ({ matches: false, addEventListener: () => {} }),
-  };
-  const nativeFetch = globalThis.fetch;
-  globalThis.fetch = (url, options) =>
-    nativeFetch(
-      String(url).startsWith('http') ? url : `http://127.0.0.1:${port}${url}`,
-      options,
-    );
-
-  try {
-    await import('../dashboard/app.js');
-    const waitFor = async (id, timeoutMs = 10000) => {
-      const deadline = Date.now() + timeoutMs;
-      while (Date.now() < deadline) {
-        const node = document.getElementById(id);
-        if (node.children.length > 0) return node;
-        await new Promise((resolve) => setTimeout(resolve, 25));
-      }
-      throw new Error(
-        `dashboard panel "${id}" never rendered (error banner: ${document.getElementById('error-banner').text()})`,
-      );
-    };
-
-    const registry = await waitFor('registry-content');
-    assert.match(
-      document.getElementById('registry-count').text(),
-      /9 bundles · 28 sub-skills · 65 eval cases/,
-    );
-    const registryText = registry.text();
-    assert.match(registryText, /qa-requirement-intelligence\/requirement-decomposition/);
-    assert.match(registryText, /propose: requirement/);
-    assert.match(registryText, /Sub-skills/);
-    assert.match(registryText, /Registry in sync/);
-
-    const contracts = await waitFor('contracts-content');
-    const contractsText = contracts.text();
-    assert.match(contractsText, /1\.0\.0/);
-    assert.match(contractsText, /12 asset envelopes validate/);
-    assert.match(contractsText, /Trusted/);
-
-    const evals = await waitFor('evals-content');
-    const evalsText = evals.text();
-    assert.match(evalsText, /65 eval cases passed their deterministic static checks/);
-    assert.match(evalsText, /oracle: static_only/);
-    assert.match(evalsText, /Runtime evidence: NOT_RUN/);
-
-    const workflows = await waitFor('workflows-content');
-    const workflowsText = workflows.text();
-    assert.match(workflowsText, /Requirement to QA Assets/);
-    assert.match(workflowsText, /Asset Governor/);
-
-    const traceability = await waitFor('traceability-content');
-    const traceabilityText = traceability.text();
-    assert.match(traceabilityText, /100%/);
-    assert.match(traceabilityText, /req-mfa-challenge-timeout/);
-
-    const license = await waitFor('license-content');
-    const licenseText = license.text();
-    assert.match(licenseText, /MIT/);
-    assert.match(licenseText, /PolyForm Noncommercial/);
-
-    const validation = await waitFor('validation-content');
-    assert.match(validation.text(), /Validation|check out/);
-  } finally {
-    globalThis.document = previous.document;
-    globalThis.window = previous.window;
-    globalThis.Node = previous.Node;
-    globalThis.fetch = previous.fetch;
+  const dom = installFakeDom({ baseUrl: () => `http://127.0.0.1:${port}` });
+  t.after(async () => {
+    dom.restore();
     await new Promise((resolve) => server.close(resolve));
-  }
+  });
+
+  await loadDashboardApp();
+
+  // --- Home: QA overview ----------------------------------------------------
+  const kpis = await dom.waitFor('kpi-grid');
+  const kpiText = kpis.text();
+  assert.match(kpiText, /测试资产/);
+  assert.match(kpiText, /高风险未覆盖/);
+  assert.match(kpiText, /发布门禁/);
+  assert.equal(kpis.children.length, 7, 'overview KPI cards');
+  assert.doesNotMatch(
+    kpiText,
+    /技能|skill/i,
+    'the default home must not show a skills KPI card',
+  );
+
+  const requirements = await dom.waitFor('requirements-content');
+  assert.match(requirements.text(), /req-mfa-challenge-timeout/);
+  assert.match(requirements.text(), /业务规则/);
+  assert.match(dom.node('requirements-count').text(), /2 \/ 2/);
+
+  const scenarios = await dom.waitFor('scenarios-content');
+  assert.match(scenarios.text(), /scn-mfa-challenge-expires-at-boundary/);
+  assert.match(scenarios.text(), /rule-mfa-challenge-window/);
+
+  const cases = await dom.waitFor('cases-content');
+  assert.match(cases.text(), /tc-mfa-challenge-expired-api/);
+  assert.match(cases.text(), /script-mfa-challenge-expired-api/);
+
+  const sets = await dom.waitFor('sets-content');
+  assert.match(sets.text(), /ts-component-regression/);
+  assert.match(sets.text(), /related_component=checkout-web/);
+
+  const plans = await dom.waitFor('plans-content');
+  assert.match(plans.text(), /plan-auth-release/);
+  assert.match(plans.text(), /require_evidence/);
+
+  const runs = await dom.waitFor('runs-content');
+  assert.match(runs.text(), /run-2026-12-19-01/);
+  assert.match(dom.node('runs-count').text(), /5 条运行记录/);
+
+  const failures = await dom.waitFor('failures-content');
+  assert.match(failures.text(), /asset-payments-refund-ledger/);
+  assert.match(failures.text(), /resolved-since|期间已解决/);
+  const defects = await dom.waitFor('defects-content');
+  assert.match(defects.text(), /def-mfa-expired-boundary-off-by-one/);
+
+  const evidence = await dom.waitFor('evidence-content');
+  assert.match(evidence.text(), /ev-2026-12-17-01-payments-refund-ledger-log/);
+  assert.match(evidence.text(), /evd-2026-12-19-mfa-boundary-log/);
+
+  const risk = await dom.waitFor('risk-content');
+  assert.match(risk.text(), /asset-payments-webhook-retry/);
+  assert.match(risk.text(), /未覆盖的高风险资产（2）/);
+
+  const coverage = await dom.waitFor('coverage-content');
+  assert.match(coverage.text(), /50%/);
+  assert.match(coverage.text(), /auth-service/);
+
+  const gate = await dom.waitFor('gate-content');
+  const gateText = gate.text();
+  assert.match(gateText, /qa-data-valid/);
+  assert.match(gateText, /No open failures/);
+  assert.match(gateText, /阻塞项/);
+
+  const validation = await dom.waitFor('validation-content');
+  assert.match(validation.text(), /通过|校验/);
+
+  // --- Internal area must NOT be loaded for the default home -----------------
+  assert.ok(
+    !dom.requests.some((url) => url.includes('/api/internal/')),
+    `internal APIs must not be requested before the system area is opened: ${dom.requests.join(', ')}`,
+  );
+  assert.ok(
+    !dom.requests.includes('/api/skills') && !dom.requests.includes('/api/ecosystem'),
+    'the legacy skill endpoints are not part of the default home payload',
+  );
+  assert.doesNotMatch(
+    dom.node('registry-content').text(),
+    /qa-[a-z-]+\//,
+    'no skill rows are rendered before the system area is expanded',
+  );
 });
 
-test('index.html declares every ecosystem panel container the app renders into', () => {
+test('index.html keeps the skill registry inside a collapsed developer area', () => {
   const html = fs.readFileSync(path.join(ROOT, 'dashboard', 'index.html'), 'utf8');
   for (const id of [
-    'registry-content',
-    'registry-count',
-    'contracts-content',
-    'evals-content',
-    'workflows-content',
-    'traceability-content',
-    'license-content',
+    'kpi-grid',
+    'requirements-content',
+    'scenarios-content',
+    'cases-content',
+    'sets-content',
+    'plans-content',
+    'runs-content',
+    'failures-content',
+    'defects-content',
+    'evidence-content',
+    'risk-content',
+    'coverage-content',
+    'gate-content',
   ]) {
     assert.ok(html.includes(`id="${id}"`), `dashboard/index.html is missing id="${id}"`);
   }
-  assert.match(html, /\/api\/ecosystem/);
+
+  const detailsStart = html.indexOf('<details');
+  const detailsOpen = html.slice(detailsStart, html.indexOf('>', detailsStart));
+  assert.ok(detailsStart > 0, 'the internal panels live in a <details> element');
+  assert.ok(!/\sopen(\s|=|>)/.test(detailsOpen), '<details> must be collapsed by default');
+  const detailsEnd = html.indexOf('</details>', detailsStart);
+  for (const id of ['registry-content', 'contracts-content', 'evals-content', 'workflows-content']) {
+    const position = html.indexOf(`id="${id}"`);
+    assert.ok(
+      position > detailsStart && position < detailsEnd,
+      `id="${id}" must be inside the collapsed developer area`,
+    );
+  }
+  assert.ok(html.includes('/api/internal/skills'), 'the footer documents the internal API namespace');
+});
+
+test('the internal panels render only after the developer area is expanded', async (t) => {
+  const server = createDashboardServer({
+    dataDir: path.join(ROOT, 'qa-data'),
+    projectRoot: ROOT,
+    version: '0.0.0-test',
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  const dom = installFakeDom({ baseUrl: () => `http://127.0.0.1:${port}` });
+  t.after(async () => {
+    dom.restore();
+    await new Promise((resolve) => server.close(resolve));
+  });
+
+  await loadDashboardApp();
+  await dom.waitFor('kpi-grid');
+
+  const panel = dom.node('internal-panel');
+  panel.open = true;
+  panel.dispatch('toggle');
+
+  const registry = await dom.waitFor('registry-content', (node) =>
+    /qa-requirement-intelligence/.test(node.text()),
+  );
+  assert.match(dom.node('registry-count').text(), /9 .* 28 .* 65/);
+  const registryText = registry.text();
+  assert.match(registryText, /qa-requirement-intelligence\/requirement-decomposition/);
+  assert.match(registryText, /propose: requirement/);
+  assert.match(dom.node('title-registry').text(), /技能注册表/);
+
+  const contracts = await dom.waitFor('contracts-content', (node) => /1\.0\.0/.test(node.text()));
+  assert.match(contracts.text(), /12 /);
+
+  const evals = await dom.waitFor('evals-content', (node) => /oracle: static_only/.test(node.text()));
+  const evalsText = evals.text();
+  assert.match(evalsText, /65 个 eval 用例通过确定性静态检查/);
+  assert.match(evalsText, /oracle: static_only/);
+  assert.match(evalsText, /运行时证据: NOT_RUN/);
+
+  const workflows = await dom.waitFor('workflows-content', (node) =>
+    /Requirement to QA Assets/.test(node.text()),
+  );
+  assert.match(workflows.text(), /Asset Governor/);
+
+  const traceability = await dom.waitFor('traceability-content', (node) =>
+    /req-mfa-challenge-timeout/.test(node.text()),
+  );
+  assert.match(traceability.text(), /100%/);
+
+  const license = await dom.waitFor('license-content', (node) =>
+    /PolyForm Noncommercial/.test(node.text()),
+  );
+  assert.match(license.text(), /MIT/);
+
+  assert.ok(
+    dom.requests.some((url) => url === '/api/internal/skills'),
+    'the internal namespace is used for the developer area',
+  );
 });

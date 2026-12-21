@@ -70,6 +70,40 @@ function serializeRun(run) {
   };
 }
 
+/**
+ * Every failing, flaky or blocked result, newest run first. `is_latest` marks a
+ * record that is still the latest result for its asset (i.e. still open).
+ */
+export function collectFailures(store, latestByAsset = computeLatestResults(store)) {
+  const failureItems = [];
+  for (const run of [...store.testRuns].sort(compareRuns).reverse()) {
+    const results = Array.isArray(run.results) ? run.results : [];
+    for (const result of results) {
+      if (!result || !['failed', 'flaky', 'blocked'].includes(result.status)) continue;
+      const asset = store.assets.find((item) => item.id === result.asset_id) ?? null;
+      const latest = latestByAsset.get(result.asset_id) ?? null;
+      failureItems.push({
+        run_id: run.id,
+        run_name: run.name ?? null,
+        run_status: run.status ?? null,
+        run_started_at: run.started_at ?? null,
+        run_environment: run.environment ?? null,
+        asset_id: result.asset_id,
+        asset_name: asset?.name ?? '(unknown asset)',
+        related_component: asset?.related_component ?? null,
+        risk_level: asset?.risk_level ?? null,
+        status: result.status,
+        duration_ms: result.duration_ms ?? null,
+        evidence: Array.isArray(result.evidence) ? result.evidence : [],
+        latest_status: latest?.status ?? null,
+        latest_run_id: latest?.run_id ?? null,
+        is_latest: Boolean(latest && latest.run_id === run.id && latest.status === result.status),
+      });
+    }
+  }
+  return failureItems;
+}
+
 function summarizeTestSets(store) {
   return [...store.testSets].sort(byId).map((testSet) => {
     const base = {
@@ -239,32 +273,7 @@ export function computeSummary(store) {
     recent: runsDesc.slice(0, 5).map(serializeRun),
   };
 
-  const failureItems = [];
-  for (const run of runsDesc) {
-    const results = Array.isArray(run.results) ? run.results : [];
-    for (const result of results) {
-      if (!result || !['failed', 'flaky', 'blocked'].includes(result.status)) continue;
-      const asset = store.assets.find((item) => item.id === result.asset_id) ?? null;
-      const latest = latestByAsset.get(result.asset_id) ?? null;
-      failureItems.push({
-        run_id: run.id,
-        run_name: run.name ?? null,
-        run_status: run.status ?? null,
-        run_started_at: run.started_at ?? null,
-        run_environment: run.environment ?? null,
-        asset_id: result.asset_id,
-        asset_name: asset?.name ?? '(unknown asset)',
-        related_component: asset?.related_component ?? null,
-        risk_level: asset?.risk_level ?? null,
-        status: result.status,
-        duration_ms: result.duration_ms ?? null,
-        evidence: Array.isArray(result.evidence) ? result.evidence : [],
-        latest_status: latest?.status ?? null,
-        latest_run_id: latest?.run_id ?? null,
-        is_latest: Boolean(latest && latest.run_id === run.id && latest.status === result.status),
-      });
-    }
-  }
+  const failureItems = collectFailures(store, latestByAsset);
   const failures = {
     total: failureItems.length,
     open: failureItems.filter((item) => item.is_latest).length,

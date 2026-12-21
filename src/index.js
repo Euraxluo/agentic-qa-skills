@@ -8,7 +8,20 @@ export {
 } from './lib/selector.js';
 export { resolveTestSet, resolvePlan, evaluateGates } from './lib/resolve.js';
 export { validateStore } from './lib/validate.js';
-export { computeSummary, computeLatestResults } from './lib/summary.js';
+export { computeSummary, computeLatestResults, collectFailures } from './lib/summary.js';
+export {
+  loadDomainCorpus,
+  listDomainRequirements,
+  listDomainScenarios,
+  listDomainCases,
+  listDomainDefects,
+  listDomainEvidenceAssets,
+  listFailures,
+  countDomainObjects,
+  requirementCoverage,
+  computeRiskReport,
+  computeGateReport,
+} from './lib/qa-domain.js';
 export {
   buildSnapshot,
   computeDataDigest,

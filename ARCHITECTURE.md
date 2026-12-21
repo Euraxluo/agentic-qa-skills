@@ -6,12 +6,13 @@
 
 **Goals**
 
-- Let coding agents run a repeatable QA loop as an **ecosystem**: requirement intelligence → scenario engineering → test design → automation → impact/curation → failure intelligence → governance → exploration, all on one contract.
+- Be a **QA tool first**: the CLI, the dashboard and the JSON API are organised around QA objects — requirements & rules, scenarios, test cases, test sets, test plans, test runs, failures & defects, evidence, risk & coverage, release gate.
+- Keep the internal implementation (skill bundles, sub-skills, contracts, harness, eval dataset) available for developers and governance, but out of the default user path and out of the release gate.
 - Keep skills reviewable and *executable as contracts*: every bundle and sub-skill ships `skill.yaml` validated by a JSON Schema, not just Markdown.
 - Give QA assets a contract with lifecycle, provenance, relationships, records and independent version triplet, so "promoted" and "proven" mean something checkable.
 - Make decisions deterministic: same data + same selector + same params → same asset set, same digest, same snapshot; same repo → same contract, registry, workflow and eval verdicts.
 - Report verification honestly: static validation, eval static checks and missing runtime evidence are separate verdicts.
-- Ship a local dashboard that works offline with no build step, including the skill ecosystem panels.
+- Ship a local bilingual (zh default, en toggle) dashboard that works offline with no build step.
 
 **Non-goals**
 
@@ -25,13 +26,22 @@
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
-│ Interfaces                                                          │
-│  bin/qa.js → src/cli.js → src/commands/{init,validate,summary,      │
-│              assets,plans,snapshot,serve,skills,workflow}.js        │
-│  src/index.js (programmatic API)   harness/*.mjs (deterministic CLI) │
-│  dashboard/{index.html,styles.css,app.js} (browser client)          │
+│ Interfaces — QA surface                                             │
+│  src/cli.js → src/commands/domain.js (overview, risk, gate,         │
+│      requirements, scenarios, cases, sets, runs, failures, evidence) │
+│            → commands/{init,validate,summary,assets,plans,          │
+│                        snapshot,serve}.js                          │
+│  dashboard/{index.html,styles.css,app.js} — 11 QA views + collapsed  │
+│      "system / developer" area, zh/en catalogs                      │
+│  dashboard-server.js /api/{overview,requirements,scenarios,cases,   │
+│      sets,plans,runs,failures,evidence,risk,gate,…}                 │
+├─────────────────────────────────────────────────────────────────────┤
+│ Interfaces — internal / developer surface                           │
+│  commands/{skills,workflow}.js   /api/internal/{skills,ecosystem,…} │
+│  harness/*.mjs (deterministic CLI)  src/index.js (programmatic API) │
 ├─────────────────────────────────────────────────────────────────────┤
 │ Application services                                                │
+│  qa-domain.js (QA object projections, filters, risk + gate reports) │
 │  validate.js (qa-data validator)   summary.js (pure metrics)        │
 │  snapshot.js (digest/reproducibility)                               │
 │  ecosystem-report.js (one ecosystem report for CLI/harness/dashboard)│
@@ -39,7 +49,6 @@
 │  workflows.js (stage/gate/return-path validation)                   │
 │  asset-contracts.js (envelope corpus, lifecycle, traceability)      │
 │  evals.js (eval case loader + static check runner)                  │
-│  dashboard-server.js (HTTP static + JSON API)                       │
 │  assets-query.js (shared filters)   params.js (param parsing)       │
 ├─────────────────────────────────────────────────────────────────────┤
 │ Domain logic                                                        │
@@ -55,11 +64,30 @@
 │  ecosystem.js (contract loading, paths, asset contract checks)      │
 │  schema.js (enums, allowed fields, patterns)                        │
 │  starter-data.js / fixtures.js (deterministic sample data)          │
-│  util.js (canonical JSON, hashing, table formatting, date checks)   │
+│  util.js (canonical JSON, hashing, table formatting, date checks)    │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
-Dependency direction is strictly downward: commands and the HTTP server depend on services and domain; `selector.js` depends only on `errors.js`/`util.js`; `summary.js` depends on `validate.js` and `resolve.js` (never the reverse); `ecosystem-report.js` composes the ecosystem services and is the only place the CLI, harness and dashboard get their data from.
+Dependency direction is strictly downward: commands and the HTTP server depend on services and domain; `selector.js` depends only on `errors.js`/`util.js`; `summary.js` depends on `validate.js` and `resolve.js` (never the reverse); `qa-domain.js` depends on `store.js`, `summary.js`, `validate.js` and `asset-contracts.js` (so a QA question never requires the skill ecosystem); `ecosystem-report.js` composes the internal services and is the only place the internal CLI commands, the harness and the `/api/internal/*` routes get their data from.
+
+### 2.1 User layer vs internal layer
+
+The split is enforced, not just documented:
+
+| | User layer | Internal layer |
+| --- | --- | --- |
+| CLI | `qa overview`, `qa risk report`, `qa gate check`, `qa requirements|scenarios|cases list`, `qa sets|plans|runs|failures|evidence list`, `qa validate`, `qa serve` | `qa skills *`, `qa workflow *` (only in the "Developer / internal" help section) |
+| HTTP | `/api/overview`, `/api/requirements`, `/api/scenarios`, `/api/cases`, `/api/sets`, `/api/plans`, `/api/runs`, `/api/failures`, `/api/evidence`, `/api/evidence-assets`, `/api/risk`, `/api/gate`, `/api/validate`, `/api/snapshots`, `/api/assets` | `/api/internal/skills`, `/api/internal/ecosystem`, `/api/internal/contracts`, `/api/internal/evals`, `/api/internal/workflows`, `/api/internal/traceability` (plus the legacy `/api/skills`, `/api/ecosystem`, … aliases) |
+| Dashboard | 11 QA views, KPI cards, filters | collapsed `<details>` in the "system / developer" view, fetched only when expanded |
+| Release gate | part of it | deliberately excluded — a green gate means "the QA assets, runs and evidence support a release", not "the tooling lints" |
+
+`qa-domain.js` is the single place that turns `qa-data` into user-facing QA objects:
+
+- `loadDomainCorpus(dataDir)` reads `qa-data/envelope` and builds a directed edge index over `relationships` **and** `relationship_refs`, so traceability never depends on which side declared the link.
+- `listDomainRequirements/Scenarios/Cases/Defects/EvidenceAssets` project the corpus into flat, filterable rows (`kind`, `lifecycle`, `tag`, `component`, `q`, `gap`, `covered`). Requirements walk `requirement → business_rule → scenario → test_case`, mirroring `evaluateTraceability` in `asset-contracts.js`.
+- `computeRiskReport` combines the pure `summary.js` metrics with requirement traceability into one risk & coverage document.
+- `computeGateReport` produces seven independent checks (`qa-data-valid`, `qa-asset-contracts`, `snapshot-reproducible`, `no-open-failures`, `high-risk-covered`, `plan-gates-satisfied`, `requirement-traceability`), each `pass` / `fail` / `skipped`. `skipped` never blocks; any `fail` blocks; `--strict` turns "blocked" into exit code 1.
+- `domainFiltersFromSearchParams` maps HTTP query parameters to the same filter shape the CLI flags produce, so `qa cases list --kind test_case` and `/api/cases?kind=test_case` cannot drift.
 
 ### Why bundles plus sub-skills
 
@@ -172,33 +200,39 @@ Coverage is derived, not declared (`evaluateTraceability`): a requirement is cov
 
 The browser client (`dashboard/app.js`) is a dependency-free ES module:
 
-- Fetches `/api/summary`, `/api/validate`, `/api/assets`, `/api/snapshots` and `/api/ecosystem` in parallel. All rendering uses DOM APIs (`textContent`, `createElement`) — no `innerHTML`, so data is never interpreted as HTML.
-- Rendering functions are pure-ish (`renderKpis`, `renderRisk`, `renderCoverage`, `renderRuns`, `renderRegistry`, `renderContracts`, `renderEvals`, `renderWorkflows`, `renderTraceability`, `renderLicense`, `renderTestSets`, `renderPlans`, `renderFailures`, `renderValidation`, `renderSnapshots`, `renderAssets`) and rebuild panel contents on each load.
-- The ecosystem panels read one `/api/ecosystem` payload. `NOT_RUN` and `BLOCKED` are rendered as their own pills, never folded into a green count.
+- One `loadAll()` fetches the QA domain payloads in parallel: `/api/overview`, `/api/requirements`, `/api/scenarios`, `/api/cases`, `/api/sets`, `/api/plans`, `/api/runs`, `/api/failures`, `/api/evidence`, `/api/evidence-assets`, `/api/risk`, `/api/gate`, `/api/validate`, `/api/snapshots`, `/api/assets`. Nothing from `/api/internal/*` or `/api/skills` is requested until the developer area is opened, so the default home genuinely carries no skill data.
+- Rendering functions are pure-ish (`renderKpis`, `renderValidation`, `renderSnapshots`, `renderAssets`, `renderRequirements`, `renderScenarios`, `renderCases`, `renderSets`, `renderPlans`, `renderRuns`, `renderFailures`, `renderDefects`, `renderEvidence`, `renderRisk`, `renderCoverage`, `renderGate`, `renderRegistry`, `renderContracts`, `renderEvals`, `renderWorkflows`, `renderTraceability`, `renderLicense`) and rebuild panel contents on each load. All rendering uses DOM APIs (`textContent`, `createElement`) — no `innerHTML`, so data is never interpreted as HTML.
+- **Navigation** is eleven `<div class="view">` panels in one page, switched with `hidden` and a hash link (`#overview`, `#requirements`, …). Views render once per load instead of per navigation, so switching tabs never refetches.
+- **Internal area** is a `<details id="internal-panel">` inside the last view. It is collapsed by default and only loads its five `/api/internal/*` payloads on the `toggle` event.
+- **i18n** is a flat message catalog (`MESSAGES.zh` default, `MESSAGES.en`) plus a `VALUE_LABELS` dictionary for enum-ish values (statuses, lifecycles, kinds, risks). `t(key, vars)` interpolates `{name}`; `valueLabel(value)` localizes an enum and falls back to a prettified label. Static text in `index.html` carries `data-i18n*` keys and is re-applied from the element map, so no DOM query is needed. `applyLanguage()` persists the choice in `localStorage` (`qa-dashboard-lang`), updates `document.documentElement.lang`, then re-renders from the data already in memory — no refetch, no reload. A test compares the zh and en key sets (and their placeholders) so a missing translation cannot ship.
 - Charts are CSS-only: horizontal bars (width %) and a conic-gradient ring driven by a CSS variable; no chart library.
 - Asset filtering is client-side over the loaded inventory (search, type, lifecycle, risk), keeping interactions instant; the server also supports the same filters for API consumers.
 - Theme: `data-theme` on `<html>`, initialized from `localStorage` or `prefers-color-scheme`; `color-scheme` keeps native controls consistent. Auto-refresh runs every 20s only while the tab is visible and can be toggled off.
+- `window.qaDashboard` exposes `{ state, messages, applyLanguage, showSection, loadAll, loadInternal }` as a diagnostics hook for the console and the tests.
 
 ## 9. CLI design
 
 `src/cli.js` implements a small deterministic parser:
 
-- Flags in `BOOLEAN_FLAGS` never consume the next token; all other flags do (or throw `missing-flag-value`). Repeated flags become arrays (used by `--tag`, `--param`, etc.).
+- Flags in `BOOLEAN_FLAGS` never consume the next token; all other flags do (or throw `missing-flag-value`). Repeated flags become arrays (used by `--tag`, `--param`, etc.). Boolean flags include `--json`, `--all`, `--strict`, `--force`, `--quiet`, `--gap` and `--open`.
 - `--param key=value` values are parsed as JSON-ish literals via `params.js`; the same parser handles API query strings so CLI and HTTP behave identically.
 - Commands are thin: they load the store, call lib functions, format output (human tables or `--json`), and translate results to exit codes (`validate`/`snapshot verify`/`plans resolve` return `1` on failures).
+- **Command grouping is user-facing**: `HELP_TEXT` lists the QA domain commands first (overview, risk, gate, requirements, scenarios, cases, sets, plans, runs, failures, evidence, then init/validate/assets/snapshot/serve) and puts `skills *` / `workflow *` behind a "Developer / internal (not required for QA work)" heading. `qa summary` and `qa dashboard` remain aliases of `qa overview` for compatibility.
+- `qa gate check` reports without failing the shell by default (`plans resolve` follows the same convention): the verdict is data, and `--strict` is what turns a blocked gate into exit code 1 for CI.
 - Color is applied only when stdout is a TTY and `NO_COLOR` is unset, so piped/CI output is stable text.
 - Errors are `QaError` with `code` and optional `hint`; `bin/qa.js` prints a one-line message and sets exit code `1` (stack only with `QA_DEBUG`).
 
 ## 10. Testing strategy
 
-Tests use `node:test` and `node:assert/strict` with no helpers directory (every file is a test file) and temp directories under `os.tmpdir()`:
+Tests use `node:test` and `node:assert/strict`, with temp directories under `os.tmpdir()`. Shared test scaffolding lives in `test/support/fake-dom.js` (`node --test test/` only picks up `*.test.js`, so the helper is never run as a test):
 
 - `selector.test.js` — DSL semantics, param typing, determinism, invalid input.
 - `resolve.test.js` — test-set/plan resolution, precedence, target error isolation, all gate types.
 - `validate.test.js` — clean starter data, schema/relationship errors with paths, snapshot drift + recovery, deferred params, gate warnings.
 - `summary.test.js` — all metrics against the fixture dataset, plus determinism.
 - `cli.test.js` — spawns `bin/qa.js` for init/validate/summary/assets/plans/snapshot, exit codes and error messages.
-- `server.test.js` — real HTTP server on port 0; static UI, every API resource, filters, param overrides, 404/405, missing data dir, traversal attempt.
+- `cli-domain.test.js` — the QA command surface: help ordering (no skill command before the developer section), `overview`/`dashboard`, requirements/scenarios/cases with filters, sets (list + resolve), runs, failures (with defects), evidence, `risk report`, `gate check` (+ `--strict`), graceful degradation without an envelope corpus, and clean failures without `qa-data`.
+- `server.test.js` — real HTTP server on port 0; static UI, every API resource (domain + internal), filters, param overrides, 404/405, missing data dir, traversal attempt.
 - `skills.test.js` — repo bundle packages pass the legacy directory validator; frontmatter parser; broken fixtures produce the expected error codes.
 - `repo.test.js` — repository `qa-data` + skills validate with zero warnings, snapshot is reproducible, required repo files exist.
 - `ecosystem-contracts.test.js` — contract schemas load, the YAML contract reference agrees with the JSON Schema, payload schemas reject bad values, the envelope corpus validates, unsupported lifecycle claims and unbound evidence are rejected.
@@ -208,9 +242,10 @@ Tests use `node:test` and `node:assert/strict` with no helpers directory (every 
 - `traceability.test.js` — requirement → scenario → test case coverage, gap classes, orphan detection, relationship integrity, lifecycle evidence chain.
 - `permissions.test.js` — permission scope invariants, only governance promotes, scope violations are rejected by the contract lint.
 - `cli-ecosystem.test.js` — `qa skills *`, `qa workflow *`, `qa assets validate-contracts` and `qa validate` end to end, including exit codes.
-- `dashboard-render.test.js` — renders `dashboard/app.js` against the live server with a minimal DOM shim and asserts the ecosystem panels show their data.
+- `dashboard-render.test.js` — renders `dashboard/app.js` against the live server with the fake DOM: every QA panel shows its data, the KPI grid has no skill card, no `/api/internal/*` request happens on the default home, and the collapsed developer area only renders after it is expanded.
+- `dashboard-i18n.test.js` — zh is the default (`<html lang="zh-CN">`, Chinese title/nav/KPI/panels), the language button swaps every visible text to English without refetching, the choice is persisted and restored, and the zh/en catalogs declare identical keys and placeholders.
 
-Fixture data comes from `materializeStarterData` (`src/lib/fixtures.js`) so tests and the sample project share one deterministic dataset. Expected values (16 assets, coverage 50%, 2 uncovered, etc.) double as regression tests for the metric definitions. Ecosystem tests copy `skills/`, `contracts/`, `registry/`, `workflows/` and `qa-data/` into a temp directory and mutate a single field, so every rule is tested on the real corpus rather than a synthetic stub.
+Fixture data comes from `materializeStarterData` (`src/lib/fixtures.js`) so tests and the sample project share one deterministic dataset. Expected values (16 assets, coverage 50%, 2 uncovered, etc.) double as regression tests for the metric definitions. Ecosystem tests copy `skills/`, `contracts/`, `registry/`, `workflows/` and `qa-data/` into a temp directory and mutate a single field, so every rule is tested on the real corpus rather than a synthetic stub. Domain tests copy `qa-data/envelope` next to the starter dataset, because the starter scaffold only covers the execution collections.
 
 `npm test` runs `node --test test/` — deliberately scoped, because `research/sources/` contains third-party snapshots whose own test files must not run here.
 

@@ -1,7 +1,7 @@
 {
   "name": "agentic-qa-skills",
   "version": "0.2.0",
-  "description": "Agentic QA Skills Suite: repository-level QA skills, a zero-dependency QA data model, deterministic dynamic test-set resolution, validation/snapshots, and a local dashboard.",
+  "description": "QA toolkit: a zero-dependency QA data model, a qa CLI for requirements, scenarios, test cases, test sets, test plans, runs, failures, evidence, risk and a release gate, plus a local bilingual dashboard.",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -40,15 +40,17 @@
   ],
   "scripts": {
     "test": "node --test test/",
-    "validate": "node bin/qa.js validate",
+    "overview": "node bin/qa.js overview",
     "summary": "node bin/qa.js summary",
+    "gate": "node bin/qa.js gate check",
+    "validate": "node bin/qa.js validate",
+    "contracts:validate": "node bin/qa.js assets validate-contracts",
     "snapshot": "node bin/qa.js snapshot create",
     "snapshot:verify": "node bin/qa.js snapshot verify",
     "dashboard": "node bin/qa.js serve",
     "skills:validate": "node bin/qa.js skills validate",
     "skills:eval": "node bin/qa.js skills eval --all",
     "workflow:validate": "node bin/qa.js workflow validate",
-    "contracts:validate": "node bin/qa.js assets validate-contracts",
     "harness": "node harness/run-all.mjs",
     "registry:sync": "node harness/sync-registry.mjs --write",
     "check": "npm run validate && npm run skills:validate && npm run workflow:validate && npm test"
@@ -56,10 +58,10 @@
   "keywords": [
     "qa",
     "testing",
-    "agent-skills",
-    "skill-bundle",
-    "test-planning",
-    "impact-analysis",
+    "test-management",
+    "release-gate",
+    "risk-coverage",
+    "test-evidence",
     "dashboard",
     "zero-dependency"
   ]

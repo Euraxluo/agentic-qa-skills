@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for improving Agentic QA Skills Suite! This project is intentionally dependency-free and deterministic; contributions should keep it that way.
+Thanks for improving this QA toolkit! This project is intentionally dependency-free and deterministic; contributions should keep it that way.
 
 ## Development setup
 
@@ -9,28 +9,30 @@ Thanks for improving Agentic QA Skills Suite! This project is intentionally depe
 - Clone the repo and run:
 
 ```bash
-node bin/qa.js validate      # qa-data + contracts + skills + registry + workflows + evals
+node bin/qa.js overview      # QA quality overview (gate verdict, coverage, risk, runs, failures)
+node bin/qa.js gate check    # release gate: one result per check
+node bin/qa.js validate      # qa-data + contracts (+ the internal ecosystem when present)
 npm test                     # node --test test/ (full suite)
-node harness/run-all.mjs     # every deterministic harness check
-node bin/qa.js summary       # human-readable QA health
 node bin/qa.js serve         # dashboard on http://127.0.0.1:4317
+node harness/run-all.mjs     # every deterministic internal harness check
 ```
 
 Useful commands:
 
 | Command | Purpose |
 | --- | --- |
+| `npm run overview` | `node bin/qa.js overview` |
+| `npm run gate` | `node bin/qa.js gate check` |
 | `npm run validate` | `node bin/qa.js validate` |
-| `npm run skills:validate` | contracts, bundles, registry, workflows, evals |
-| `npm run skills:eval` | run every eval case's static checks |
-| `npm run workflow:validate` | workflow stages, gates and return paths |
-| `npm run contracts:validate` | asset envelope + payload contracts |
-| `npm run harness` | all harness checks |
-| `npm run registry:sync` | regenerate `registry/skills.json` from disk |
-| `npm run summary` | terminal summary |
+| `npm run contracts:validate` | QA asset envelope + payload contracts |
 | `npm run snapshot` | rebuild snapshot after intentional data edits |
 | `npm run snapshot:verify` | verify snapshot reproducibility |
 | `npm run dashboard` | start dashboard |
+| `npm run skills:validate` | internal: contracts, bundles, registry, workflows, evals |
+| `npm run skills:eval` | internal: run every eval case's static checks |
+| `npm run workflow:validate` | internal: workflow stages, gates and return paths |
+| `npm run harness` | internal: all harness checks |
+| `npm run registry:sync` | internal: regenerate `registry/skills.json` from disk |
 | `npm run check` | validate + skills validate + workflow validate + tests (run before a PR) |
 
 ## Ground rules
@@ -117,10 +119,12 @@ Authoring rules that reviewers check:
 ### Add or change a CLI command
 
 - Commands live in `src/commands/<name>.js` and are wired in `src/cli.js` (`switch (command)` + help text).
-- Subcommand groups (`qa skills <sub>`, `qa workflow <sub>`, `qa assets <sub>`) dispatch on the first positional; unknown subcommands throw `QaError` with usage text and exit `1`.
-- Keep exit codes meaningful: `0` success, `1` validation/verification/resolution failure, `2` reserved if needed.
+- **Keep the user surface QA-first.** New user-facing commands go in the QA sections of `HELP_TEXT` and must not require the skill ecosystem; internal commands (`skills`, `workflow`) stay in the "Developer / internal" section at the bottom.
+- Subcommand groups (`qa sets <sub>`, `qa plans <sub>`, `qa assets <sub>`) dispatch on the first positional; unknown subcommands throw `QaError` with usage text and exit `1`.
+- Keep exit codes meaningful: `0` success, `1` validation/verification/resolution failure, `2` reserved if needed. Reporting commands that return a verdict (`gate check`, `plans resolve`) report by default and only exit `1` with `--strict` (resolution errors still exit `1`).
 - Support `--json` for any report output, and keep the JSON shape stable — the dashboard and tests read it.
-- Test via `spawnSync(process.execPath, [BIN, ...])` in `test/cli.test.js` (spawning the real binary catches arg-parsing issues); ecosystem commands are covered in `test/cli-ecosystem.test.js`.
+- Boolean flags must be declared in `BOOLEAN_FLAGS` in `src/cli.js`, otherwise they swallow the next token.
+- Test via `spawnSync(process.execPath, [BIN, ...])` in `test/cli.test.js` (spawning the real binary catches arg-parsing issues); QA domain commands are covered in `test/cli-domain.test.js`, internal commands in `test/cli-ecosystem.test.js`.
 
 ### Change the dashboard or API
 
@@ -128,7 +132,9 @@ Authoring rules that reviewers check:
 - Use `textContent`/DOM APIs, never `innerHTML`, for data-driven content.
 - Keep CSP intact: no inline script, no external URLs. Inline style properties are allowed by `style-src 'self' 'unsafe-inline'`.
 - Add API fields thoughtfully: the API table in `README.md` is the contract. Extend `test/server.test.js` for new/changed endpoints and keep UI + API shapes aligned.
-- The ecosystem panels read `/api/ecosystem`. If you add a panel, add its container in `index.html`, a `render*` function in `app.js`, and an assertion in `test/dashboard-render.test.js` (which renders the real `app.js` against a live server using a small DOM shim).
+- The dashboard home reads the QA domain endpoints (`/api/overview`, `/api/requirements`, …). Internal data belongs behind `/api/internal/*` inside the collapsed "system / developer" `<details>` and must never be fetched on first load.
+- **Every visible string must exist in both `MESSAGES.zh` and `MESSAGES.en`** (same keys, same `{placeholders}`) and go through `t()` or `valueLabel()`. `test/dashboard-i18n.test.js` fails on a missing key or an untranslated panel.
+- If you add a panel, add its container in `index.html` (plus `title-<key>` / `sub-<key>` ids for the heading pair), a `render*` function in `app.js`, its keys in both catalogs, and an assertion in `test/dashboard-render.test.js` (which renders the real `app.js` against a live server using `test/support/fake-dom.js`).
 - Never render a `NOT_RUN` / `BLOCKED` state as a green count.
 - Accessibility: keep semantic headings, labels for inputs, `aria-live` on toast/banner, visible focus styles, and don't encode status by color alone.
 

@@ -5,6 +5,20 @@ import { fileURLToPath } from 'node:url';
 import { criteriaFromSearchParams, filterAssets } from './assets-query.js';
 import { QaError } from './errors.js';
 import { parseQueryParams } from './params.js';
+import {
+  computeGateReport,
+  computeRiskReport,
+  countDomainObjects,
+  domainFiltersFromSearchParams,
+  listDomainCases,
+  listDomainDefects,
+  listDomainEvidenceAssets,
+  listDomainRequirements,
+  listDomainScenarios,
+  listFailures,
+  loadDomainCorpus,
+  requirementCoverage,
+} from './qa-domain.js';
 import { resolvePlan, resolveTestSet } from './resolve.js';
 import { findById, loadStore } from './store.js';
 import { computeLatestResults, computeSummary } from './summary.js';
@@ -243,6 +257,86 @@ function ecosystemProjection(options) {
   };
 }
 
+/* ------------------------------------------------------------------ */
+/* Internal (developer) projections: skills, contracts, evals …        */
+/* ------------------------------------------------------------------ */
+
+function skillsPayload(projection) {
+  return {
+    root: projection.root,
+    counts: projection.skills.counts,
+    license_boundary: projection.registry.license_boundary,
+    registry: projection.registry,
+    bundles: projection.skills.bundles,
+  };
+}
+
+function contractsPayload(projection) {
+  return {
+    root: projection.root,
+    ...projection.contracts,
+    traceability: projection.traceability,
+  };
+}
+
+function evalsPayload(projection) {
+  return {
+    root: projection.root,
+    ok: projection.evals.ok,
+    summary: projection.evals.summary,
+    checks: projection.evals.checks,
+    unsupported_check_types: projection.evals.unsupported_check_types,
+    runtime_evidence: projection.health.runtime_evidence,
+    cases: projection.evals.cases,
+  };
+}
+
+function workflowsPayload(projection) {
+  return {
+    root: projection.root,
+    ok: projection.workflows.ok,
+    errors: projection.workflows.errors,
+    items: projection.workflows.items,
+  };
+}
+
+function traceabilityPayload(projection) {
+  return { root: projection.root, ...projection.traceability };
+}
+
+/**
+ * `/api/internal/*` — the developer namespace. Same payloads as the top-level
+ * internal endpoints, kept for the dashboard's collapsed "system" area. Nothing
+ * here is needed to answer a QA question.
+ */
+function handleInternalApi(res, target, options, dataDir, isHead) {
+  const projection = ecosystemProjection({ ...options, dataDir });
+  switch (target) {
+    case 'skills':
+      return sendJson(res, 200, skillsPayload(projection), isHead);
+    case 'ecosystem':
+      return sendJson(res, 200, projection, isHead);
+    case 'contracts':
+      return sendJson(res, 200, contractsPayload(projection), isHead);
+    case 'evals':
+      return sendJson(res, 200, evalsPayload(projection), isHead);
+    case 'workflows':
+      return sendJson(res, 200, workflowsPayload(projection), isHead);
+    case 'traceability':
+      return sendJson(res, 200, traceabilityPayload(projection), isHead);
+    default:
+      return sendJson(
+        res,
+        404,
+        {
+          error: 'not_found',
+          message: `No internal API route for "${target ?? ''}". Available: skills, ecosystem, contracts, evals, workflows, traceability`,
+        },
+        isHead,
+      );
+  }
+}
+
 function handleApi(res, url, options, isHead) {
   const { dataDir, projectRoot, version } = options;
   const segments = url.pathname
@@ -269,6 +363,47 @@ function handleApi(res, url, options, isHead) {
   }
 
   const store = loadStore(dataDir);
+
+  // The QA asset corpus is loaded at most once per request, and only by the
+  // routes that need it.
+  let domainCache = null;
+  const domain = () => {
+    if (!domainCache) domainCache = loadDomainCorpus(dataDir);
+    return domainCache;
+  };
+  const sendDomainList = (listFn, label) => {
+    const filters = domainFiltersFromSearchParams(url.searchParams);
+    if (id) {
+      const item = listFn(domain(), {}).items.find((entry) => entry.asset_id === id);
+      if (!item) {
+        return sendJson(
+          res,
+          404,
+          { error: 'asset_not_found', message: `Unknown ${label} "${id}"` },
+          isHead,
+        );
+      }
+      return sendJson(res, 200, item, isHead);
+    }
+    const result = listFn(domain(), filters);
+    return sendJson(
+      res,
+      200,
+      {
+        kind: label,
+        corpus_exists: domain().exists,
+        count: result.count,
+        total: result.total,
+        filters: result.filters,
+        items: result.items,
+      },
+      isHead,
+    );
+  };
+  const validationReport = () => {
+    const skillsDir = path.join(projectRoot, 'skills');
+    return validateStore(store, { includeSkills: fs.existsSync(skillsDir), skillsDir });
+  };
 
   if (resource === 'health') {
     return sendJson(
@@ -298,6 +433,10 @@ function handleApi(res, url, options, isHead) {
     );
   }
 
+  if (resource === 'internal') {
+    return handleInternalApi(res, id, options, dataDir, isHead);
+  }
+
   switch (resource) {
     case 'summary': {
       return sendJson(
@@ -307,6 +446,77 @@ function handleApi(res, url, options, isHead) {
         isHead,
       );
     }
+
+    case 'overview': {
+      const summary = computeSummary(store);
+      const corpus = domain();
+      const gate = computeGateReport(store, corpus, {
+        summary,
+        validation: validationReport(),
+        cwd: projectRoot,
+      });
+      return sendJson(
+        res,
+        200,
+        {
+          ...summary,
+          generated_at: new Date().toISOString(),
+          objects: countDomainObjects(corpus),
+          requirement_coverage: requirementCoverage(corpus),
+          gate: {
+            status: gate.status,
+            passed: gate.passed,
+            blockers: gate.blockers,
+            summary: gate.summary,
+          },
+        },
+        isHead,
+      );
+    }
+
+    case 'risk': {
+      return sendJson(res, 200, computeRiskReport(store, domain()), isHead);
+    }
+
+    case 'gate': {
+      return sendJson(
+        res,
+        200,
+        computeGateReport(store, domain(), { validation: validationReport(), cwd: projectRoot }),
+        isHead,
+      );
+    }
+
+    case 'requirements':
+      return sendDomainList(listDomainRequirements, 'requirements');
+
+    case 'scenarios':
+      return sendDomainList(listDomainScenarios, 'scenarios');
+
+    case 'cases':
+      return sendDomainList(listDomainCases, 'cases');
+
+    case 'defects':
+      return sendDomainList(listDomainDefects, 'defects');
+
+    case 'evidence-assets':
+      return sendDomainList(listDomainEvidenceAssets, 'evidence-assets');
+
+    case 'failures': {
+      const filters = domainFiltersFromSearchParams(url.searchParams);
+      return sendJson(
+        res,
+        200,
+        listFailures(store, domain(), {
+          open: filters.open === true || url.searchParams.get('open') === 'true',
+          asset: url.searchParams.getAll('asset'),
+          component: filters.component,
+          tag: filters.tag,
+        }),
+        isHead,
+      );
+    }
+
 
     case 'assets': {
       const latestMap = computeLatestResults(store);
@@ -333,7 +543,8 @@ function handleApi(res, url, options, isHead) {
       );
     }
 
-    case 'test-sets': {
+    case 'test-sets':
+    case 'sets': {
       if (!id) {
         const items = [...store.testSets]
           .sort((a, b) => String(a.id).localeCompare(String(b.id)))
@@ -507,66 +718,27 @@ function handleApi(res, url, options, isHead) {
 
     case 'skills': {
       const projection = ecosystemProjection({ ...options, dataDir });
-      return sendJson(
-        res,
-        200,
-        {
-          root: projection.root,
-          counts: projection.skills.counts,
-          license_boundary: projection.registry.license_boundary,
-          registry: projection.registry,
-          bundles: projection.skills.bundles,
-        },
-        isHead,
-      );
+      return sendJson(res, 200, skillsPayload(projection), isHead);
     }
 
     case 'contracts': {
       const projection = ecosystemProjection({ ...options, dataDir });
-      return sendJson(
-        res,
-        200,
-        { root: projection.root, ...projection.contracts, traceability: projection.traceability },
-        isHead,
-      );
+      return sendJson(res, 200, contractsPayload(projection), isHead);
     }
 
     case 'evals': {
       const projection = ecosystemProjection({ ...options, dataDir });
-      return sendJson(
-        res,
-        200,
-        {
-          root: projection.root,
-          ok: projection.evals.ok,
-          summary: projection.evals.summary,
-          checks: projection.evals.checks,
-          unsupported_check_types: projection.evals.unsupported_check_types,
-          runtime_evidence: projection.health.runtime_evidence,
-          cases: projection.evals.cases,
-        },
-        isHead,
-      );
+      return sendJson(res, 200, evalsPayload(projection), isHead);
     }
 
     case 'workflows': {
       const projection = ecosystemProjection({ ...options, dataDir });
-      return sendJson(
-        res,
-        200,
-        {
-          root: projection.root,
-          ok: projection.workflows.ok,
-          errors: projection.workflows.errors,
-          items: projection.workflows.items,
-        },
-        isHead,
-      );
+      return sendJson(res, 200, workflowsPayload(projection), isHead);
     }
 
     case 'traceability': {
       const projection = ecosystemProjection({ ...options, dataDir });
-      return sendJson(res, 200, { root: projection.root, ...projection.traceability }, isHead);
+      return sendJson(res, 200, traceabilityPayload(projection), isHead);
     }
 
     default:

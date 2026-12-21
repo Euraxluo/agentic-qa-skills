@@ -28,7 +28,7 @@ export async function runServe(positionals, flags, ctx) {
     ctx.stdout.write(`QA dashboard listening on ${started.url}\n`);
     ctx.stdout.write(`  data: ${dataDir}\n`);
     ctx.stdout.write(
-      `  api:  ${started.url}/api/summary · /api/assets · /api/test-sets · /api/plans · /api/runs · /api/validate\n`,
+      `  api:  ${started.url}/api/overview · /api/requirements · /api/scenarios · /api/cases · /api/sets · /api/plans · /api/runs · /api/failures · /api/evidence · /api/risk · /api/gate · /api/validate\n`,
     );
     ctx.stdout.write('Press Ctrl+C to stop.\n');
   }
